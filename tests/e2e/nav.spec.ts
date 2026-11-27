@@ -1,0 +1,41 @@
+import { expect, test } from '@playwright/test'
+
+const current = (page: import('@playwright/test').Page) =>
+  page.locator('nav [aria-current="true"]')
+
+test('key 3 scrolls to experience and marks nav', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('html.lenis').waitFor({ state: 'attached' })
+  await page.keyboard.press('3')
+  await expect(current(page)).toContainText('Experience')
+  await expect(page).toHaveURL(/#experience$/)
+  await expect
+    .poll(() => page.evaluate(() => Math.abs(document.getElementById('experience')!.getBoundingClientRect().top)))
+    .toBeLessThan(5)
+})
+
+test('loading /#projects lands on Projects', async ({ page }) => {
+  await page.goto('/#projects')
+  await expect(current(page)).toContainText('Projects')
+  await expect
+    .poll(() => page.evaluate(() => Math.abs(document.getElementById('projects')!.getBoundingClientRect().top)))
+    .toBeLessThan(5)
+})
+
+test('back restores previous chapter after 2 then 4', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('html.lenis').waitFor({ state: 'attached' })
+  await page.keyboard.press('2')
+  await expect(current(page)).toContainText('Projects')
+  await page.keyboard.press('4')
+  await expect(current(page)).toContainText('Contact')
+  await page.goBack()
+  await expect(current(page)).toContainText('Projects')
+})
+
+test('nav has Projects and Resume links', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('html.lenis').waitFor({ state: 'attached' })
+  await expect(page.getByRole('link', { name: /Projects/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Resume' })).toHaveAttribute('href', '/resume.pdf')
+})
