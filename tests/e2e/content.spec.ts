@@ -38,3 +38,37 @@ test('Contact is short and still becomes current; /#contact stays Contact', asyn
   await page.waitForTimeout(600)
   await expect(page.locator('nav [aria-current="true"]')).toContainText('Contact')
 })
+
+test('hydration swap: no position jump, no opacity drop on hero elements', async ({ page }) => {
+  await page.addInitScript(() => {
+    const sel: Record<string, string> = { h1: '#origin h1', name: '#origin [data-hero=name]', headline: '#origin [data-hero=headline]' }
+    const w = window as unknown as { __f: any[] }
+    w.__f = []
+    const prev: Record<string, { el: Element; off: number; top: number; op: number; styled: boolean }> = {}
+    const t0 = performance.now()
+    const tick = () => {
+      const h = document.querySelector('#origin h1')
+      const styled = !!h && parseFloat(getComputedStyle(h).fontSize) > 40
+      for (const k in sel) {
+        const el = document.querySelector(sel[k])
+        if (!el) continue
+        const r = el.getBoundingClientRect()
+        const cur = { el, off: (el as HTMLElement).offsetTop, top: r.top, op: +getComputedStyle(el).opacity, styled }
+        const p = prev[k]
+        w.__f.push({ k, swapped: !!p && p.el !== el, off: cur.off, pOff: p?.off, top: cur.top, pTop: p?.top, op: cur.op, pOp: p?.op, styled: cur.styled && !!p?.styled })
+        prev[k] = cur
+      }
+      if (performance.now() - t0 < 2500) requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  })
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  await page.waitForTimeout(2800)
+  const frames = await page.evaluate(() => (window as any).__f as any[])
+  expect(frames.filter((f) => f.swapped).length).toBeGreaterThan(0)
+  for (const f of frames.filter((f) => f.pOff !== undefined && f.styled)) {
+    if (f.swapped) expect(Math.abs(f.off - f.pOff), `${f.k} layout offset on swap`).toBeLessThanOrEqual(1)
+    expect(f.top, `${f.k} must never move down`).toBeLessThanOrEqual(f.pTop + 1)
+    expect(f.op, `${f.k} opacity must never drop`).toBeGreaterThanOrEqual(f.pOp - 0.001)
+  }
+})

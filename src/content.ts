@@ -21,7 +21,7 @@ export type Content = {
   skills: { group: string; items: string[] }[]
   projects: Project[]
   experience: ExperienceItem[]
-  contact: { email: string; github: string; linkedin: string; resume: string }
+  contact: { blurb: string; email: string; github: string; linkedin: string; resume: string }
 }
 
 const placeholderProject = (n: number): Project => ({
@@ -53,6 +53,7 @@ export const content: Content = {
   projects: [1, 2, 3, 4, 5].map(placeholderProject),
   experience: [{ role: 'TBD role', org: 'TBD organisation', dates: 'TBD dates', summary: 'TBD summary' }],
   contact: {
+    blurb: 'Looking for a software development or project management internship.',
     email: 'TBD email',
     github: 'TBD github url',
     linkedin: 'TBD linkedin url',

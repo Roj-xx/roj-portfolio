@@ -1,26 +1,21 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { useLayoutEffect } from 'react'
+import { syncHeroAnimations } from '../heroSync'
 import { content } from '../content'
 
-const ease = [0.22, 1, 0.36, 1] as const
-
 export default function Origin() {
-  const calm = useReducedMotion()
-  // Lead: the h1 moves (transform only, never hidden). Support: name + headline fade, overlapping.
-  const lead = calm ? {} : { initial: { y: 28 }, animate: { y: 0 }, transition: { duration: 0.8, ease } }
-  const support = (delay: number) =>
-    calm ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, ease, delay } }
+  useLayoutEffect(syncHeroAnimations, [])
   return (
     <>
       <div className="flex min-h-[100svh] flex-col justify-center pb-16 pt-24">
-        <motion.h1 {...lead} className="font-display text-7xl leading-none sm:text-8xl lg:text-9xl">
+        <h1 data-hero="h1" className="hero-rise font-display text-7xl leading-none sm:text-8xl lg:text-9xl">
           {content.name}
-        </motion.h1>
-        <motion.p {...support(0.15)} className="mt-5 font-mono text-sm tracking-wide text-[var(--muted)]">
+        </h1>
+        <p data-hero="name" className="hero-fade hero-fade-1 mt-5 font-mono text-sm tracking-wide text-[var(--muted)]">
           {content.fullName}
-        </motion.p>
-        <motion.p {...support(0.3)} className="mt-8 max-w-xl font-display text-2xl leading-snug sm:text-3xl">
+        </p>
+        <p data-hero="headline" className="hero-fade hero-fade-2 mt-8 max-w-xl font-display text-2xl leading-snug sm:text-3xl">
           {content.headline}
-        </motion.p>
+        </p>
       </div>
       <div className="grid max-w-2xl gap-10 pb-8">
         <p className="text-lg leading-relaxed">{content.about}</p>

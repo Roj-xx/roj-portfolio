@@ -32,3 +32,13 @@ body {
   color: var(--fg);
   font-family: var(--font-sans);
 }
+
+/* Hero entrance: plain CSS so it runs from the static first paint in index.html. */
+@keyframes hero-rise { from { transform: translateY(28px); } }
+@keyframes hero-fade { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rise { animation: hero-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .hero-fade { animation: hero-fade 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .hero-fade-1 { animation-delay: 0.15s; }
+  .hero-fade-2 { animation-delay: 0.3s; }
+}
