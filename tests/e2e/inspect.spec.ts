@@ -40,6 +40,20 @@ test('keyboard: Tab opens popover, Esc closes and keeps focus on the entry', asy
   await expect(panel(page)).toBeHidden()
 })
 
+test('keyboard: Tabbing entry 1 to entry 2 keeps entry 2 panel open', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/#projects')
+  const second = content.projects[1]
+  await entry(page).focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  await expect(panel(page)).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('dialog', { name: second.name })).toBeVisible()
+  await page.waitForTimeout(400)
+  await expect(page.getByRole('dialog', { name: second.name })).toBeVisible()
+})
+
 test('mobile: tap opens sheet, scroll locked, close button closes', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/#projects')

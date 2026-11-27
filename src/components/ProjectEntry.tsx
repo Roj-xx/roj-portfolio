@@ -6,6 +6,8 @@ export default function ProjectEntry({
   onInspect,
   onPeek,
   onUnpeek,
+  expanded = false,
+  panelId,
 }: {
   project: Project
   index: number
@@ -13,6 +15,9 @@ export default function ProjectEntry({
   /** Hover / keyboard-focus preview (desktop popover). */
   onPeek?: (id: string, el: HTMLElement, via: 'hover' | 'focus') => void
   onUnpeek?: () => void
+  /** This entry's panel is open. */
+  expanded?: boolean
+  panelId?: string
 }) {
   const img = project.images[0]
   return (
@@ -42,6 +47,9 @@ export default function ProjectEntry({
         <h3 className="font-display text-2xl leading-tight">
           <button
             type="button"
+            aria-haspopup="dialog"
+            aria-expanded={expanded}
+            aria-controls={expanded ? panelId : undefined}
             onClick={(e) => onInspect(project.id, e.currentTarget.closest('article')!)}
             onFocus={(e) =>
               e.currentTarget.matches(':focus-visible') && onPeek?.(project.id, e.currentTarget.closest('article')!, 'focus')

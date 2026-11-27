@@ -42,6 +42,10 @@ function place(anchor: HTMLElement, panel: HTMLElement): Pos {
 }
 
 const label = 'font-mono text-[0.7rem] uppercase tracking-wider text-[var(--muted)]'
+const line = 'border-t border-[var(--line)] py-2.5'
+// Short facts: label left, value right.
+const pair = `${line} grid grid-cols-[auto_1fr] items-baseline gap-x-4`
+const val = 'text-right [overflow-wrap:anywhere]'
 
 function Rows({ project: p }: { project: Project }) {
   const links = [
@@ -49,50 +53,50 @@ function Rows({ project: p }: { project: Project }) {
     ['Demo', p.links.demo],
   ].filter((l): l is [string, string] => !!l[1])
   return (
-    <dl className="mt-4 grid gap-3 text-sm [overflow-wrap:anywhere]">
-      <div>
+    <dl className="border-b [&>div:first-child]:border-t-0 border-[var(--line)] text-sm">
+      <div className={pair}>
         <dt className={label}>Role</dt>
-        <dd>{p.role}</dd>
+        <dd className={val}>{p.role}</dd>
       </div>
-      <div>
+      <div className={pair}>
         <dt className={label}>Team size</dt>
-        <dd className="font-mono tabular-nums">{p.teamSize}</dd>
+        <dd className={`${val} font-mono tabular-nums`}>{p.teamSize}</dd>
       </div>
-      <div>
+      <div className={line}>
         <dt className={label}>Stack</dt>
         <dd>
-          <ul className="mt-1 flex flex-wrap gap-1.5">
+          <ul className="mt-1.5 flex flex-wrap gap-1.5">
             {p.stack.map((s, i) => (
-              <li key={i} className="rounded border border-[var(--line)] px-1.5 py-0.5 font-mono text-xs">
+              <li key={i} className="rounded border border-[var(--line)] px-1.5 py-0.5 font-mono text-xs [overflow-wrap:anywhere]">
                 {s}
               </li>
             ))}
           </ul>
         </dd>
       </div>
-      <div>
+      <div className={pair}>
         <dt className={label}>Timeline</dt>
-        <dd className="font-mono tabular-nums">{p.timeline}</dd>
+        <dd className={`${val} font-mono tabular-nums`}>{p.timeline}</dd>
       </div>
-      <div>
+      <div className={line}>
         <dt className={label}>What I owned</dt>
-        <dd>{p.owned}</dd>
+        <dd className="mt-1 [overflow-wrap:anywhere]">{p.owned}</dd>
       </div>
-      <div>
+      <div className={pair}>
         <dt className={label}>Outcome</dt>
-        <dd>{p.outcome}</dd>
+        <dd className={val}>{p.outcome}</dd>
       </div>
       {links.length > 0 && (
-        <div>
+        <div className={line}>
           <dt className={label}>Links</dt>
-          <dd className="grid gap-1">
+          <dd className="mt-1 grid gap-1">
             {links.map(([name, href]) => (
               <a
                 key={name}
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-mono text-xs text-[var(--accent)] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                className="font-mono text-xs text-[var(--accent)] underline underline-offset-2 [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 {name}: {href.replace(/^https?:\/\//, '')}
               </a>
@@ -111,6 +115,7 @@ export default function InspectPanel({
   onClose,
   anchor,
   pinned = false,
+  panelId,
   onHoverChange,
 }: {
   project: Project
@@ -120,6 +125,8 @@ export default function InspectPanel({
   anchor?: HTMLElement | null
   /** Popover only: clicked open, so move focus into it for keyboard access to links. */
   pinned?: boolean
+  /** DOM id for the panel, so the trigger can aria-control it. */
+  panelId?: string
   onHoverChange?: (hovering: boolean) => void
 }) {
   const reduce = useReducedMotion()
@@ -170,11 +177,10 @@ export default function InspectPanel({
   }
 
   const head = (
-    <div className="flex items-start justify-between gap-3">
+    <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] pb-2.5">
       <h3 id={titleId} className="font-display text-xl leading-tight [overflow-wrap:anywhere]">
         {project.name}
       </h3>
-      {sheet && (
         <button
           ref={closeRef}
           type="button"
@@ -186,7 +192,6 @@ export default function InspectPanel({
             <path d="M3 3l10 10M13 3L3 13" />
           </svg>
         </button>
-      )}
     </div>
   )
 
@@ -204,6 +209,7 @@ export default function InspectPanel({
           <div className="absolute inset-0 bg-black/55" onClick={onClose} />
           <motion.div
             ref={ref}
+            id={panelId}
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
@@ -224,12 +230,13 @@ export default function InspectPanel({
           key="popover"
           ref={ref}
           data-inspect-panel
+          id={panelId}
           role="dialog"
           aria-labelledby={titleId}
           tabIndex={-1}
           onPointerEnter={() => onHoverChange?.(true)}
           onPointerLeave={() => onHoverChange?.(false)}
-          className="fixed z-50 max-h-[calc(100dvh-1rem)] w-[min(26rem,calc(100vw-1rem))] overflow-y-auto rounded-lg border border-[var(--line)] bg-[var(--bg)] p-5 text-[var(--fg)] shadow-[0_12px_32px_rgb(0_0_0/0.3)] outline-none"
+          className="fixed z-50 max-h-[calc(100dvh-1rem)] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto rounded-lg border border-[var(--line)] bg-[var(--bg)] p-4 text-[var(--fg)] shadow-[0_12px_32px_rgb(0_0_0/0.3)] outline-none"
           style={{
             left: pos?.left ?? 0,
             top: pos?.top ?? 0,

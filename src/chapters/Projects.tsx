@@ -5,6 +5,7 @@ import ProjectEntry from '../components/ProjectEntry'
 import Heading from './Heading'
 
 const INTENT_MS = 150
+const PANEL_ID = 'inspect-panel'
 
 export default function Projects() {
   const mode = useInspectMode()
@@ -20,6 +21,7 @@ export default function Projects() {
     timer.current = window.setTimeout(fn, INTENT_MS)
   }
   const show = (id: string, anchor: HTMLElement) => {
+    clearTimeout(timer.current) // a pending hide from the previous entry's blur must not close this one
     setSel({ id, anchor })
     setOpen(true)
   }
@@ -59,6 +61,8 @@ export default function Projects() {
             key={p.id}
             project={p}
             index={i}
+            expanded={open && sel?.id === p.id}
+            panelId={PANEL_ID}
             onInspect={(id, el) => {
               clearTimeout(timer.current)
               show(id, el)
@@ -81,6 +85,7 @@ export default function Projects() {
           onClose={close}
           anchor={sel?.anchor}
           pinned={pinned}
+          panelId={PANEL_ID}
           onHoverChange={(h) => {
             if (pinned) return
             if (h) clearTimeout(timer.current)

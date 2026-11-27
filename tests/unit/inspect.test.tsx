@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import InspectPanel from '../../src/components/InspectPanel'
+import ProjectEntry from '../../src/components/ProjectEntry'
 import type { Project } from '../../src/content'
 
 const project: Project = {
@@ -74,5 +75,24 @@ describe('InspectPanel', () => {
     const ev = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
     d.dispatchEvent(ev)
     expect(ev.defaultPrevented).toBe(false)
+  })
+  it('popover is a labelled non-modal dialog with a close button and the id the trigger controls', () => {
+    const onClose = vi.fn()
+    render(<InspectPanel project={project} mode="popover" open onClose={onClose} anchor={document.body} panelId="inspect-panel" />)
+    const d = screen.getByRole('dialog', { name: 'Quest Tracker' })
+    expect(d).toHaveAttribute('id', 'inspect-panel')
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('trigger exposes haspopup, expanded and controls', () => {
+    const { rerender } = render(<ProjectEntry project={project} index={0} onInspect={() => {}} panelId="inspect-panel" />)
+    const b = screen.getByRole('button', { name: 'Quest Tracker' })
+    expect(b).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(b).toHaveAttribute('aria-expanded', 'false')
+    expect(b).not.toHaveAttribute('aria-controls')
+    rerender(<ProjectEntry project={project} index={0} onInspect={() => {}} expanded panelId="inspect-panel" />)
+    expect(b).toHaveAttribute('aria-expanded', 'true')
+    expect(b).toHaveAttribute('aria-controls', 'inspect-panel')
   })
 })
