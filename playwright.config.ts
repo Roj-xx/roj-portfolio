@@ -2,7 +2,16 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    // Headless WebGL is CPU-rendered (SwiftShader): a live Core on every page starves the timing-sensitive
+    // tests. Only core.spec runs with WebGL; the rest get the silhouette fallback.
+    {
+      name: 'chromium',
+      testIgnore: /core\.spec/,
+      use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--disable-webgl'] } },
+    },
+    { name: 'core', testMatch: /core\.spec/, use: { ...devices['Desktop Chrome'] } },
+  ],
   use: { baseURL: 'http://localhost:5173' },
   webServer: {
     command: 'npm run dev',

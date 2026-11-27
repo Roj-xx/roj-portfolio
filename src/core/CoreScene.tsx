@@ -10,7 +10,13 @@ import { coreStateAt } from './state'
 import { corePlacement, ICO_FACES, POSE, ROUGH_CORNERS } from './Silhouette'
 
 type Tier = 'full' | 'lite' | 'static'
-type Props = { tier: Tier; theme: Theme; t: MotionValue<number>; onContextLost(): void; onReady?(): void }
+type Props = {
+  tier: Tier
+  theme: Theme
+  t: MotionValue<number>
+  onContextLost(): void
+  onReady?(): void
+}
 
 // ---------- geometry: the stone, cut into shards that fit back together exactly ----------
 
@@ -39,7 +45,10 @@ function buildShards(count: number) {
   const tris: [P, P, P][] = []
   for (const [i, j, k] of ICO_FACES) {
     // The cut keeps its 12 points proud of the facets between them, so it reads as a cut stone, not a ball.
-    const c = [i, j, k].map((n) => ({ rough: corners[n], cut: unit[n].clone().multiplyScalar(1.1) }))
+    const c = [i, j, k].map((n) => ({
+      rough: corners[n],
+      cut: unit[n].clone().multiplyScalar(1.1),
+    }))
     const mid = (a: P, b: P) => ({
       rough: a.rough.clone().add(b.rough).multiplyScalar(0.5),
       cut: a.cut.clone().add(b.cut).normalize().multiplyScalar(0.97),
@@ -56,7 +65,29 @@ function buildShards(count: number) {
     groups[best].push(tri)
   }
   const origin: P = { rough: new THREE.Vector3(), cut: new THREE.Vector3() }
-  return groups
+  /** Base = rough positions, morph target = cut; flat normals for both. */
+  const morphing = (list: [P, P, P][]) => {
+    const geo = (pick: 'rough' | 'cut') => {
+      const g2 = new THREE.BufferGeometry()
+      g2.setAttribute(
+        'position',
+        new THREE.Float32BufferAttribute(
+          list.flatMap((t) => t.flatMap((p) => p[pick].toArray())),
+          3,
+        ),
+      )
+      g2.computeVertexNormals() // non-indexed: one flat normal per facet
+      return g2
+    }
+    const rough = geo('rough')
+    const cut = geo('cut')
+    rough.morphAttributes.position = [cut.attributes.position]
+    rough.morphAttributes.normal = [cut.attributes.normal]
+    return rough
+  }
+  // While whole, one mesh draws the stone: separate shard meshes leave hairline seams between them.
+  const whole = morphing(tris)
+  const shards = groups
     .filter((g) => g.length)
     .map((g) => {
       // Edges used once inside the shard are its boundary: close each with a wall to the centre.
@@ -73,22 +104,14 @@ function buildShards(count: number) {
           const [a, b] = [t[e], t[(e + 1) % 3]]
           if (use.get(ek(a, b)) === 1) out.push([b, a, origin]) // reversed edge: wall faces outward
         }
-      const geo = (pick: 'rough' | 'cut') => {
-        const g2 = new THREE.BufferGeometry()
-        g2.setAttribute('position', new THREE.Float32BufferAttribute(out.flatMap((t) => t.flatMap((p) => p[pick].toArray())), 3))
-        g2.computeVertexNormals() // non-indexed: one flat normal per facet
-        return g2
-      }
-      const rough = geo('rough')
-      const cut = geo('cut')
-      rough.morphAttributes.position = [cut.attributes.position]
-      rough.morphAttributes.normal = [cut.attributes.normal]
-      // Group 0: outer facets. Group 1: inner walls, drawn only while the shards are apart (no seams when whole).
+      const rough = morphing(out)
+      // Group 0: outer facets. Group 1: inner walls (own material, pushed back in depth).
       rough.addGroup(0, g.length * 3, 0)
       rough.addGroup(g.length * 3, (out.length - g.length) * 3, 1)
       const centre = g.reduce((s, t) => s.add(t[0].cut).add(t[1].cut).add(t[2].cut), new THREE.Vector3()).normalize()
       return { geometry: rough, dir: centre }
     })
+  return { whole, shards }
 }
 
 // ---------- look per theme ----------
@@ -97,7 +120,7 @@ const css = (name: string) => getComputedStyle(document.documentElement).getProp
 
 const LOOK = {
   dark: {
-    stone: '#7a7484', // Origin: dull, uncut
+    stone: '#8e8898', // Origin: dull, uncut
     glass: '#ece6ff', // Contact: clear, faintly violet
     // Clear glass at dusk only refracts a dark sky; keep some body so the polished stone still reads lit.
     transmission: 0.55,
@@ -106,6 +129,8 @@ const LOOK = {
     attenuationDistance: 3.5,
     key: { color: '#d2c6ff', intensity: 2.2, position: [-4, 5, 4] },
     rim: { color: '#ffb59c', intensity: 2.2, position: [5, -1, -4] }, // the last of the dusk light
+    keyDim: '#b4afbd', // Origin's key: neutral, so the uncut stone isn't tinted
+    fill: { color: '#9a9cb8', intensity: 1.8, position: [-4, -5, 2] }, // separates the lower facets from the sky
     ambient: 0.15,
     env: 1.6,
     shadow: '#060509',
@@ -120,6 +145,8 @@ const LOOK = {
     attenuationDistance: 4,
     key: { color: '#fff3df', intensity: 3.2, position: [4, 6, 5] }, // sun
     rim: { color: '#d6e4ff', intensity: 1.2, position: [-5, 1, -4] },
+    keyDim: '#f2efea',
+    fill: { color: '#c9d4e6', intensity: 0.5, position: [-4, -5, 2] },
     ambient: 0.55,
     env: 1.4,
     shadow: '#6f7f99',
@@ -134,25 +161,60 @@ function Lightformers({ theme }: { theme: Theme }) {
     [0, 1, 2, 3, 4, 5].map((i) => {
       const a = (i / 6) * Math.PI * 2 + 0.3
       return (
-        <Lightformer key={i} form="rect" color={color} intensity={intensity * (i % 2 ? 0.6 : 1)} scale={[0.35, 5, 1]}
-          position={[Math.cos(a) * 6, (i % 3) - 1, Math.sin(a) * 6]} target={[0, 0, 0]} />
+        <Lightformer
+          key={i}
+          form="rect"
+          color={color}
+          intensity={intensity * (i % 2 ? 0.6 : 1)}
+          scale={[0.35, 5, 1]}
+          position={[Math.cos(a) * 6, (i % 3) - 1, Math.sin(a) * 6]}
+          target={[0, 0, 0]}
+        />
       )
     })
   if (theme === 'light')
     return (
       <>
         {sky}
-        <Lightformer form="rect" intensity={2} color="#eef4ff" scale={[10, 4, 1]} position={[0, 6, 0]} rotation-x={Math.PI / 2} />
+        <Lightformer
+          form="rect"
+          intensity={2}
+          color="#eef4ff"
+          scale={[10, 4, 1]}
+          position={[0, 6, 0]}
+          rotation-x={Math.PI / 2}
+        />
         <Lightformer form="circle" intensity={14} color="#fff6e6" scale={1.6} position={[4, 5, 4]} target={[0, 0, 0]} />
         {strips('#ffffff', 2.4)}
-        <Lightformer form="rect" intensity={1} color="#4d5a72" scale={[16, 16, 1]} position={[0, -5, 0]} rotation-x={-Math.PI / 2} />
+        <Lightformer
+          form="rect"
+          intensity={1}
+          color="#4d5a72"
+          scale={[16, 16, 1]}
+          position={[0, -5, 0]}
+          rotation-x={-Math.PI / 2}
+        />
       </>
     )
   return (
     <>
       {sky}
-      <Lightformer form="rect" intensity={0.8} color="#a796e8" scale={[8, 3, 1]} position={[0, 6, 0]} rotation-x={Math.PI / 2} />
-      <Lightformer form="rect" intensity={3} color="#ffaf92" scale={[14, 0.6, 1]} position={[3, -1, -6]} target={[0, 0, 0]} />
+      <Lightformer
+        form="rect"
+        intensity={0.8}
+        color="#a796e8"
+        scale={[8, 3, 1]}
+        position={[0, 6, 0]}
+        rotation-x={Math.PI / 2}
+      />
+      <Lightformer
+        form="rect"
+        intensity={1.8}
+        color="#ffaf92"
+        scale={[14, 0.6, 1]}
+        position={[3, -1, -6]}
+        target={[0, 0, 0]}
+      />
       {strips('#c9bbff', 2)}
     </>
   )
@@ -183,7 +245,11 @@ function Backdrop({ theme }: { theme: Theme }) {
       new THREE.ShaderMaterial({
         vertexShader: BACKDROP_VS,
         fragmentShader: BACKDROP_FS,
-        uniforms: { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, low: { value: new THREE.Color() } },
+        uniforms: {
+          top: { value: new THREE.Color() },
+          mid: { value: new THREE.Color() },
+          low: { value: new THREE.Color() },
+        },
         depthWrite: false,
       }),
     [],
@@ -240,22 +306,38 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
   const ambient = useRef<THREE.AmbientLight>(null!)
   const stone = useMemo(() => new THREE.Color(), [])
   const glass = useMemo(() => new THREE.Color(), [])
+  const keyLit = useMemo(() => new THREE.Color(), [])
+  const keyDim = useMemo(() => new THREE.Color(), [])
   const shards = useMemo(() => {
-    const list = buildShards(tier === 'lite' ? 7 : 12)
-    return list.map((s, i) => {
-      const mesh = new THREE.Mesh(s.geometry, [material, walls])
-      mesh.updateMorphTargets()
-      const h = (n: number) => {
-        const x = Math.sin((i + 1) * n * 91.7) * 43758.5
-        return x - Math.floor(x)
-      }
-      // Orbit target: flattened toward a tilted ring so shards circle the centre instead of exploding.
-      const ring = new THREE.Vector3(s.dir.x, s.dir.y * 0.45, s.dir.z).normalize().multiplyScalar(0.75 + 0.35 * h(1))
-      const axis = new THREE.Vector3(h(2) - 0.5, h(3) - 0.5, h(4) - 0.5).normalize()
-      return { mesh, ring, axis, phase: h(5) * Math.PI * 2, speed: 0.4 + 0.4 * h(6) }
-    })
+    const { whole, shards: list } = buildShards(tier === 'lite' ? 7 : 12)
+    const solid = new THREE.Mesh(whole, material)
+    solid.updateMorphTargets()
+    return {
+      solid,
+      list: list.map((s, i) => {
+        const mesh = new THREE.Mesh(s.geometry, [material, walls])
+        mesh.updateMorphTargets()
+        const h = (n: number) => {
+          const x = Math.sin((i + 1) * n * 91.7) * 43758.5
+          return x - Math.floor(x)
+        }
+        // Orbit target: flattened toward a tilted ring so shards circle the centre instead of exploding.
+        const ring = new THREE.Vector3(s.dir.x, s.dir.y * 0.45, s.dir.z).normalize().multiplyScalar(0.75 + 0.35 * h(1))
+        const axis = new THREE.Vector3(h(2) - 0.5, h(3) - 0.5, h(4) - 0.5).normalize()
+        return {
+          mesh,
+          ring,
+          axis,
+          phase: h(5) * Math.PI * 2,
+          speed: 0.4 + 0.4 * h(6),
+        }
+      }),
+    }
   }, [tier, material, walls])
-  useEffect(() => () => shards.forEach((s) => s.mesh.geometry.dispose()), [shards])
+  useEffect(
+    () => () => [shards.solid, ...shards.list.map((s) => s.mesh)].forEach((m) => m.geometry.dispose()),
+    [shards],
+  )
 
   const centre = useMemo(() => new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 0), material), [material])
   const shadow = useMemo(
@@ -265,7 +347,10 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
         fragmentShader: SHADOW_FS,
         transparent: true,
         depthWrite: false,
-        uniforms: { color: { value: new THREE.Color() }, opacity: { value: 0 } },
+        uniforms: {
+          color: { value: new THREE.Color() },
+          opacity: { value: 0 },
+        },
       }),
     [],
   )
@@ -273,11 +358,13 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
   useLayoutEffect(() => {
     stone.set(look.stone)
     glass.set(look.glass)
+    keyLit.set(look.key.color)
+    keyDim.set(look.keyDim)
     material.attenuationColor.set(look.attenuation)
     material.attenuationDistance = look.attenuationDistance
     shadow.uniforms.color.value.set(look.shadow)
     invalidate()
-  }, [look, material, shadow, invalidate, stone, glass])
+  }, [look, material, shadow, invalidate, stone, glass, keyLit, keyDim])
 
   // Pointer tilt (full only). The canvas ignores pointer events, so read the window.
   useEffect(() => {
@@ -311,7 +398,7 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
     const vp = state.viewport
     const at = corePlacement(W, H)
     place.current.position.set((at.x / W - 0.5) * vp.width, (0.5 - at.y / H) * vp.height, 0)
-    place.current.scale.setScalar(((at.r / H) * vp.height) * (1 - 0.4 * p.spread))
+    place.current.scale.setScalar((at.r / H) * vp.height * (1 - 0.4 * p.spread))
 
     // Material: rough dim stone -> cut glass.
     material.roughness = p.roughness
@@ -319,14 +406,20 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
     material.envMapIntensity = look.env * p.light
     material.clearcoat = 0.15 + 0.85 * (1 - p.roughness)
     material.color.lerpColors(stone, glass, Math.min(1, p.transmission / 0.6))
-    for (const k of ['roughness', 'transmission', 'envMapIntensity', 'clearcoat', 'attenuationDistance'] as const) walls[k] = material[k]
+    for (const k of ['roughness', 'transmission', 'envMapIntensity', 'clearcoat', 'attenuationDistance'] as const)
+      walls[k] = material[k]
     walls.color.copy(material.color)
     walls.attenuationColor.copy(material.attenuationColor)
-    walls.visible = p.spread > 0.02
-    key.current.intensity = look.key.intensity * (0.25 + 0.75 * p.light)
-    rim.current.intensity = look.rim.intensity * p.light
+    const apart = p.spread > 0.02
+    shards.solid.visible = !apart
+    for (const s of shards.list) s.mesh.visible = apart
+    centre.visible = apart
+    key.current.intensity = look.key.intensity * (0.5 + 0.5 * p.light)
+    // Dusk colour arrives with the cut: neutral key and almost no rim on the uncut stone.
+    key.current.color.lerpColors(keyDim, keyLit, Math.min(1, Math.max(0, (p.light - 0.4) / 0.6)))
+    rim.current.intensity = look.rim.intensity * p.light * p.light
     ambient.current.intensity = look.ambient * (0.5 + 0.5 * p.light)
-    for (const s of shards) s.mesh.morphTargetInfluences![0] = p.detail
+    for (const m of [shards.solid, ...shards.list.map((s) => s.mesh)]) m.morphTargetInfluences![0] = p.detail
     state.scene.environmentIntensity = p.light
 
     // Motion: slow turn, pointer tilt, shards orbit the centre and always come home at spread 0.
@@ -336,7 +429,7 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
       L.ty = damp(L.ty, pointer.current.x * 0.18, 2.5, dt)
     }
     tilt.current.rotation.set(POSE.tiltX + L.tx, L.ty, POSE.tiltZ)
-    shards.forEach((s, i) => {
+    shards.list.forEach((s, i) => {
       const bob = 0.06 * Math.sin(L.time * s.speed + s.phase)
       s.mesh.position.copy(s.ring).multiplyScalar(p.spread)
       s.mesh.position.y += bob * p.spread
@@ -348,22 +441,24 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
 
   return (
     <>
-    <ambientLight ref={ambient} />
-    <directionalLight ref={key} color={look.key.color} position={[...look.key.position]} />
-    <directionalLight ref={rim} color={look.rim.color} position={[...look.rim.position]} />
-    <group ref={place}>
-      <mesh material={shadow} position={[0, -1.75, -0.6]} scale={[2.2, 0.42, 1]}>
-        <planeGeometry args={[1, 1]} />
-      </mesh>
-      <group ref={tilt}>
-        <group ref={spin} scale={[1, POSE.stretch, 1]}>
-          {shards.map((s, i) => (
-            <primitive key={i} object={s.mesh} />
-          ))}
-          <primitive object={centre} />
+      <ambientLight ref={ambient} />
+      <directionalLight ref={key} color={look.key.color} position={[...look.key.position]} />
+      <directionalLight ref={rim} color={look.rim.color} position={[...look.rim.position]} />
+      <directionalLight color={look.fill.color} intensity={look.fill.intensity} position={[...look.fill.position]} />
+      <group ref={place}>
+        <mesh material={shadow} position={[0, -1.75, -0.6]} scale={[2.2, 0.42, 1]}>
+          <planeGeometry args={[1, 1]} />
+        </mesh>
+        <group ref={tilt}>
+          <group ref={spin} scale={[1, POSE.stretch, 1]}>
+            <primitive object={shards.solid} />
+            {shards.list.map((s, i) => (
+              <primitive key={i} object={s.mesh} />
+            ))}
+            <primitive object={centre} />
+          </group>
         </group>
       </group>
-    </group>
     </>
   )
 }
@@ -388,12 +483,22 @@ export default function CoreScene({ tier, theme, t, onContextLost, onReady }: Pr
   useEffect(() => () => cleanup.current(), [])
 
   return (
-    <div className="absolute inset-0" style={{ opacity: fading ? 0 : 1, transition: `opacity ${CHAPTER_FADE_MS}ms ease` }}>
+    <div
+      className="absolute inset-0"
+      style={{
+        opacity: fading ? 0 : 1,
+        transition: `opacity ${CHAPTER_FADE_MS}ms ease`,
+      }}
+    >
       <Canvas
         dpr={tier === 'lite' ? [1, 1.5] : [1, 2]}
         frameloop={isStatic ? 'demand' : 'always'}
         camera={{ position: [0, 0, 10], fov: 28 }}
-        gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
+        gl={{
+          antialias: true,
+          alpha: false,
+          powerPreference: 'high-performance',
+        }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.NeutralToneMapping
           gl.transmissionResolutionScale = tier === 'lite' ? 0.5 : 1

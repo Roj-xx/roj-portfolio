@@ -18,7 +18,7 @@ test('without WebGL: shows the silhouette and no canvas', async ({ playwright, b
 test('reduced motion: canvas renders a still pose', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  await expect(page.locator('canvas')).toHaveCount(1)
+  await expect(page.locator('canvas')).toHaveCount(1, { timeout: 15000 })
   await expect(stage(page)).toHaveAttribute('data-core', 'ready', { timeout: 15000 })
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(800) // silhouette fade
