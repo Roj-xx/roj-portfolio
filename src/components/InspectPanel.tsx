@@ -26,19 +26,26 @@ export function useInspectMode(): InspectMode {
 const EASE = [0.23, 1, 0.32, 1] as const
 const MARGIN = 8
 
-type Pos = { left: number; top: number; ox: number; below: boolean }
+type Pos = { left: number; top: number; origin: string }
+const GAP = 20
 
-// Below the anchor by default; flips above only when below doesn't fit; always clamped into the viewport.
+// Right of the entry (top-aligned) when it fits; else below; else above. Always clamped into the viewport.
 function place(anchor: HTMLElement, panel: HTMLElement): Pos {
   const a = anchor.getBoundingClientRect()
   const w = panel.offsetWidth
   const h = panel.offsetHeight
   const vw = document.documentElement.clientWidth
   const vh = innerHeight
-  const left = Math.max(MARGIN, Math.min(a.left, vw - w - MARGIN))
-  const below = a.bottom + MARGIN + h <= vh - MARGIN || a.top - MARGIN - h < MARGIN
-  const top = below ? Math.min(a.bottom + MARGIN, vh - h - MARGIN) : a.top - MARGIN - h
-  return { left, top: Math.max(top, MARGIN), ox: Math.max(0, Math.min(a.left + a.width / 2 - left, w)), below }
+  const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(n, hi))
+  if (a.right + GAP + w <= vw - MARGIN) {
+    const top = clamp(a.top, MARGIN, vh - h - MARGIN)
+    return { left: a.right + GAP, top, origin: `0px ${clamp(a.top + 24 - top, 0, h)}px` }
+  }
+  const left = clamp(a.left, MARGIN, vw - w - MARGIN)
+  const ox = clamp(a.left + a.width / 2 - left, 0, w)
+  if (a.bottom + MARGIN + h <= vh - MARGIN || a.top - MARGIN - h < MARGIN)
+    return { left, top: clamp(a.bottom + MARGIN, MARGIN, vh - h - MARGIN), origin: `${ox}px 0` }
+  return { left, top: a.top - MARGIN - h, origin: `${ox}px 100%` }
 }
 
 const label = 'font-mono text-[0.7rem] uppercase tracking-wider text-[var(--muted)]'
@@ -241,7 +248,7 @@ export default function InspectPanel({
             left: pos?.left ?? 0,
             top: pos?.top ?? 0,
             visibility: pos ? 'visible' : 'hidden',
-            transformOrigin: pos ? `${pos.ox}px ${pos.below ? '0' : '100%'}` : undefined,
+            transformOrigin: pos?.origin,
           }}
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}

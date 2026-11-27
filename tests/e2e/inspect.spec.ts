@@ -14,6 +14,17 @@ test('desktop: hover opens popover, click outside closes', async ({ page }) => {
   await expect(panel(page)).toBeHidden()
 })
 
+test('desktop: popover sits right of its entry and never covers it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/#projects')
+  await entry(page).hover()
+  await expect(panel(page)).toBeVisible()
+  await page.waitForTimeout(300)
+  const p = (await panel(page).boundingBox())!
+  const art = (await page.locator('article').first().boundingBox())!
+  expect(p.x).toBeGreaterThanOrEqual(art.x + art.width + 16)
+})
+
 test('desktop: pointer can travel from entry into the popover', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/#projects')
