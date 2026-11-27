@@ -6,14 +6,14 @@ export default function Origin() {
   useLayoutEffect(syncHeroAnimations, [])
   return (
     <>
-      <div className="flex min-h-[100svh] flex-col justify-center pb-16 pt-24">
-        <h1 data-hero="h1" className="hero-rise font-display text-7xl leading-none sm:text-8xl lg:text-9xl">
+      <div className="pointer-events-none flex min-h-[100svh] flex-col justify-center pb-16 pt-24">
+        <h1 data-hero="h1" className="hero-rise pointer-events-auto w-fit font-display text-7xl leading-none sm:text-8xl lg:text-9xl">
           {content.name}
         </h1>
-        <p data-hero="name" className="hero-fade hero-fade-1 mt-5 font-mono text-sm tracking-wide text-[var(--muted)]">
+        <p data-hero="name" className="hero-fade hero-fade-1 pointer-events-auto mt-5 w-fit font-mono text-sm tracking-wide text-[var(--muted)]">
           {content.fullName}
         </p>
-        <p data-hero="headline" className="hero-fade hero-fade-2 mt-8 max-w-xl font-display text-2xl leading-snug sm:text-3xl">
+        <p data-hero="headline" className="hero-fade hero-fade-2 pointer-events-auto mt-8 max-w-xl font-display text-2xl leading-snug sm:text-3xl">
           {content.headline}
         </p>
       </div>

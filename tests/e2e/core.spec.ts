@@ -65,20 +65,43 @@ test('the Core steps back while a project popover is open', async ({ page }) => 
   await expect.poll(opacity).toBeLessThanOrEqual(0.35)
 })
 
-test('five quick clicks on the stone shatter it, and it comes back together', async ({ page }) => {
+async function egg(page: Page) {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/')
   await expect(stage(page)).toHaveAttribute('data-core', 'ready', { timeout: 15000 })
-  const shattered = page.locator('canvas[data-shatter=on]')
-  // Dispatched in-page: SwiftShader frames make real mouse clicks slower than the 2 s window.
-  const click = (n: number) =>
-    page.evaluate((n) => {
-      for (let i = 0; i < n; i++)
-        document.body.dispatchEvent(new MouseEvent('click', { clientX: 973, clientY: 400, bubbles: true }))
-    }, n)
-  await click(4)
-  await expect(shattered).toHaveCount(0) // four is not enough
-  await click(1)
+  await expect(page.locator('canvas[data-egg=armed]')).toHaveCount(1) // listener attached
+  const c = page.locator('canvas')
+  const x = Number(await c.getAttribute('data-core-x'))
+  const y = Number(await c.getAttribute('data-core-y'))
+  // Dispatched in-page (SwiftShader frames make real clicks slower than the 2 s window), on whatever is really there.
+  const click = (n: number, px: number, py: number, sel?: string) =>
+    page.evaluate(
+      ([n, px, py, sel]) => {
+        const el = sel ? document.querySelector(sel)! : document.elementFromPoint(px as number, py as number)!
+        for (let i = 0; i < (n as number); i++)
+          el.dispatchEvent(new MouseEvent('click', { clientX: px as number, clientY: py as number, bubbles: true, detail: 1 }))
+      },
+      [n, px, py, sel ?? ''] as const,
+    )
+  return { x, y, click, shattered: page.locator('canvas[data-shatter=on]') }
+}
+
+test('five quick clicks on the stone shatter it, and it comes back together', async ({ page }) => {
+  const { x, y, click, shattered } = await egg(page)
+  await click(4, x, y)
+  await expect(shattered).toHaveCount(0)
+  await click(1, x, y)
   await expect(shattered).toHaveCount(1)
   await expect(shattered).toHaveCount(0, { timeout: 15000 })
+})
+
+test('clicks off the stone, or on a link or text over it, do not shatter', async ({ page }) => {
+  const { x, y, click, shattered } = await egg(page)
+  await click(5, 100, 700) // far from the stone
+  await click(5, x, y, 'nav a') // a link, at the stone's coordinates
+  await click(5, x, y, 'h1') // text content, at the stone's coordinates
+  await page.waitForTimeout(500)
+  await expect(shattered).toHaveCount(0)
+  await click(5, x, y) // and the stone itself still works afterwards
+  await expect(shattered).toHaveCount(1)
 })

@@ -12,3 +12,10 @@ test('4 clicks, a 2100 ms pause, then 1 more: false', () => {
   ;[0, 100, 200, 300].forEach(c)
   expect(c(2400)).toBe(false)
 })
+
+test('boundary: the 5th click at 1999 ms counts, at 2000 ms it does not', () => {
+  const a = createClickCounter()
+  expect([0, 1, 2, 3, 1999].map(a).at(-1)).toBe(true)
+  const b = createClickCounter()
+  expect([0, 1, 2, 3, 2000].map(b).at(-1)).toBe(false)
+})

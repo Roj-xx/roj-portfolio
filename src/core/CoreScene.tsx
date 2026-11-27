@@ -277,7 +277,7 @@ const SYNCED = ['roughness', 'transmission', 'clearcoat', 'attenuationDistance']
 const BURST_OUT_S = 0.35
 const BURST_BACK_S = 1.2
 const BURST_REACH = 1.4 // shard distance at the peak, in ring radii, on top of the scroll pose
-const INTERACTIVE = 'a,button,input,textarea,select,summary,label,[role=button],[data-inspect-panel]'
+const BACKGROUND = 'html,body,#root,main,section'
 const smooth01 = (x: number) => x * x * (3 - 2 * x)
 const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt))
 
@@ -390,14 +390,31 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
   const burst = useRef({ at: -1 }) // start time in L.time seconds; -1 idle, -2 requested
   useEffect(() => {
     if (tier === 'static') return
-    const click = (e: MouseEvent) => {
-      if ((e.target as Element | null)?.closest?.(INTERACTIVE) || burst.current.at !== -1) return
+    const mark = () => {
       const at = corePlacement(innerWidth, innerHeight)
+      canvas.dataset.coreX = String(Math.round(at.x))
+      canvas.dataset.coreY = String(Math.round(at.y))
+    }
+    const click = (e: MouseEvent) => {
+      // Page background only (never content), plain single clicks, no text selection in progress.
+      if (!(e.target as Element | null)?.matches?.(BACKGROUND) || e.detail !== 1) return
+      if (getSelection()?.isCollapsed === false || burst.current.at !== -1) return
+      const at = corePlacement(innerWidth, innerHeight)
+      // The circle is a deliberate approximation of the stone's silhouette.
       if (Math.hypot(e.clientX - at.x, e.clientY - at.y) > at.r * 1.1) return
       if (registerClick(e.timeStamp)) burst.current.at = -2
     }
+    mark()
+    canvas.dataset.egg = 'armed'
     addEventListener('click', click)
-    return () => removeEventListener('click', click)
+    addEventListener('resize', mark)
+    return () => {
+      removeEventListener('click', click)
+      removeEventListener('resize', mark)
+      delete canvas.dataset.egg
+      delete canvas.dataset.shatter
+      burst.current.at = -1
+    }
   }, [tier])
 
   const isStatic = tier === 'static'
@@ -449,7 +466,7 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
     for (const k of SYNCED) walls[k] = material[k]
     walls.color.copy(material.color)
     walls.attenuationColor.copy(material.attenuationColor)
-    const apart = spread > 0.02
+    const apart = spread > 0.002 // swap to the solid only once shards are sub-pixel from home
     shards.solid.visible = !apart
     for (const s of shards.list) s.mesh.visible = apart
     centre.visible = apart
