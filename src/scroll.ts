@@ -18,6 +18,13 @@ export function goToChapter(id: ChapterId) {
   document.getElementById(id)?.focus({ preventScroll: true })
 }
 
+/** Freeze/unfreeze page scrolling (sheet open): body overflow plus Lenis. */
+export function setScrollLocked(locked: boolean) {
+  document.body.style.overflow = locked ? 'hidden' : ''
+  if (locked) lenis?.stop()
+  else lenis?.start()
+}
+
 /** Start Lenis (unless reduced motion), honour the initial hash and back/forward. Returns cleanup. */
 export function initScroll(): () => void {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) lenis = new Lenis({ autoRaf: true })
