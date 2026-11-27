@@ -6,6 +6,7 @@ import Origin from './chapters/Origin'
 import Projects from './chapters/Projects'
 import Experience from './chapters/Experience'
 import Contact from './chapters/Contact'
+import CoreStage from './core/CoreStage'
 
 const bodies: Record<ChapterId, ReactNode> = {
   origin: <Origin />,
@@ -30,6 +31,7 @@ export default function App() {
   }, [])
   return (
     <>
+      <CoreStage />
       <Nav />
       <main>
         {CHAPTERS.map((c) => (
@@ -39,7 +41,7 @@ export default function App() {
             tabIndex={-1}
             className={`scroll-mt-16 px-6 outline-none sm:px-16 lg:px-24 ${c.id === 'origin' ? 'pb-24' : 'py-24'} ${c.id === 'contact' ? 'pb-40' : ''}`}
           >
-            {bodies[c.id]}
+            {c.id === 'origin' ? bodies[c.id] : <div className="scrim max-w-2xl">{bodies[c.id]}</div>}
           </section>
         ))}
       </main>

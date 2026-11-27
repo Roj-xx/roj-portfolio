@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "playwright test",
-    "build:prod": "tsx scripts/check-content.ts && vite build"
+    "build:prod": "tsx scripts/check-content.ts && vite build",
+    "test:bundle": "vite build && vitest run tests/bundle"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

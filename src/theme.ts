@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 
 export type Theme = 'dark' | 'light'
 
@@ -10,8 +10,15 @@ export function resolveInitialTheme(stored: string | null, _prefersDark: boolean
 
 const current = (): Theme => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
 
+// Every useTheme() shares one store, so the nav toggle also re-themes The Core.
+const listeners = new Set<() => void>()
+function subscribe(cb: () => void) {
+  listeners.add(cb)
+  return () => listeners.delete(cb)
+}
+
 export function useTheme(): { theme: Theme; toggle(): void } {
-  const [theme, setTheme] = useState<Theme>(current)
+  const theme = useSyncExternalStore(subscribe, current, () => 'dark' as const)
   const toggle = useCallback(() => {
     const next: Theme = current() === 'dark' ? 'light' : 'dark'
     document.documentElement.dataset.theme = next
@@ -20,7 +27,7 @@ export function useTheme(): { theme: Theme; toggle(): void } {
     } catch {
       /* private mode: theme still applies for this visit */
     }
-    setTheme(next)
+    listeners.forEach((l) => l())
   }, [])
   return { theme, toggle }
 }

@@ -17,7 +17,7 @@ export default function Origin() {
           {content.headline}
         </p>
       </div>
-      <div className="grid max-w-2xl gap-10 pb-8">
+      <div className="scrim grid max-w-2xl gap-10">
         <p className="text-lg leading-relaxed">{content.about}</p>
         <div>
           <h2 className="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">How I build</h2>
