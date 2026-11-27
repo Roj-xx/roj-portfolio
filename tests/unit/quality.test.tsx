@@ -29,3 +29,17 @@ describe('useQualityTier', () => {
     expect(result.current).toBe('lite')
   })
 })
+
+describe('useQualityTier legacy MediaQueryList', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  it('uses addListener/removeListener when addEventListener is missing', () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({} as never)
+    const addListener = vi.fn()
+    const removeListener = vi.fn()
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addListener, removeListener }))
+    const { unmount } = renderHook(() => useQualityTier())
+    expect(addListener).toHaveBeenCalledTimes(2)
+    expect(() => unmount()).not.toThrow()
+    expect(removeListener).toHaveBeenCalledTimes(2)
+  })
+})

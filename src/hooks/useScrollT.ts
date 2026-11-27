@@ -7,7 +7,7 @@ import { CHAPTERS } from '../chapters'
  * viewport top; anchors are clamped to maxScroll so a short last section (which can never reach
  * the top) still gets t = n-1 exactly at max scroll.
  */
-export function scrollToT(scrollY: number, _viewportH: number, sectionTops: number[], maxScroll: number): number {
+export function scrollToT(scrollY: number, sectionTops: number[], maxScroll: number): number {
   const a = sectionTops.map((t) => Math.min(t, maxScroll))
   const last = a.length - 1
   if (scrollY >= a[last]) return last
@@ -17,22 +17,34 @@ export function scrollToT(scrollY: number, _viewportH: number, sectionTops: numb
   return 0
 }
 
+/** Missing sections (null) inherit the previous top so tops stay monotonic. */
+export function fillTops(raw: (number | null)[]): number[] {
+  let prev = 0
+  return raw.map((t) => (prev = Math.max(prev, t ?? prev)))
+}
+
 /** Scroll-derived t as a MotionValue (no re-renders); recomputed on scroll and resize. */
 export function useScrollT(): MotionValue<number> {
   const t = useMotionValue(0)
   useEffect(() => {
     const update = () => {
-      const tops = CHAPTERS.map((c) => {
-        const el = document.getElementById(c.id)
-        return el ? el.getBoundingClientRect().top + scrollY : 0
-      })
+      const tops = fillTops(
+        CHAPTERS.map((c) => {
+          const el = document.getElementById(c.id)
+          return el ? el.getBoundingClientRect().top + scrollY : null
+        }),
+      )
       const max = document.documentElement.scrollHeight - innerHeight
-      t.set(scrollToT(scrollY, innerHeight, tops, max))
+      t.set(scrollToT(scrollY, tops, max))
     }
     update()
     addEventListener('scroll', update, { passive: true })
     addEventListener('resize', update)
+    // fonts/images shifting layout change section tops without a resize
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null
+    ro?.observe(document.body)
     return () => {
+      ro?.disconnect()
       removeEventListener('scroll', update)
       removeEventListener('resize', update)
     }

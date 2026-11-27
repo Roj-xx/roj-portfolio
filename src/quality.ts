@@ -18,9 +18,12 @@ function hasWebGL(): boolean {
   if (webgl === undefined) {
     try {
       const c = document.createElement('canvas')
-      webgl = !!(c.getContext('webgl2') || c.getContext('webgl'))
+      const gl = c.getContext('webgl2') || c.getContext('webgl')
+      webgl = !!gl
+      // release the probe context so it doesn't count against the browser's context limit
+      ;(gl as WebGLRenderingContext | null)?.getExtension?.('WEBGL_lose_context')?.loseContext()
     } catch {
-      webgl = false
+      webgl ??= false
     }
   }
   return webgl
@@ -40,10 +43,11 @@ function snapshot(): QualityTier {
 function subscribe(cb: () => void) {
   const lists = [mq('(pointer: coarse)'), mq('(prefers-reduced-motion: reduce)')]
   addEventListener('resize', cb)
-  lists.forEach((l) => l?.addEventListener('change', cb))
+  // Safari < 14 only has addListener/removeListener
+  lists.forEach((l) => (l?.addEventListener ? l.addEventListener('change', cb) : l?.addListener(cb)))
   return () => {
     removeEventListener('resize', cb)
-    lists.forEach((l) => l?.removeEventListener('change', cb))
+    lists.forEach((l) => (l?.removeEventListener ? l.removeEventListener('change', cb) : l?.removeListener(cb)))
   }
 }
 
