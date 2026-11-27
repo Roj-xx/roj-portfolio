@@ -64,3 +64,21 @@ test('the Core steps back while a project popover is open', async ({ page }) => 
   await expect(page.locator('[data-inspect-panel]')).toBeVisible()
   await expect.poll(opacity).toBeLessThanOrEqual(0.35)
 })
+
+test('five quick clicks on the stone shatter it, and it comes back together', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/')
+  await expect(stage(page)).toHaveAttribute('data-core', 'ready', { timeout: 15000 })
+  const shattered = page.locator('canvas[data-shatter=on]')
+  // Dispatched in-page: SwiftShader frames make real mouse clicks slower than the 2 s window.
+  const click = (n: number) =>
+    page.evaluate((n) => {
+      for (let i = 0; i < n; i++)
+        document.body.dispatchEvent(new MouseEvent('click', { clientX: 973, clientY: 400, bubbles: true }))
+    }, n)
+  await click(4)
+  await expect(shattered).toHaveCount(0) // four is not enough
+  await click(1)
+  await expect(shattered).toHaveCount(1)
+  await expect(shattered).toHaveCount(0, { timeout: 15000 })
+})

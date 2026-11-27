@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { CHAPTERS, type ChapterId } from '../chapters'
 import { useCurrentChapter } from '../hooks/useCurrentChapter'
 import type { Theme } from '../theme'
+import { registerClick } from '../easterEggs'
 import { coreStateAt } from './state'
 import { corePlacement, ICO_FACES, POSE, ROUGH_CORNERS } from './Silhouette'
 
@@ -273,6 +274,11 @@ void main() { float d = length(vUv - 0.5) * 2.0; gl_FragColor = vec4(color, opac
 const SHADOW_VS = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`
 
 const SYNCED = ['roughness', 'transmission', 'clearcoat', 'attenuationDistance'] as const
+const BURST_OUT_S = 0.35
+const BURST_BACK_S = 1.2
+const BURST_REACH = 1.4 // shard distance at the peak, in ring radii, on top of the scroll pose
+const INTERACTIVE = 'a,button,input,textarea,select,summary,label,[role=button],[data-inspect-panel]'
+const smooth01 = (x: number) => x * x * (3 - 2 * x)
 const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt))
 
 function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'> & { chapter: ChapterId }) {
@@ -281,6 +287,7 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
   const spin = useRef<THREE.Group>(null!)
   const pointer = useRef({ x: 0, y: 0 })
   const invalidate = useThree((s) => s.invalidate)
+  const canvas = useThree((s) => s.gl.domElement)
   const look = LOOK[theme]
 
   const material = useMemo(
@@ -378,6 +385,21 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
     return () => removeEventListener('pointermove', move)
   }, [tier])
 
+  // Easter egg: five quick clicks on the stone. The canvas sits behind the page, so listen on the window and
+  // hit-test against the stone's placement; links, buttons and the inspect panel never count.
+  const burst = useRef({ at: -1 }) // start time in L.time seconds; -1 idle, -2 requested
+  useEffect(() => {
+    if (tier === 'static') return
+    const click = (e: MouseEvent) => {
+      if ((e.target as Element | null)?.closest?.(INTERACTIVE) || burst.current.at !== -1) return
+      const at = corePlacement(innerWidth, innerHeight)
+      if (Math.hypot(e.clientX - at.x, e.clientY - at.y) > at.r * 1.1) return
+      if (registerClick(e.timeStamp)) burst.current.at = -2
+    }
+    addEventListener('click', click)
+    return () => removeEventListener('click', click)
+  }, [tier])
+
   const isStatic = tier === 'static'
   const staticT = CHAPTERS.findIndex((c) => c.id === chapter)
   useEffect(() => {
@@ -394,6 +416,22 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
     L.t = Number.isNaN(L.t) || isStatic ? target : damp(L.t, target, 5, dt)
     if (!isStatic) L.time += dt
     const p = coreStateAt(L.t)
+    // Burst 0 -> 1 -> 0 over the scroll pose: quick ease-out, then a slow even ease-in-out home. Ends at exactly 0.
+    const B = burst.current
+    let b = 0
+    if (B.at === -2) {
+      B.at = L.time
+      canvas.dataset.shatter = 'on'
+    }
+    if (B.at >= 0) {
+      const el = L.time - B.at
+      if (el >= BURST_OUT_S + BURST_BACK_S) {
+        B.at = -1
+        delete canvas.dataset.shatter
+      } else if (el < BURST_OUT_S) b = 1 - (1 - el / BURST_OUT_S) ** 3
+      else b = 1 - smooth01((el - BURST_OUT_S) / BURST_BACK_S)
+    }
+    const spread = p.spread + b * BURST_REACH
 
     // Placement: CSS px from the shared layout, converted to world units at z = 0.
     const { width: W, height: H } = state.size
@@ -411,7 +449,7 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
     for (const k of SYNCED) walls[k] = material[k]
     walls.color.copy(material.color)
     walls.attenuationColor.copy(material.attenuationColor)
-    const apart = p.spread > 0.02
+    const apart = spread > 0.02
     shards.solid.visible = !apart
     for (const s of shards.list) s.mesh.visible = apart
     centre.visible = apart
@@ -434,9 +472,9 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
     tilt.current.rotation.set(POSE.tiltX + L.tx, L.ty, POSE.tiltZ)
     shards.list.forEach((s, i) => {
       const bob = 0.06 * Math.sin(L.time * s.speed + s.phase)
-      s.mesh.position.copy(s.ring).multiplyScalar(p.spread)
-      s.mesh.position.y += bob * p.spread
-      s.mesh.quaternion.setFromAxisAngle(s.axis, p.spread * (0.5 + 0.35 * Math.sin(L.time * s.speed * 0.7 + i)))
+      s.mesh.position.copy(s.ring).multiplyScalar(spread)
+      s.mesh.position.y += bob * spread
+      s.mesh.quaternion.setFromAxisAngle(s.axis, spread * (0.5 + 0.35 * Math.sin(L.time * s.speed * 0.7 + i)))
     })
     centre.rotation.y = -L.time * 0.3
     shadow.uniforms.opacity.value = look.shadowOpacity * (0.55 + 0.45 * p.light) * (1 - 0.4 * p.spread)
