@@ -4,14 +4,18 @@ import { chapterFromHash, type ChapterId } from './chapters'
 let lenis: Lenis | null = null
 
 function scrollTo(id: ChapterId, immediate = false) {
-  if (lenis) lenis.scrollTo('#' + id, { immediate })
-  else document.getElementById(id)?.scrollIntoView({ behavior: 'auto' })
+  const el = document.getElementById(id)
+  if (!el) return
+  // Lenis and scrollIntoView both honour CSS scroll-margin-top (the nav offset).
+  if (lenis) lenis.scrollTo(el, { immediate })
+  else el.scrollIntoView({ behavior: 'auto' })
 }
 
-/** Scroll to a chapter and record it in history (keys + nav clicks). */
+/** Scroll to a chapter, record it in history, and move focus into it (keys + nav clicks). */
 export function goToChapter(id: ChapterId) {
   if (location.hash !== '#' + id) history.pushState(null, '', '#' + id)
   scrollTo(id)
+  document.getElementById(id)?.focus({ preventScroll: true })
 }
 
 /** Start Lenis (unless reduced motion), honour the initial hash and back/forward. Returns cleanup. */

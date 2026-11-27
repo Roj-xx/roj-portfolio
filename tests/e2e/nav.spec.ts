@@ -10,7 +10,7 @@ test('key 3 scrolls to experience and marks nav', async ({ page }) => {
   await expect(current(page)).toContainText('Experience')
   await expect(page).toHaveURL(/#experience$/)
   await expect
-    .poll(() => page.evaluate(() => Math.abs(document.getElementById('experience')!.getBoundingClientRect().top)))
+    .poll(() => page.evaluate(() => Math.abs(document.getElementById('experience')!.getBoundingClientRect().top - 64)))
     .toBeLessThan(5)
 })
 
@@ -18,7 +18,7 @@ test('loading /#projects lands on Projects', async ({ page }) => {
   await page.goto('/#projects')
   await expect(current(page)).toContainText('Projects')
   await expect
-    .poll(() => page.evaluate(() => Math.abs(document.getElementById('projects')!.getBoundingClientRect().top)))
+    .poll(() => page.evaluate(() => Math.abs(document.getElementById('projects')!.getBoundingClientRect().top - 64)))
     .toBeLessThan(5)
 })
 
@@ -37,5 +37,36 @@ test('nav has Projects and Resume links', async ({ page }) => {
   await page.goto('/')
   await page.locator('html.lenis').waitFor({ state: 'attached' })
   await expect(page.getByRole('link', { name: /Projects/ })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Resume' })).toHaveAttribute('href', '/resume.pdf')
+  await expect(page.getByRole('link', { name: 'Resume', exact: true })).toHaveAttribute('href', '/resume.pdf')
+})
+
+test('nav link click navigates, marks current, moves focus into the chapter', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('html.lenis').waitFor({ state: 'attached' })
+  await page.getByRole('link', { name: /Experience/ }).click()
+  await expect(current(page)).toContainText('Experience')
+  await expect(page).toHaveURL(/#experience$/)
+  await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe('experience')
+})
+
+test('375px: nav usable, tap targets 44px, no horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/')
+  await page.locator('html.lenis').waitFor({ state: 'attached' })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  for (const l of await page.locator('nav a, nav button').all()) {
+    expect((await l.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  }
+  await page.getByRole('link', { name: /Projects/ }).click()
+  await expect(current(page)).toContainText('Projects')
+})
+
+test('reduced motion: key navigation still works', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.keyboard.press('3')
+  await expect(current(page)).toContainText('Experience')
+  await expect
+    .poll(() => page.evaluate(() => Math.abs(document.getElementById('experience')!.getBoundingClientRect().top - 64)))
+    .toBeLessThan(5)
 })

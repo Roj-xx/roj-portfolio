@@ -1,12 +1,24 @@
-import { useEffect } from 'react'
-import { CHAPTERS, chapterForKey } from './chapters'
+import { useEffect, type ReactNode } from 'react'
+import { CHAPTERS, chapterForKey, type ChapterId } from './chapters'
 import Nav from './components/Nav'
 import { goToChapter, initScroll } from './scroll'
+import Origin from './chapters/Origin'
+import Projects from './chapters/Projects'
+import Experience from './chapters/Experience'
+import Contact from './chapters/Contact'
+
+const bodies: Record<ChapterId, ReactNode> = {
+  origin: <Origin />,
+  projects: <Projects />,
+  experience: <Experience />,
+  contact: <Contact />,
+}
 
 export default function App() {
   useEffect(() => {
     const stop = initScroll()
     const onKey = (e: KeyboardEvent) => {
+      if (e.repeat) return
       const id = chapterForKey(e)
       if (id) goToChapter(id)
     }
@@ -24,10 +36,10 @@ export default function App() {
           <section
             key={c.id}
             id={c.id}
-            className={`flex flex-col justify-center px-6 sm:px-16 ${c.id === 'projects' ? 'min-h-[200vh]' : 'min-h-screen'}`}
+            tabIndex={-1}
+            className={`scroll-mt-16 px-6 outline-none sm:px-16 lg:px-24 ${c.id === 'origin' ? 'pb-24' : 'py-24'} ${c.id === 'contact' ? 'pb-40' : ''}`}
           >
-            <p className="font-mono text-sm text-[var(--muted)]">{c.numeral}</p>
-            {c.id === "origin" ? <h1 className="font-display text-5xl">Roj</h1> : <h2 className="font-display text-5xl">{c.title}</h2>}
+            {bodies[c.id]}
           </section>
         ))}
       </main>
