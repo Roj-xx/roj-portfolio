@@ -69,7 +69,7 @@ public/resume.pdf       (from Roj, Task 10)
 
 **Files:** Create the Vite project at the repo root, plus `vitest.config.ts`, `playwright.config.ts`, `.gitignore`, `tests/unit/smoke.test.ts` and `tests/e2e/smoke.spec.ts`.
 
-**Interfaces:** Produces the npm scripts `dev`, `build`, `build:prod`, `test` (vitest run), `e2e` (playwright test) and `preview`.
+**Interfaces:** Produces the npm scripts `dev`, `build` (gated), `build:dev`, `test` (vitest run), `e2e` (playwright test) and `preview`.
 
 - [ ] **Step 1:** `git init`, then commit `docs/` first so the approved spec and plan are safe. **Never scaffold into the repo root**, because Vite may prompt to empty a non-empty folder. Scaffold into an empty scratch folder with `npm create vite@latest <scratch>/app -- --template react-ts`, then copy its files (not `node_modules`) into the repo root. Add `.superpowers/`, `node_modules/`, `dist/` and `test-results/` to `.gitignore`.
 - [ ] **Step 2:** Install Tailwind v4 (`tailwindcss @tailwindcss/vite`), `motion`, `lenis`, `three @react-three/fiber @react-three/drei`, and dev dependencies `vitest jsdom @testing-library/react @testing-library/jest-dom @playwright/test @axe-core/playwright @types/three`. Run `npx playwright install chromium`.
@@ -97,8 +97,8 @@ export function findMissingFiles(c: Content, exists: (publicPath: string) => boo
 
 - [ ] **Step 1:** Write tests: `findPlaceholders({a:'x', b:{c:'TBD name'}, d:['ok','TBD']})` equals `['b.c','d.1']`. `findPlaceholders({a:'fine'})` equals `[]`. `findMissingFiles(c, p => p !== '/resume.pdf')` returns `['/resume.pdf']` when the resume is missing and `[]` when everything exists. `content.projects.length` is between 4 and 6. Every project has a non-empty `role`, `stack.length > 0` and `teamSize >= 1`.
 - [ ] **Step 2:** Run `npm test`. Expected: FAIL (module missing).
-- [ ] **Step 3:** Implement. Placeholder `content` has 5 projects whose strings start with `TBD`. Draft `headline`, `about` and `howIBuild` as real proposed copy for Roj to edit. `howIBuild` must state, in plain words, that Roj builds with AI and can explain every line that ships. `scripts/check-content.ts` prints the paths and exits 1 if `findPlaceholders(content)` or `findMissingFiles(content, p => existsSync('public'+p))` is non-empty. `build:prod` = `tsx scripts/check-content.ts && vite build`.
-- [ ] **Step 4:** Run `npm test`. Expected: PASS. `npm run build:prod` is expected to FAIL listing the TBD paths (that's correct for now).
+- [ ] **Step 3:** Implement. Placeholder `content` has 5 projects whose strings start with `TBD`. Draft `headline`, `about` and `howIBuild` as real proposed copy for Roj to edit. `howIBuild` must state, in plain words, that Roj builds with AI and can explain every line that ships. `scripts/check-content.ts` prints the paths and exits 1 if `findPlaceholders(content)` or `findMissingFiles(content, p => existsSync('public'+p))` is non-empty. `build` = `tsx scripts/check-content.ts && vitest run && tsc -b && vite build`; `build:dev` = `vite build`.
+- [ ] **Step 4:** Run `npm test`. Expected: PASS. `npm run build` is expected to FAIL listing the TBD paths (that's correct for now).
 - [ ] **Step 5:** Commit `feat: typed content model with placeholder deploy gate`.
 
 ### Task 3: Theme (dark / daylight)
@@ -206,7 +206,7 @@ Behaviour per spec 5.2 and 5.7:
 
 - [ ] **Step 1:** Write `a11y.spec.ts`: an axe scan with zero violations in both `data-theme` values, at 1280 and 375 widths, with an inspect panel open in one case.
 - [ ] **Step 2:** Run `npm run e2e`. Fix the violations until it passes. axe can't judge text over WebGL, so also take screenshots at the brightest keyframe (Contact, `t=3`) in both themes and check the body-text contrast is ≥ 4.5:1 by sampling pixels behind the text.
-- [ ] **Step 3:** Run `npm run build && npm run preview`, then Lighthouse mobile on the preview URL (`npx lighthouse http://localhost:4173 --preset=perf --form-factor=mobile --quiet --output=json`). Expected: LCP < 2500 ms and accessibility ≥ 95. Fix until both pass.
+- [ ] **Step 3:** Run `npm run build:dev && npm run preview`, then Lighthouse mobile on the preview URL (`npx lighthouse http://localhost:4173 --preset=perf --form-factor=mobile --quiet --output=json`). Expected: LCP < 2500 ms and accessibility ≥ 95. Fix until both pass.
 - [ ] **Step 4:** Run the taste-skill gate (`node ~/.claude/skills/design-taste-frontend/scripts/gate.mjs --start http://localhost:4173/`) and fix the material findings. Run the `web-design-guidelines` review on `src/`.
 - [ ] **Step 5:** Commit `chore: a11y, lighthouse and taste gate pass`.
 
@@ -214,8 +214,8 @@ Behaviour per spec 5.2 and 5.7:
 
 - [ ] **Step 1 (manual, Roj):** Send the project details, experience entries, `resume.pdf`, email, GitHub and LinkedIn links, and screenshots (spec §7).
 - [ ] **Step 2:** Replace every `TBD` in `src/content.ts`, put screenshots in `public/projects/<id>/`, and put the resume at `public/resume.pdf`.
-- [ ] **Step 3:** Run `npm run build:prod`. Expected: the content check passes and the build succeeds. Rerun `npm test && npm run e2e`. Expected: PASS.
-- [ ] **Step 4 (manual, Roj):** Create or sign in to a Vercel account and import the repo, or run `npx vercel` and approve the login in the browser. Claude can't do the sign-in. Set the build command to `npm run build:prod`.
+- [ ] **Step 3:** Run `npm run build`. Expected: the content check passes and the build succeeds. Rerun `npm test && npm run e2e`. Expected: PASS.
+- [ ] **Step 4 (manual, Roj):** Create or sign in to a Vercel account and import the repo, or run `npx vercel` and approve the login in the browser. Claude can't do the sign-in. The build command is `npm run build` (set in vercel.json).
 - [ ] **Step 5 (manual, Roj):** Check the live `*.vercel.app` URL on your own phone.
 - [ ] **Step 6:** Commit `feat: real content for v1 launch`.
 

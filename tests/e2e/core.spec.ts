@@ -79,7 +79,8 @@ async function egg(page: Page) {
       ([n, px, py, sel]) => {
         const el = sel ? document.querySelector(sel)! : document.elementFromPoint(px as number, py as number)!
         for (let i = 0; i < (n as number); i++)
-          el.dispatchEvent(new MouseEvent('click', { clientX: px as number, clientY: py as number, bubbles: true, detail: 1 }))
+          // Real browsers count rapid clicks up (detail 1,2,3,1,2...), so mimic that across calls.
+          el.dispatchEvent(new MouseEvent('click', { clientX: px as number, clientY: py as number, bubbles: true, detail: (((window as any).__n = ((window as any).__n ?? 0) + 1) - 1) % 3 + 1 }))
       },
       [n, px, py, sel ?? ''] as const,
     )

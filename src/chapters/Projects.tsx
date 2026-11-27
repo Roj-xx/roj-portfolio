@@ -83,6 +83,7 @@ export default function Projects() {
           mode={mode}
           open={open}
           onClose={close}
+          onDismiss={hide}
           anchor={sel?.anchor}
           pinned={pinned}
           panelId={PANEL_ID}

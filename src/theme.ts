@@ -3,7 +3,7 @@ import { useCallback, useSyncExternalStore } from 'react'
 export type Theme = 'dark' | 'light'
 
 // Mirrored by the inline script in index.html (tests keep them in sync).
-export function resolveInitialTheme(stored: string | null, _prefersDark: boolean): Theme {
+export function resolveInitialTheme(stored: string | null): Theme {
   if (stored === 'dark' || stored === 'light') return stored
   return 'dark' // product decision: dark by default, OS preference ignored
 }

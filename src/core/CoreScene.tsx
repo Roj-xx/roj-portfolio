@@ -396,8 +396,8 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
       canvas.dataset.coreY = String(Math.round(at.y))
     }
     const click = (e: MouseEvent) => {
-      // Page background only (never content), plain single clicks, no text selection in progress.
-      if (!(e.target as Element | null)?.matches?.(BACKGROUND) || e.detail !== 1) return
+      // Page background only (never content), no text selection in progress. Not gated on e.detail: rapid real clicks count up.
+      if (!(e.target as Element | null)?.matches?.(BACKGROUND)) return
       if (getSelection()?.isCollapsed === false || burst.current.at !== -1) return
       const at = corePlacement(innerWidth, innerHeight)
       // The circle is a deliberate approximation of the stone's silhouette.

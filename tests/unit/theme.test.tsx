@@ -5,10 +5,10 @@ import ThemeToggle from '../../src/components/ThemeToggle'
 import { resolveInitialTheme, useTheme } from '../../src/theme'
 
 describe('resolveInitialTheme', () => {
-  it('prefers stored valid value', () => expect(resolveInitialTheme('light', true)).toBe('light'))
-  it('falls back to system dark', () => expect(resolveInitialTheme(null, true)).toBe('dark'))
-  it('defaults to dark even if system is light', () => expect(resolveInitialTheme(null, false)).toBe('dark'))
-  it('ignores garbage', () => expect(resolveInitialTheme('garbage', false)).toBe('dark'))
+  it('prefers stored valid value', () => expect(resolveInitialTheme('light')).toBe('light'))
+  it('falls back to system dark', () => expect(resolveInitialTheme(null)).toBe('dark'))
+  it('defaults to dark even if system is light', () => expect(resolveInitialTheme(null)).toBe('dark'))
+  it('ignores garbage', () => expect(resolveInitialTheme('garbage')).toBe('dark'))
 })
 
 describe('ThemeToggle', () => {

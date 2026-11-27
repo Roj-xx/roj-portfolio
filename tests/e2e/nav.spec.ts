@@ -49,17 +49,20 @@ test('nav link click navigates, marks current, moves focus into the chapter', as
   await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe('experience')
 })
 
-test('375px: nav usable, tap targets 44px, no horizontal overflow', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 })
-  await page.goto('/')
-  await page.locator('html.lenis').waitFor({ state: 'attached' })
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  for (const l of await page.locator('nav a, nav button').all()) {
-    expect((await l.boundingBox())!.height).toBeGreaterThanOrEqual(44)
-  }
-  await page.getByRole('link', { name: /Projects/ }).click()
-  await expect(current(page)).toContainText('Projects')
-})
+for (const width of [375, 320]) {
+  test(`${width}px: nav usable, Projects title visible, tap targets 44px, no horizontal overflow`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 })
+    await page.goto('/')
+    await page.locator('html.lenis').waitFor({ state: 'attached' })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await expect(page.locator('nav a', { hasText: 'Projects' }).getByText('Projects')).toBeVisible()
+    for (const l of await page.locator('nav a, nav button').all()) {
+      expect((await l.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    }
+    await page.getByRole('link', { name: /Projects/ }).click()
+    await expect(current(page)).toContainText('Projects')
+  })
+}
 
 test('reduced motion: key navigation still works', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })

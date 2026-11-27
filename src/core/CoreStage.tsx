@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useCallback, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useScrollT } from '../hooks/useScrollT'
 import { useQualityTier } from '../quality'
 import { useTheme } from '../theme'
@@ -27,6 +27,11 @@ export default function CoreStage() {
   // Phones: the scene chunk's long task lands while the user isn't scrolling; the Silhouette covers until then.
   const quiet = useQuietAfterLoad(tier === 'lite')
   const live = tier !== 'none' && !lost
+  const mounted = live && (tier !== 'lite' || quiet)
+  // The scene unmounts on a tier change (full -> lite): show the silhouette again until it re-reports ready.
+  useEffect(() => {
+    if (!mounted) setReady(false)
+  }, [mounted])
   return (
     <div
       aria-hidden
@@ -34,7 +39,7 @@ export default function CoreStage() {
       data-core={live ? (ready ? 'ready' : 'loading') : 'off'}
       className="core-stage pointer-events-none fixed inset-0 -z-10"
     >
-      {live && (tier !== 'lite' || quiet) && (
+      {mounted && (
         <div className="core-live absolute inset-0">
           <Fallback onError={onLost}>
             <Suspense fallback={null}>

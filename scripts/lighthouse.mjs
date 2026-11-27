@@ -1,5 +1,5 @@
 // Mobile Lighthouse against the production preview: median LCP of 3 runs < 2500 ms, accessibility >= 95.
-// CLS and TBT are reported, not gated. Usage: npm run build && npm run preview, then npm run lighthouse [url].
+// CLS and TBT are reported, not gated. Usage: npm run build:dev && npm run preview, then npm run lighthouse [url].
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,7 +9,7 @@ const url = process.argv[2] ?? 'http://localhost:4173/'
 try {
   await fetch(url)
 } catch {
-  console.error(`Nothing is serving ${url}. Run "npm run build" then start "npm run preview" first.`)
+  console.error(`Nothing is serving ${url}. Run "npm run build:dev" then start "npm run preview" first.`)
   process.exit(1)
 }
 

@@ -4,6 +4,9 @@ import InspectPanel from '../../src/components/InspectPanel'
 import ProjectEntry from '../../src/components/ProjectEntry'
 import type { Project } from '../../src/content'
 
+// jsdom has no layout; an all-zero rect would count as scrolled out of view.
+const onScreen = Object.assign(document.createElement('div'), { getBoundingClientRect: () => new DOMRect(100, 100, 200, 50) })
+
 const project: Project = {
   id: 'p',
   name: 'Quest Tracker',
@@ -24,7 +27,7 @@ beforeAll(() => {
 })
 
 const show = (mode: 'popover' | 'sheet', onClose = () => {}, p = project) =>
-  render(<InspectPanel project={p} mode={mode} open onClose={onClose} anchor={document.body} />)
+  render(<InspectPanel project={p} mode={mode} open onClose={onClose} anchor={onScreen} />)
 
 describe('InspectPanel', () => {
   it('Esc calls onClose', () => {
@@ -78,7 +81,7 @@ describe('InspectPanel', () => {
   })
   it('popover is a labelled non-modal dialog with a close button and the id the trigger controls', () => {
     const onClose = vi.fn()
-    render(<InspectPanel project={project} mode="popover" open onClose={onClose} anchor={document.body} panelId="inspect-panel" />)
+    render(<InspectPanel project={project} mode="popover" open onClose={onClose} anchor={onScreen} panelId="inspect-panel" />)
     const d = screen.getByRole('dialog', { name: 'Quest Tracker' })
     expect(d).toHaveAttribute('id', 'inspect-panel')
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))

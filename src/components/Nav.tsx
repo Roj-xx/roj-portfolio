@@ -29,7 +29,7 @@ export default function Nav() {
               className={`inline-flex min-h-11 items-center gap-1.5 rounded px-2 sm:px-2.5 text-[var(--muted)] transition-colors hover:text-[var(--fg)] aria-[current=true]:text-[var(--accent)] aria-[current=true]:underline aria-[current=true]:underline-offset-4 ${focus}`}
             >
               <span>{c.numeral}</span>
-              <span className="sr-only sm:not-sr-only">{c.title}</span>
+              <span className={c.id === 'projects' ? undefined : 'sr-only sm:not-sr-only'}>{c.title}</span>
             </a>
           </li>
         ))}

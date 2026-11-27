@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import type { Project } from '../content'
+import { chapterForKey } from '../chapters'
 import { setScrollLocked } from '../scroll'
 
 export type InspectMode = 'popover' | 'sheet'
@@ -120,6 +121,7 @@ export default function InspectPanel({
   mode,
   open,
   onClose,
+  onDismiss,
   anchor,
   pinned = false,
   panelId,
@@ -129,6 +131,8 @@ export default function InspectPanel({
   mode: InspectMode
   open: boolean
   onClose: () => void
+  /** Popover only: close without moving focus back (entry scrolled away, or a chapter key was pressed). */
+  onDismiss?: () => void
   anchor?: HTMLElement | null
   /** Popover only: clicked open, so move focus into it for keyboard access to links. */
   pinned?: boolean
@@ -146,10 +150,13 @@ export default function InspectPanel({
 
   useEffect(() => {
     if (!open) return
-    const onKey = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+      else if (!sheet && chapterForKey(e)) onDismiss?.()
+    }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  }, [open, sheet, onClose, onDismiss])
 
   useEffect(() => {
     if (!open || !sheet) return
@@ -165,7 +172,11 @@ export default function InspectPanel({
 
   useLayoutEffect(() => {
     if (!open || sheet || !anchor) return
-    const update = () => ref.current && setPos(place(anchor, ref.current))
+    const update = () => {
+      const a = anchor.getBoundingClientRect()
+      if (a.bottom <= 0 || a.top >= innerHeight || a.right <= 0 || a.left >= innerWidth) return onDismiss?.()
+      if (ref.current) setPos(place(anchor, ref.current))
+    }
     update()
     addEventListener('resize', update)
     addEventListener('scroll', update, { passive: true })
@@ -173,7 +184,7 @@ export default function InspectPanel({
       removeEventListener('resize', update)
       removeEventListener('scroll', update)
     }
-  }, [open, sheet, anchor, project])
+  }, [open, sheet, anchor, project, onDismiss])
 
   const trap = (e: KeyboardEvent) => {
     if (!sheet || e.key !== 'Tab') return
@@ -188,17 +199,17 @@ export default function InspectPanel({
       <h3 id={titleId} className="font-display text-xl leading-tight [overflow-wrap:anywhere]">
         {project.name}
       </h3>
-        <button
-          ref={closeRef}
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="-mr-1 -mt-1 shrink-0 rounded p-1.5 text-[var(--muted)] hover:text-[var(--fg)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-            <path d="M3 3l10 10M13 3L3 13" />
-          </svg>
-        </button>
+      <button
+        ref={closeRef}
+        type="button"
+        onClick={onClose}
+        aria-label="Close"
+        className="-mr-1 -mt-1 shrink-0 rounded p-1.5 text-[var(--muted)] hover:text-[var(--fg)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+          <path d="M3 3l10 10M13 3L3 13" />
+        </svg>
+      </button>
     </div>
   )
 
@@ -221,6 +232,7 @@ export default function InspectPanel({
             aria-modal="true"
             aria-labelledby={titleId}
             onKeyDown={trap}
+            data-lenis-prevent
             className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-xl border border-b-0 border-[var(--line)] bg-[var(--bg)] p-5 pb-8 text-[var(--fg)] shadow-[0_-12px_32px_rgb(0_0_0/0.3)]"
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
@@ -237,6 +249,7 @@ export default function InspectPanel({
           key="popover"
           ref={ref}
           data-inspect-panel
+          data-lenis-prevent
           id={panelId}
           role="dialog"
           aria-labelledby={titleId}

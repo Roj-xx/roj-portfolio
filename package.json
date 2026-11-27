@@ -5,14 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsx scripts/check-content.ts && vitest run && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "playwright test",
-    "build:prod": "tsx scripts/check-content.ts && vite build",
     "lighthouse": "node scripts/lighthouse.mjs",
-    "test:bundle": "vite build && vitest run tests/bundle"
+    "test:bundle": "vite build && vitest run tests/bundle",
+    "build:dev": "vite build"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

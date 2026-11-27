@@ -12,4 +12,7 @@ describe('static first-paint hero in index.html', () => {
     expect(text('name')).toBe(content.fullName)
     expect(text('headline')).toBe(content.headline)
   })
+  it('links the same resume as the React nav', () => {
+    expect(html.match(/<a href="([^"]*)"[^>]*>Resume</)?.[1]).toBe(content.contact.resume)
+  })
 })

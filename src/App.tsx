@@ -19,7 +19,7 @@ export default function App() {
   useEffect(() => {
     const stop = initScroll()
     const onKey = (e: KeyboardEvent) => {
-      if (e.repeat) return
+      if (e.repeat || document.querySelector('[aria-modal="true"]')) return
       const id = chapterForKey(e)
       if (id) goToChapter(id)
     }
