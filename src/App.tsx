@@ -34,7 +34,7 @@ export default function App() {
       <CoreStage />
       <a
         href="#origin"
-        className="sr-only fixed left-3 top-3 z-[60] rounded bg-[var(--bg)] px-3 py-2 font-mono text-xs text-[var(--fg)] focus-visible:not-sr-only focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+        className="fixed left-3 top-3 z-[60] -translate-y-[150%] rounded bg-[var(--bg)] px-3 py-2 font-mono text-xs text-[var(--fg)] focus-visible:translate-y-0 focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
       >
         Skip to content
       </a>

@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, useCallback, useState, type ReactNode } from
 import { useScrollT } from '../hooks/useScrollT'
 import { useQualityTier } from '../quality'
 import { useTheme } from '../theme'
+import { useQuietAfterLoad } from './quietGate'
 import Silhouette from './Silhouette'
 
 const CoreScene = lazy(() => import('./CoreScene'))
@@ -23,6 +24,8 @@ export default function CoreStage() {
   const [lost, setLost] = useState(false)
   const onLost = useCallback(() => setLost(true), [])
   const onReady = useCallback(() => setReady(true), [])
+  // Phones: the scene chunk's long task lands while the user isn't scrolling; the Silhouette covers until then.
+  const quiet = useQuietAfterLoad(tier === 'lite')
   const live = tier !== 'none' && !lost
   return (
     <div
@@ -31,7 +34,7 @@ export default function CoreStage() {
       data-core={live ? (ready ? 'ready' : 'loading') : 'off'}
       className="core-stage pointer-events-none fixed inset-0 -z-10"
     >
-      {live && (
+      {live && (tier !== 'lite' || quiet) && (
         <div className="core-live absolute inset-0">
           <Fallback onError={onLost}>
             <Suspense fallback={null}>
