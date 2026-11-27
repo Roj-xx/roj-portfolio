@@ -35,6 +35,32 @@ test('context loss falls back to the silhouette', async ({ page }) => {
   await page.evaluate(() =>
     document.querySelector('canvas')!.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext(),
   )
+  await expect(stage(page)).toHaveAttribute('data-core', 'off')
+  // Shown at once, not faded in from nothing: read the computed value once, no retrying.
+  expect(await silhouette(page).evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
   await expect(silhouette(page)).toBeVisible()
   await expect(page.locator('canvas')).toHaveCount(0)
+})
+
+test('theme toggle re-renders the live scene', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/')
+  await expect(stage(page)).toHaveAttribute('data-core', 'ready', { timeout: 15000 })
+  await page.waitForTimeout(800)
+  // A patch of sky with no page content over it: only the canvas paints here.
+  const sky = () => page.screenshot({ clip: { x: 1180, y: 90, width: 80, height: 60 } })
+  const before = await sky()
+  await page.getByRole('button', { name: 'Switch to daylight' }).click()
+  await expect.poll(async () => (await sky()).equals(before)).toBe(false)
+})
+
+test('the Core steps back while a project popover is open', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/#projects')
+  await expect(stage(page)).toHaveAttribute('data-core', 'ready', { timeout: 15000 })
+  const opacity = () => page.locator('.core-live').evaluate((el) => +getComputedStyle(el).opacity)
+  expect(await opacity()).toBe(1)
+  await page.locator('article button').first().hover()
+  await expect(page.locator('[data-inspect-panel]')).toBeVisible()
+  await expect.poll(opacity).toBeLessThanOrEqual(0.35)
 })

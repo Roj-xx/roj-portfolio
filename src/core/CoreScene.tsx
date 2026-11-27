@@ -128,11 +128,11 @@ const LOOK = {
     attenuation: '#b3a0f0',
     attenuationDistance: 3.5,
     key: { color: '#d2c6ff', intensity: 2.2, position: [-4, 5, 4] },
-    rim: { color: '#ffb59c', intensity: 2.2, position: [5, -1, -4] }, // the last of the dusk light
+    rim: { color: '#f2cdb8', intensity: 2.2, position: [5, -1, -4] }, // the last of the dusk light
     keyDim: '#b4afbd', // Origin's key: neutral, so the uncut stone isn't tinted
     fill: { color: '#9a9cb8', intensity: 1.8, position: [-4, -5, 2] }, // separates the lower facets from the sky
     ambient: 0.15,
-    env: 1.6,
+    env: 1,
     shadow: '#060509',
     shadowOpacity: 0.5,
   },
@@ -148,7 +148,7 @@ const LOOK = {
     keyDim: '#f2efea',
     fill: { color: '#c9d4e6', intensity: 0.5, position: [-4, -5, 2] },
     ambient: 0.55,
-    env: 1.4,
+    env: 1.15,
     shadow: '#6f7f99',
     shadowOpacity: 0.3,
   },
@@ -210,7 +210,7 @@ function Lightformers({ theme }: { theme: Theme }) {
       <Lightformer
         form="rect"
         intensity={1.8}
-        color="#ffaf92"
+        color="#eec6b2"
         scale={[14, 0.6, 1]}
         position={[3, -1, -6]}
         target={[0, 0, 0]}
@@ -272,6 +272,7 @@ const SHADOW_FS = `uniform vec3 color; uniform float opacity; varying vec2 vUv;
 void main() { float d = length(vUv - 0.5) * 2.0; gl_FragColor = vec4(color, opacity * pow(1.0 - smoothstep(0.0, 1.0, d), 1.6)); }`
 const SHADOW_VS = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`
 
+const SYNCED = ['roughness', 'transmission', 'clearcoat', 'attenuationDistance'] as const
 const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt))
 
 function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'> & { chapter: ChapterId }) {
@@ -383,7 +384,8 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
     if (isStatic) invalidate()
   }, [isStatic, staticT, invalidate])
 
-  const live = useRef({ t: Number.NaN, time: 0, tx: 0, ty: 0 })
+  const live = useRef({ t: Number.NaN, time: 0, tx: 0, ty: 0, w: 0, h: 0, at: corePlacement(1, 1) })
+  const meshes = useMemo(() => [shards.solid, ...shards.list.map((s) => s.mesh)], [shards])
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.1)
@@ -396,18 +398,17 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
     // Placement: CSS px from the shared layout, converted to world units at z = 0.
     const { width: W, height: H } = state.size
     const vp = state.viewport
-    const at = corePlacement(W, H)
+    if (L.w !== W || L.h !== H) [L.w, L.h, L.at] = [W, H, corePlacement(W, H)] // only on resize
+    const at = L.at
     place.current.position.set((at.x / W - 0.5) * vp.width, (0.5 - at.y / H) * vp.height, 0)
     place.current.scale.setScalar((at.r / H) * vp.height * (1 - 0.4 * p.spread))
 
     // Material: rough dim stone -> cut glass.
     material.roughness = p.roughness
     material.transmission = Math.max(0.001, p.transmission * look.transmission)
-    material.envMapIntensity = look.env * p.light
     material.clearcoat = 0.15 + 0.85 * (1 - p.roughness)
     material.color.lerpColors(stone, glass, Math.min(1, p.transmission / 0.6))
-    for (const k of ['roughness', 'transmission', 'envMapIntensity', 'clearcoat', 'attenuationDistance'] as const)
-      walls[k] = material[k]
+    for (const k of SYNCED) walls[k] = material[k]
     walls.color.copy(material.color)
     walls.attenuationColor.copy(material.attenuationColor)
     const apart = p.spread > 0.02
@@ -416,11 +417,13 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
     centre.visible = apart
     key.current.intensity = look.key.intensity * (0.5 + 0.5 * p.light)
     // Dusk colour arrives with the cut: neutral key and almost no rim on the uncut stone.
-    key.current.color.lerpColors(keyDim, keyLit, Math.min(1, Math.max(0, (p.light - 0.4) / 0.6)))
-    rim.current.intensity = look.rim.intensity * p.light * p.light
+    const dusk = Math.min(1, Math.max(0, (p.light - 0.4) / 0.6)) // 0 at Origin, 1 from Projects on
+    key.current.color.lerpColors(keyDim, keyLit, dusk)
+    rim.current.intensity = look.rim.intensity * dusk * dusk
     ambient.current.intensity = look.ambient * (0.5 + 0.5 * p.light)
-    for (const m of [shards.solid, ...shards.list.map((s) => s.mesh)]) m.morphTargetInfluences![0] = p.detail
-    state.scene.environmentIntensity = p.light
+    for (const m of meshes) m.morphTargetInfluences![0] = p.detail
+    // Scene-wide: the renderer uses scene.environmentIntensity for scene.environment (material.envMapIntensity is ignored).
+    state.scene.environmentIntensity = look.env * p.light
 
     // Motion: slow turn, pointer tilt, shards orbit the centre and always come home at spread 0.
     spin.current.rotation.y = POSE.turnY + L.time * (0.12 + 0.18 * p.spread)

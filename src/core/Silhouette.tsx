@@ -71,7 +71,7 @@ export default function Silhouette({ hidden = false }: { hidden?: boolean }) {
     <svg
       data-testid="core-silhouette"
       viewBox="-1.5 -1.5 3 3"
-      className={`absolute transition-[opacity,visibility] duration-700 ${hidden ? 'invisible opacity-0' : 'opacity-100'}`}
+      className={`absolute ${hidden ? 'invisible opacity-0 transition-[opacity,visibility] duration-700' : 'opacity-100'}`}
       style={{ left: x - box, top: y - box, width: box * 2, height: box * 2 }}
     >
       {facets.map((f, i) => (

@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import ThemeToggle from '../../src/components/ThemeToggle'
-import { resolveInitialTheme } from '../../src/theme'
+import { resolveInitialTheme, useTheme } from '../../src/theme'
 
 describe('resolveInitialTheme', () => {
   it('prefers stored valid value', () => expect(resolveInitialTheme('light', true)).toBe('light'))
@@ -53,4 +53,24 @@ describe.each(['dark', 'light'])('%s contrast', (theme) => {
   it('fg/bg >= 4.5', () => expect(ratio(v.fg, v.bg)).toBeGreaterThanOrEqual(4.5))
   it('muted/bg >= 4.5', () => expect(ratio(v.muted, v.bg)).toBeGreaterThanOrEqual(4.5))
   it('accent/bg >= 3', () => expect(ratio(v.accent, v.bg)).toBeGreaterThanOrEqual(3))
+})
+
+describe('useTheme store', () => {
+  beforeEach(() => {
+    cleanup()
+    localStorage.clear()
+    document.documentElement.dataset.theme = 'dark'
+  })
+  it('keeps every instance in sync when one toggles', () => {
+    const Probe = ({ id }: { id: string }) => <span data-testid={id}>{useTheme().theme}</span>
+    render(
+      <>
+        <ThemeToggle />
+        <Probe id="other" />
+      </>,
+    )
+    expect(screen.getByTestId('other').textContent).toBe('dark')
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to daylight' }))
+    expect(screen.getByTestId('other').textContent).toBe('light')
+  })
 })
