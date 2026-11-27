@@ -71,3 +71,14 @@ body {
   padding: 1.5rem;
   margin: -1.5rem;
 }
+
+a,
+button {
+  touch-action: manipulation;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}

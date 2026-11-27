@@ -11,6 +11,7 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "build:prod": "tsx scripts/check-content.ts && vite build",
+    "lighthouse": "node scripts/lighthouse.mjs",
     "test:bundle": "vite build && vitest run tests/bundle"
   },
   "dependencies": {
@@ -30,12 +31,15 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.6",
+    "@types/pngjs": "^6.0.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.0",
     "jsdom": "^29.1.1",
+    "lighthouse": "^13.6.0",
     "oxlint": "^1.94.0",
+    "pngjs": "^7.0.0",
     "tsx": "^4.23.15",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",

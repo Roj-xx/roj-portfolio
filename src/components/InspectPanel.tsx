@@ -221,7 +221,7 @@ export default function InspectPanel({
             aria-modal="true"
             aria-labelledby={titleId}
             onKeyDown={trap}
-            className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-xl border border-b-0 border-[var(--line)] bg-[var(--bg)] p-5 pb-8 text-[var(--fg)] shadow-[0_-12px_32px_rgb(0_0_0/0.3)]"
+            className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-xl border border-b-0 border-[var(--line)] bg-[var(--bg)] p-5 pb-8 text-[var(--fg)] shadow-[0_-12px_32px_rgb(0_0_0/0.3)]"
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
@@ -243,7 +243,7 @@ export default function InspectPanel({
           tabIndex={-1}
           onPointerEnter={() => onHoverChange?.(true)}
           onPointerLeave={() => onHoverChange?.(false)}
-          className="fixed z-50 max-h-[calc(100dvh-1rem)] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto rounded-lg border border-[var(--line)] bg-[var(--bg)] p-4 text-[var(--fg)] shadow-[0_12px_32px_rgb(0_0_0/0.3)] outline-none"
+          className="fixed z-50 max-h-[calc(100dvh-1rem)] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto overscroll-contain rounded-lg border border-[var(--line)] bg-[var(--bg)] p-4 text-[var(--fg)] shadow-[0_12px_32px_rgb(0_0_0/0.3)] outline-none"
           style={{
             left: pos?.left ?? 0,
             top: pos?.top ?? 0,

@@ -7,10 +7,10 @@ export default defineConfig({
     // tests. Only core.spec runs with WebGL; the rest get the silhouette fallback.
     {
       name: 'chromium',
-      testIgnore: /core\.spec/,
+      testIgnore: /(core|contrast).spec/,
       use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--disable-webgl'] } },
     },
-    { name: 'core', testMatch: /core\.spec/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'core', testMatch: /(core|contrast).spec/, use: { ...devices['Desktop Chrome'] } },
   ],
   use: { baseURL: 'http://localhost:5173' },
   webServer: {

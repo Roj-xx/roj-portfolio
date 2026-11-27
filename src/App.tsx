@@ -32,6 +32,12 @@ export default function App() {
   return (
     <>
       <CoreStage />
+      <a
+        href="#origin"
+        className="sr-only fixed left-3 top-3 z-[60] rounded bg-[var(--bg)] px-3 py-2 font-mono text-xs text-[var(--fg)] focus-visible:not-sr-only focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+      >
+        Skip to content
+      </a>
       <Nav />
       <main>
         {CHAPTERS.map((c) => (
