@@ -1,5 +1,5 @@
 import { content } from '../../content'
-import { setUI, useFlightUI } from '../store'
+import { fx, setUI, useFlightUI } from '../store'
 import Panel from './Panel'
 
 export default function ExperiencePanel() {
@@ -10,7 +10,7 @@ export default function ExperiencePanel() {
       <ul className="tl rv">
         {content.experience.map((e, i) => (
           <li key={i}>
-            <button type="button" className={role === i ? 'role on' : 'role'} aria-expanded={role === i} onClick={() => setUI({ role: role === i ? -1 : i })}>
+            <button type="button" className={role === i ? 'role on' : 'role'} aria-expanded={role === i} onClick={() => { setUI({ split: true, role: role === i ? -1 : i }); fx.pulse = 0.6 }}>
               <b>{e.role}</b> · {e.org}
               <span className="muted mono"> {e.dates}</span>
             </button>

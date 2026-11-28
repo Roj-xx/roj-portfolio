@@ -2,14 +2,11 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
 import { CAM_GAP, panelSpot, STOPS } from '../route'
+import { fits, scales, UNITS_PER_PX } from '../dock'
 import { panelEls } from '../store'
 
 const clamp = (v: number) => MathUtils.clamp(v, 0, 1)
-export const UNITS_PER_PX = 0.0115 // 560px panel ≈ 6.4 world units
-/** Per chapter, from the last frame: screen scale and fit-to-viewport factor (the inspect dock needs both). */
-export const scales: number[] = []
-export const fits: number[] = []
-// shortcut: sizes are cached until the next resize; a panel whose content grows (role detail) can overflow a tiny screen until then.
+/** Panel sizes, cached: reading offsetWidth/Height every frame would force layout. */
 const widths: number[] = [], heights: number[] = []
 
 /** Panels are plain DOM projected from world space each frame: crisp, accessible, never tilted. */
@@ -20,7 +17,10 @@ export default function PanelDriver() {
   useEffect(() => {
     const reset = () => { widths.length = 0; heights.length = 0 } // the portrait media query changes panel sizes
     addEventListener('resize', reset)
-    return () => removeEventListener('resize', reset)
+    // Content that grows (a role's detail, a late font) refits that panel. Transforms don't change offset sizes, so no loop.
+    const ro = new ResizeObserver((es) => es.forEach((e) => { const i = panelEls.indexOf(e.target as HTMLElement); if (i >= 0) { widths[i] = 0; heights[i] = 0 } }))
+    panelEls.forEach((el) => el && ro.observe(el))
+    return () => { removeEventListener('resize', reset); ro.disconnect() }
   }, [])
   useFrame((state) => {
     const cam = state.camera as PerspectiveCamera

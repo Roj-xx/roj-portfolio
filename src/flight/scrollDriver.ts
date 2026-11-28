@@ -26,6 +26,7 @@ export function syncStop(p: number) {
 }
 
 export function goToStop(k: number) {
+  if (getUI().inspect != null) return // docked: rail, nav labels and the Core must not fly the camera away
   if (lenis) {
     goal = k / LAST
     lenis.scrollTo(yFor(k), { duration: 2.2, onComplete: () => { goal = null } })

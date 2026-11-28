@@ -76,6 +76,8 @@ export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPa
       el.style.opacity = (amt * (behind ? 0.25 : 1)).toFixed(3)
       el.style.pointerEvents = amt > 0.5 ? 'auto' : 'none'
       el.tabIndex = amt > 0.5 ? 0 : -1
+      if (amt > 0.5) el.removeAttribute('aria-hidden')
+      else el.setAttribute('aria-hidden', 'true')
     })
     if (tether.current) {
       tether.current.visible = amt > 0.01; tether.current.geometry.attributes.position.needsUpdate = true

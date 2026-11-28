@@ -2,8 +2,10 @@ import { Component, lazy, Suspense, useCallback, useEffect, useState, type React
 import type { QualityTier } from '../quality'
 import { useTheme } from '../theme'
 import './flight.css'
+import { initCursor } from './cursor'
 import HeroCopy from './HeroCopy'
 import Hud from './Hud'
+import InspectSheet from './InspectSheet'
 import NavLabels from './NavLabels'
 import Rail from './Rail'
 import ContactPanel from './panels/ContactPanel'
@@ -32,6 +34,7 @@ export default function Flight({ tier, onReady, onFail }: FlightProps) {
   const [ready, setReady] = useState(false)
   const sceneReady = useCallback(() => { setReady(true); onReady() }, [onReady])
   useEffect(() => initFlightScroll(), [])
+  useEffect(() => initCursor(), [])
   return (
     <div className="flight" data-flight={ready ? 'ready' : 'loading'}>
       <div id="stage">
@@ -53,6 +56,7 @@ export default function Flight({ tier, onReady, onFail }: FlightProps) {
         <ContactPanel />
       </main>
       <Hud />
+      <InspectSheet />
       <div id="cursor" aria-hidden="true" />
       <div id="spacer" aria-hidden="true" style={{ height: '880vh' }} />
     </div>
