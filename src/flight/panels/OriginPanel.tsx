@@ -6,15 +6,15 @@ export default function OriginPanel() {
   const { skill } = useFlightUI()
   return (
     <Panel chapter={0}>
-      <h1 className="display">{content.name}</h1>
-      <p className="muted mono">{content.fullName}</p>
-      <p className="lead">{content.headline}</p>
-      <p>{content.about}</p>
-      <details>
+      <h1 className="display rv">{content.name}</h1>
+      <p className="muted mono rv">{content.fullName}</p>
+      <p className="lead rv">{content.headline}</p>
+      <p className="rv">{content.about}</p>
+      <details className="rv">
         <summary className="mono">How I build</summary>
         <p>{content.howIBuild}</p>
       </details>
-      <div className="chips">
+      <div className="chips rv">
         {content.skills.flatMap((g) => g.items).map((s) => (
           <button key={s} type="button" className={skill === s ? 'chip on' : 'chip'} aria-pressed={skill === s} onClick={() => setUI({ skill: skill === s ? null : s })}>
             {s}

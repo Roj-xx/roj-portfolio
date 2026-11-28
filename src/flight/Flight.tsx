@@ -1,5 +1,6 @@
-import { useEffect } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import type { QualityTier } from '../quality'
+import { useTheme } from '../theme'
 import './flight.css'
 import HeroCopy from './HeroCopy'
 import Hud from './Hud'
@@ -11,15 +12,34 @@ import ProjectsPanel from './panels/ProjectsPanel'
 import { initFlightScroll } from './scrollDriver'
 import { useFlightUI } from './store'
 
+// Lazy: three.js and the world stay out of the entry chunk.
+const FlightScene = lazy(() => import('./scene/FlightScene'))
+
+/** A failed chunk load or a renderer that can't start switches to the flat page, not a blank one. */
+class Fallback extends Component<{ onError(): void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError = () => ({ failed: true })
+  componentDidCatch = () => this.props.onError()
+  render = () => (this.state.failed ? null : this.props.children)
+}
+
 export type FlightProps = { tier: QualityTier; onReady: () => void; onFail: () => void }
 
-// The 3D scene mounts into #stage and uses these props.
-export default function Flight(_props: FlightProps) {
+export default function Flight({ tier, onReady, onFail }: FlightProps) {
   const { stop } = useFlightUI()
+  const { theme } = useTheme()
+  const [ready, setReady] = useState(false)
+  const sceneReady = useCallback(() => { setReady(true); onReady() }, [onReady])
   useEffect(() => initFlightScroll(), [])
   return (
-    <div className="flight">
-      <div id="stage" />
+    <div className="flight" data-flight={ready ? 'ready' : 'loading'}>
+      <div id="stage">
+        <Fallback onError={onFail}>
+          <Suspense fallback={null}>
+            <FlightScene tier={tier} theme={theme} onReady={sceneReady} onLost={onFail} />
+          </Suspense>
+        </Fallback>
+      </div>
       <div className="herowrap" data-off={stop !== 0} inert={stop !== 0}>
         <HeroCopy />
       </div>

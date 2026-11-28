@@ -1,0 +1,84 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// Project `flight`: WebGL on (SwiftShader in headless), so timeouts are generous and we poll, never sleep.
+const ready = (page: Page) => expect(page.locator('[data-flight="ready"]')).toHaveCount(1, { timeout: 15000 })
+const panel = (page: Page, id: string) => page.locator(`.flight section#${id}`)
+const shown = (page: Page, id: string) =>
+  expect
+    .poll(() => panel(page, id).evaluate((el) => getComputedStyle(el).visibility === 'visible' && Number(getComputedStyle(el).opacity) > 0.5), { timeout: 15000, message: `#${id} shown` })
+    .toBe(true)
+
+/** Boxes of panels the projector currently shows (visible, opacity > 0.5), after the layout has settled. */
+async function shownBoxes(page: Page) {
+  let last = ''
+  await expect
+    .poll(async () => {
+      const now = await page.evaluate(() =>
+        JSON.stringify(
+          [...document.querySelectorAll<HTMLElement>('.flight .panel')]
+            .filter((el) => getComputedStyle(el).visibility === 'visible' && Number(getComputedStyle(el).opacity) > 0.5)
+            .map((el) => { const r = el.getBoundingClientRect(); return { id: el.id, l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) } }),
+        ),
+      )
+      const same = now === last
+      last = now
+      return same
+    }, { timeout: 15000, intervals: [400] })
+    .toBe(true)
+  return JSON.parse(last) as { id: string; l: number; t: number; r: number; b: number }[]
+}
+
+test('scene reports ready and key 2 flies to Projects', async ({ page }) => {
+  await page.goto('/')
+  await ready(page)
+  await page.keyboard.press('2')
+  await expect.poll(() => page.evaluate(() => location.hash), { timeout: 6000 }).toBe('#projects')
+  await expect(panel(page, 'projects')).not.toHaveAttribute('inert', { timeout: 6000 })
+  await expect
+    .poll(() => panel(page, 'projects').evaluate((el) => getComputedStyle(el).visibility), { timeout: 6000 })
+    .toBe('visible')
+})
+
+test('deep link /#experience starts at stop 3', async ({ page }) => {
+  await page.goto('/#experience')
+  await ready(page)
+  await expect(page.locator('.flight .rail button[aria-current="true"]')).toContainText('Experience')
+  await expect(panel(page, 'experience')).not.toHaveAttribute('inert')
+  await shown(page, 'experience')
+  expect(await page.evaluate(() => location.hash)).toBe('#experience')
+})
+
+for (const [width, height] of [[390, 844], [360, 640]] as const) {
+  test(`resize 1440×900 → ${width}×${height} keeps every shown panel inside the viewport`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    await ready(page)
+    for (const [key, id] of [['1', 'origin'], ['2', 'projects'], ['3', 'experience'], ['4', 'contact']] as const) {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.keyboard.press(key)
+      await shown(page, id)
+      await page.setViewportSize({ width, height })
+      await shown(page, id)
+      const boxes = await shownBoxes(page)
+      expect(boxes.map((b) => b.id)).toContain(id)
+      for (const b of boxes) {
+        expect(b.l, `${b.id} left`).toBeGreaterThanOrEqual(-4)
+        expect(b.t, `${b.id} top`).toBeGreaterThanOrEqual(-4)
+        expect(b.r, `${b.id} right`).toBeLessThanOrEqual(width + 4)
+        expect(b.b, `${b.id} bottom`).toBeLessThanOrEqual(height + 4)
+      }
+    }
+  })
+}
+
+test('losing the WebGL context switches to the flat page at the same chapter', async ({ page }) => {
+  await page.goto('/#experience')
+  await ready(page)
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe('#experience')
+  await page.evaluate(() => {
+    const c = document.querySelector('.flight canvas') as HTMLCanvasElement
+    ;(c.getContext('webgl2') ?? c.getContext('webgl'))!.getExtension('WEBGL_lose_context')!.loseContext()
+  })
+  await expect(page.locator('.flight')).toHaveCount(0, { timeout: 5000 })
+  await expect(page.locator('#experience')).toBeInViewport({ timeout: 5000 })
+})

@@ -6,8 +6,8 @@ export default function ExperiencePanel() {
   const { role } = useFlightUI()
   return (
     <Panel chapter={2}>
-      <h2 className="display">Experience</h2>
-      <ul className="tl">
+      <h2 className="display rv">Experience</h2>
+      <ul className="tl rv">
         {content.experience.map((e, i) => (
           <li key={i}>
             <button type="button" className={role === i ? 'role on' : 'role'} aria-expanded={role === i} onClick={() => setUI({ role: role === i ? -1 : i })}>

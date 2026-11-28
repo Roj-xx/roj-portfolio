@@ -18,7 +18,7 @@ export default function Panel({ chapter, wide, children }: { chapter: number; wi
       inert={!active}
       aria-hidden={!active}
     >
-      <p id={`${c.id}-kicker`} className="kicker mono">{c.numeral} · {content.story[chapter + 1].name} · {c.title}</p>
+      <p id={`${c.id}-kicker`} className="kicker mono rv">{c.numeral} · {content.story[chapter + 1].name} · {c.title}</p>
       {children}
     </section>
   )

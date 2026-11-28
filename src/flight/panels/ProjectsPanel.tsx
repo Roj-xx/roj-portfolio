@@ -4,8 +4,8 @@ import Panel from './Panel'
 export default function ProjectsPanel() {
   return (
     <Panel chapter={1} wide>
-      <h2 className="display">Projects</h2>
-      <div className="cards">
+      <h2 className="display rv">Projects</h2>
+      <div className="cards rv">
         {content.projects.map((p, n) => (
           <button key={p.id} type="button" className="card" data-card={n}>
             <span className="card-title">{p.name}</span>

@@ -5,6 +5,8 @@ import { getUI, setUI } from './store'
 // Mirrors route.ts LAST; kept local so this DOM layer never pulls three.js into the entry chunk.
 const LAST = 4
 let lenis: Lenis | null = null
+/** A stop flight's destination progress until it lands or the user scrolls; a resize keeps it. */
+let goal: number | null = null
 
 const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight)
 const progress = () => scrollY / maxScroll()
@@ -24,8 +26,10 @@ export function syncStop(p: number) {
 }
 
 export function goToStop(k: number) {
-  if (lenis) lenis.scrollTo(yFor(k), { duration: 2.2 })
-  else scrollTo(0, yFor(k))
+  if (lenis) {
+    goal = k / LAST
+    lenis.scrollTo(yFor(k), { duration: 2.2, onComplete: () => { goal = null } })
+  } else scrollTo(0, yFor(k))
 }
 
 /** Freeze/unfreeze page scrolling (inspect open): body overflow plus Lenis. */
@@ -47,18 +51,40 @@ export function onFlightKey(e: KeyboardEvent): number | null {
 
 /** Start the scroll driver. Returns cleanup. */
 export function initFlightScroll(): () => void {
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) lenis = new Lenis({ autoRaf: true, lerp: 0.08, wheelMultiplier: 0.85 })
+  history.scrollRestoration = 'manual' // a reload starts at the hash's stop, not wherever the browser restores
   const hashStop = initialStopFromHash(location.hash)
+  // Before Lenis exists: it reads its starting position from the page.
   if (hashStop != null) scrollTo(0, yFor(hashStop))
-  const onScroll = () => syncStop(progress())
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) lenis = new Lenis({ autoRaf: true, lerp: 0.08, wheelMultiplier: 0.85 })
+  let last = progress()
+  let max = maxScroll()
+  const onScroll = () => syncStop((last = progress()))
+  lenis?.on('virtual-scroll', () => { goal = null }) // wheel/touch takes over from a stop flight
+  // Resize/rotate changes the page height: keep the progress (or the flight's destination) so the stop holds.
+  // Progress, not pixels: a key press can land between the layout change and this event.
+  // Jumping is fine: the camera eases toward the scroll position on its own.
+  const onResize = () => {
+    const m = maxScroll()
+    if (m === max) return
+    max = m
+    const y = (goal ?? last) * m
+    goal = null // the jump lands there
+    if (lenis) {
+      lenis.resize() // its own size update is debounced; a stale limit would clamp a taller page's jump
+      lenis.scrollTo(y, { immediate: true, force: true })
+    } else scrollTo(0, y)
+  }
   onScroll()
   addEventListener('scroll', onScroll, { passive: true })
+  addEventListener('resize', onResize)
   addEventListener('keydown', onFlightKey)
   return () => {
     removeEventListener('scroll', onScroll)
+    removeEventListener('resize', onResize)
     removeEventListener('keydown', onFlightKey)
     lenis?.destroy()
     lenis = null
+    goal = null
     document.body.style.overflow = ''
   }
 }
