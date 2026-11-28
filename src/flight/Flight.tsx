@@ -27,21 +27,22 @@ class Fallback extends Component<{ onError(): void; children: ReactNode }, { fai
   render = () => (this.state.failed ? null : this.props.children)
 }
 
-export type FlightProps = { tier: QualityTier; onReady: () => void; onFail: () => void }
+export type FlightProps = { tier: QualityTier; onReady: () => void; onFail: () => void; onStart?: () => void }
 
-export default function Flight({ tier, onReady, onFail }: FlightProps) {
+export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) {
   const { stop, inspect } = useFlightUI()
   const { theme } = useTheme()
   const [ready, setReady] = useState(false)
   // Start the 3D chunk once the page has loaded (hero title painted), so it never counts toward LCP.
   const [afterPaint, setAfterPaint] = useState(false)
   useEffect(() => {
-    const go = () => setAfterPaint(true)
+    let t: ReturnType<typeof setTimeout> | undefined
+    const go = () => { clearTimeout(t); window.removeEventListener('load', go); setAfterPaint(true); onStart?.() }
     if (document.readyState === 'complete') { go(); return }
     window.addEventListener('load', go)
-    const t = setTimeout(go, 3000) // a stalled subresource must not hold the world back
-    return () => { window.removeEventListener('load', go); clearTimeout(t) }
-  }, [])
+    t = setTimeout(go, 3000) // a stalled subresource must not hold the world back
+    return () => { clearTimeout(t); window.removeEventListener('load', go) }
+  }, [onStart])
   const sceneReady = useCallback(() => { setReady(true); onReady() }, [onReady])
   useEffect(() => {
     const stopScroll = initFlightScroll()

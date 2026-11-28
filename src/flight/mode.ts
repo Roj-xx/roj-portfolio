@@ -20,20 +20,23 @@ export function useFlightMode() {
   const tier = useQualityTier()
   const [failed, setFailed] = useState(false)
   const isReady = useRef(false)
+  const [started, setStarted] = useState(false)
   const want = wantMode(tier)
   const mode: FlightMode = failed ? 'flat' : want
 
   useEffect(() => {
-    if (mode !== 'flight') return
+    if (mode !== 'flight' || !started) return
     const t = setTimeout(() => {
       if (!isReady.current) setFailed(true)
     }, READY_MS)
     return () => clearTimeout(t)
-  }, [mode])
+  }, [mode, started])
 
+  // Armed when the scene mount begins, so the 8 s budget covers chunk download and GPU init, not the wait for load.
+  const start = useCallback(() => setStarted(true), [])
   const fail = useCallback(() => setFailed(true), [])
   const ready = useCallback(() => {
     isReady.current = true
   }, [])
-  return { mode, tier, fail, ready }
+  return { mode, tier, fail, ready, start }
 }
