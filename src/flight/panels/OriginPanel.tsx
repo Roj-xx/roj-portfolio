@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { content } from '../../content'
 import { openInspect } from '../dock'
 import { goToStop } from '../scrollDriver'
@@ -5,15 +6,17 @@ import { projectsUsing } from '../skills'
 import { fx, getUI, setUI, useFlightUI } from '../store'
 import Panel from './Panel'
 
-/** Fly to Projects, then open the project once the flight has landed (still there). */
-const showProject = (n: number) => {
-  goToStop(2)
-  setTimeout(() => { if (getUI().stop === 2) openInspect(n) }, 2400)
-}
-
 export default function OriginPanel() {
   const { skill } = useFlightUI()
   const used = skill ? projectsUsing(skill, content.projects) : []
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  /** Fly to Projects, then open the project once the flight has landed (if still there). A newer pick replaces it. */
+  const showProject = (n: number) => {
+    goToStop(2)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => { if (getUI().stop === 2) openInspect(n) }, 2400)
+  }
   return (
     <Panel chapter={0}>
       <h1 className="display rv">{content.name}</h1>

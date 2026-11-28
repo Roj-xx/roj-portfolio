@@ -12,8 +12,9 @@ import ContactPanel from './panels/ContactPanel'
 import ExperiencePanel from './panels/ExperiencePanel'
 import OriginPanel from './panels/OriginPanel'
 import ProjectsPanel from './panels/ProjectsPanel'
-import { initFlightScroll } from './scrollDriver'
-import { useFlightUI } from './store'
+import { dock } from './dock'
+import { initFlightScroll, lockScroll } from './scrollDriver'
+import { setUI, useFlightUI } from './store'
 
 // Lazy: three.js and the world stay out of the entry chunk.
 const FlightScene = lazy(() => import('./scene/FlightScene'))
@@ -29,11 +30,20 @@ class Fallback extends Component<{ onError(): void; children: ReactNode }, { fai
 export type FlightProps = { tier: QualityTier; onReady: () => void; onFail: () => void }
 
 export default function Flight({ tier, onReady, onFail }: FlightProps) {
-  const { stop } = useFlightUI()
+  const { stop, inspect } = useFlightUI()
   const { theme } = useTheme()
   const [ready, setReady] = useState(false)
   const sceneReady = useCallback(() => { setReady(true); onReady() }, [onReady])
-  useEffect(() => initFlightScroll(), [])
+  useEffect(() => {
+    const stopScroll = initFlightScroll()
+    return () => {
+      // A fallback to flat mid-inspect must not leave the flat page scroll-locked.
+      dock.on = false
+      setUI({ inspect: null })
+      lockScroll(false)
+      stopScroll()
+    }
+  }, [])
   useEffect(() => initCursor(), [])
   return (
     <div className="flight" data-flight={ready ? 'ready' : 'loading'}>
@@ -44,18 +54,21 @@ export default function Flight({ tier, onReady, onFail }: FlightProps) {
           </Suspense>
         </Fallback>
       </div>
-      <div className="herowrap" data-off={stop !== 0} inert={stop !== 0}>
-        <HeroCopy />
+      {/* Everything behind the inspect sheet goes inert while it is open. */}
+      <div className="behind" inert={inspect != null}>
+        <div className="herowrap" data-off={stop !== 0} inert={stop !== 0}>
+          <HeroCopy />
+        </div>
+        <NavLabels />
+        <Rail />
+        <main id="panels">
+          <OriginPanel />
+          <ProjectsPanel />
+          <ExperiencePanel />
+          <ContactPanel />
+        </main>
+        <Hud />
       </div>
-      <NavLabels />
-      <Rail />
-      <main id="panels">
-        <OriginPanel />
-        <ProjectsPanel />
-        <ExperiencePanel />
-        <ContactPanel />
-      </main>
-      <Hud />
       <InspectSheet />
       <div id="cursor" aria-hidden="true" />
       <div id="spacer" aria-hidden="true" style={{ height: '880vh' }} />

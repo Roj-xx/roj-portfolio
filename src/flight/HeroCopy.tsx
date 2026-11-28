@@ -8,14 +8,14 @@ export default function HeroCopy() {
   useLayoutEffect(syncHeroAnimations, [])
   return (
     <section id="hero" className="px-6 sm:px-16 lg:px-24">
-      <div className="pointer-events-none flex min-h-[100svh] flex-col justify-center pb-16 pt-24">
+      <div className="pointer-events-none flex min-h-[100svh] flex-col items-center pt-[9vh] text-center">
         <p data-hero="kicker" className="hero-fade pointer-events-auto w-fit font-mono text-xs uppercase tracking-widest text-[var(--accent)]">
           {HERO_TEXT.kicker}
         </p>
-        <p data-hero="title" className="hero-rise pointer-events-auto mt-5 w-fit font-display text-6xl leading-none sm:text-8xl lg:text-9xl">
+        <p data-hero="title" className="hero-rise pointer-events-auto mt-2.5 w-fit font-display text-[clamp(34px,min(6vw,8vh),76px)] leading-none">
           {HERO_TEXT.title}
         </p>
-        <p data-hero="hint" className="hero-fade hero-fade-2 pointer-events-auto mt-8 w-fit font-mono text-sm tracking-wide text-[var(--muted)]">
+        <p data-hero="hint" className="hero-fade hero-fade-2 pointer-events-auto mt-3.5 w-fit font-mono text-sm tracking-wide text-[var(--muted)]">
           {HERO_TEXT.hint}
         </p>
       </div>

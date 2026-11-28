@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom'
 import { getUI, panelEls, setUI } from './store'
 import { lockScroll } from './scrollDriver'
 
@@ -30,6 +31,6 @@ export function closeInspect() {
   if (n == null) return
   dock.on = false
   lockScroll(false)
-  setUI({ inspect: null })
+  flushSync(() => setUI({ inspect: null })) // the background leaves inert before focus goes back
   card(n)?.focus({ preventScroll: true }) // the card, not the opener: a used-in link sits in a panel that is inert by now
 }

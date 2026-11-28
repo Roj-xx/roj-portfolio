@@ -43,6 +43,7 @@ test('inspect: opens at the card, wheel and key 3 do nothing while open, Close r
   const dialog = page.getByRole('dialog', { name })
   await expect(dialog).toBeVisible()
   await expect(page.getByRole('button', { name: 'Close' })).toBeFocused({ timeout: 5000 })
+  await expect(page.locator('.flight .behind')).toHaveAttribute('inert', '')
 
   // Review Focus 3: nothing moves while the sheet is open.
   const y = await page.evaluate(() => scrollY)
@@ -93,8 +94,10 @@ test('chip React lists its projects and dims the rest; a used-in link flies to P
   await expect(used).toHaveCount(2)
   await expect(used.nth(0)).toContainText('01')
   await expect(used.nth(1)).toContainText('03')
-  const opacity = await page.locator('.flight [data-card]').evaluateAll((els) => els.map((e) => (e as HTMLElement).style.opacity))
-  expect(opacity).toEqual(['', '0.4', '', '0.4', '0.4'])
+  const cards = page.locator('.flight [data-card]')
+  expect(await cards.evaluateAll((els) => els.map((e) => e.classList.contains('dim')))).toEqual([false, true, false, true, true])
+  // AA: dimmed card text stays at full opacity and reads at ≥ 4.5:1 (muted on solid bg).
+  expect(await cards.nth(1).evaluate((e) => getComputedStyle(e).opacity)).toBe('1')
 
   const name = (await page.locator('.flight [data-card="2"] .card-title').textContent())!
   await used.nth(1).click()

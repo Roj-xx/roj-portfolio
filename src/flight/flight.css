@@ -8,11 +8,6 @@
 .flight .herowrap[data-off="true"] { opacity: 0; }
 /* The title sits over the Core: clicks go through to the canvas. */
 .flight #hero [data-hero] { pointer-events: none; }
-/* Centred at the top (the scene fades it with an inline transform, so position it without one). */
-.flight #hero { position: absolute; left: 0; right: 0; top: 9vh; padding: 0 16px; text-align: center; }
-.flight #hero > div { min-height: 0; padding: 0; align-items: center; }
-.flight #hero [data-hero="title"] { font-size: clamp(34px, min(6vw, 8vh), 76px); line-height: 1; margin: 10px 0 0; }
-.flight #hero [data-hero="hint"] { margin-top: 14px; }
 
 /* Panels floating in the world; the scene's projector positions them. */
 .flight #panels { position: fixed; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 20; }
@@ -47,6 +42,9 @@
   .flight .card:hover { --tz: 18px; } .flight .card:hover::after { opacity: 1; }
 }
 .flight .card:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--bg)); }
+/* Skill filter: dim the chrome, not the text. Text drops to --muted on solid --bg (7.6:1 dark, 7.0:1 light). */
+.flight .card.dim { background: var(--bg); border-color: color-mix(in srgb, var(--line) 50%, var(--bg)); }
+.flight .card.dim .card-title, .flight .card.dim .stats b { color: var(--muted); }
 .flight .card-title { display: block; font-family: var(--font-display); font-weight: 400; font-size: 24px; margin: 0 0 8px; }
 .flight .stats { margin-top: 16px; font-size: 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; color: var(--muted); }
 .flight .stats b { color: var(--fg); font-weight: 500; }

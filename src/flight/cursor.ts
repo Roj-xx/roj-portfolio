@@ -10,9 +10,9 @@ export function initCursor(): () => void {
     ring.classList.toggle('big', !!el.closest?.('a, button, summary, [data-tilt]') || document.body.style.cursor === 'pointer')
     const card = el.closest?.('[data-tilt]') as HTMLElement | null
     document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((c) => { if (c !== card) { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg') } })
-    if (card) { // at most ±6° / ±5°
+    if (card) {
       const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height
-      card.style.setProperty('--ry', `${(x - 0.5) * 12}deg`); card.style.setProperty('--rx', `${(0.5 - y) * 10}deg`)
+      card.style.setProperty('--ry', `${(x - 0.5) * 6}deg`); card.style.setProperty('--rx', `${(0.5 - y) * 5}deg`)
       card.style.setProperty('--gx', `${x * 100}%`); card.style.setProperty('--gy', `${y * 100}%`)
     }
   }

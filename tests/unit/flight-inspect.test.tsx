@@ -1,6 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { content } from '../../src/content'
+import Flight from '../../src/flight/Flight'
+import { dock } from '../../src/flight/dock'
 import InspectSheet from '../../src/flight/InspectSheet'
 import ProjectsPanel from '../../src/flight/panels/ProjectsPanel'
 import { onFlightKey } from '../../src/flight/scrollDriver'
@@ -9,6 +11,7 @@ import { getUI, resetFlightUI, setUI } from '../../src/flight/store'
 function Harness() {
   return <div className="flight"><main><ProjectsPanel /></main><InspectSheet /></div>
 }
+vi.mock('../../src/flight/scene/FlightScene', () => ({ default: () => null }))
 const key = (k: string) => ({ key: k, ctrlKey: false, metaKey: false, altKey: false, target: document.body }) as unknown as KeyboardEvent
 const card = (n: number) => document.querySelector<HTMLElement>(`[data-card="${n}"]`)!
 
@@ -21,6 +24,7 @@ afterEach(() => {
   cleanup()
   vi.useRealTimers()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   document.body.style.overflow = ''
 })
 
@@ -35,12 +39,11 @@ describe('flight inspect', () => {
     expect(document.body.style.overflow).toBe('hidden')
   })
 
-  it('focus moves to Close after the dock, Esc closes and focus returns to the card', () => {
+  it('focus moves to Close at once, Esc closes and focus returns to the card', () => {
     render(<Harness />)
     act(() => setUI({ stop: 2 }))
     card(1).focus()
     fireEvent.click(card(1))
-    act(() => { vi.advanceTimersByTime(400) })
     expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -82,5 +85,27 @@ describe('flight inspect', () => {
       act(() => setUI({ inspect: 0 }))
       expect(screen.getByRole('img')).toHaveAttribute('src', '/a.png')
     } finally { p.images = before }
+  })
+
+  it('the background is inert while open; unmounting Flight mid-inspect unlocks scroll', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} })) // reduced motion: no Lenis
+    const { container, unmount } = render(<Flight tier="full" onReady={() => {}} onFail={() => {}} />)
+    act(() => setUI({ stop: 2 }))
+    const behind = container.querySelector('.behind')!
+    expect(behind).not.toHaveAttribute('inert')
+    fireEvent.click(card(0))
+    expect(behind).toHaveAttribute('inert')
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
+    expect(behind.contains(card(0))).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(behind).not.toHaveAttribute('inert')
+    expect(card(0)).toHaveFocus()
+    fireEvent.click(card(0))
+    expect(document.body.style.overflow).toBe('hidden')
+    dock.on = true // jsdom has no projector, so pretend the camera docked
+    unmount()
+    expect(document.body.style.overflow).toBe('')
+    expect(getUI().inspect).toBeNull()
+    expect(dock.on).toBe(false)
   })
 })

@@ -10,10 +10,10 @@ export default function InspectSheet() {
   const closeBtn = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (inspect == null) return
-    const t = setTimeout(() => closeBtn.current?.focus({ preventScroll: true }), 350) // after the dock
+    closeBtn.current?.focus({ preventScroll: true })
     const esc = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') closeInspect() }
     addEventListener('keydown', esc)
-    return () => { clearTimeout(t); removeEventListener('keydown', esc) }
+    return () => removeEventListener('keydown', esc)
   }, [inspect])
   if (inspect == null) return null
   const p = content.projects[inspect]
