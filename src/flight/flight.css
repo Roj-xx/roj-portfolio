@@ -1,4 +1,5 @@
 .flight { --gold: #ffe9b0; }
+[data-theme="light"] .flight { --gold: #8a5a00; }
 .flight .mono { font-family: var(--font-mono); }
 .flight .display { font-family: var(--font-display); }
 .flight .muted { color: var(--muted); }
@@ -24,7 +25,7 @@
 .flight button.card { all: unset; box-sizing: border-box; display: block; cursor: pointer; position: relative; padding: 22px; border: 1px solid var(--line); border-radius: 4px;
   background: color-mix(in srgb, var(--bg) 92%, var(--fg)); transition: border-color .25s; overflow: hidden; }
 .flight .card:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--bg)); }
-.flight .card h3 { font-family: var(--font-display); font-weight: 400; font-size: 24px; margin: 0 0 8px; }
+.flight .card-title { display: block; font-family: var(--font-display); font-weight: 400; font-size: 24px; margin: 0 0 8px; }
 .flight .stats { margin-top: 16px; font-size: 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; color: var(--muted); }
 .flight .stats b { color: var(--fg); font-weight: 500; }
 
@@ -42,7 +43,7 @@
 .flight .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 
 .flight .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
-.flight .chip { all: unset; cursor: pointer; padding: 6px 12px; min-height: 32px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 999px;
+.flight .chip { all: unset; cursor: pointer; padding: 6px 12px; min-height: 44px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 999px;
   font: 12px var(--font-mono); color: var(--muted); transition: border-color .2s, color .2s, background .2s; }
 .flight .chip:hover { color: var(--fg); border-color: color-mix(in srgb, var(--accent) 55%, var(--bg)); }
 .flight .chip.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
@@ -52,7 +53,7 @@
 /* HUD + rail */
 .flight .hud { position: fixed; z-index: 30; pointer-events: none; font-size: 12px; }
 .flight .rail { position: fixed; z-index: 40; right: 22px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 12px; }
-.flight .rail button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--muted); justify-content: flex-end; }
+.flight .rail button { all: unset; min-width: 44px; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--muted); justify-content: flex-end; }
 .flight .rail button i { width: 8px; height: 8px; border: 1px solid var(--muted); transform: rotate(45deg); transition: all .3s; }
 .flight .rail button[aria-current="true"] { color: var(--fg); }
 .flight .rail button[aria-current="true"] i { background: var(--accent); border-color: var(--accent); }

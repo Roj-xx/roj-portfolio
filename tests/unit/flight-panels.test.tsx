@@ -38,6 +38,11 @@ describe('flight panels', () => {
     expect(panels[0]).toHaveAttribute('aria-hidden', 'true')
   })
 
+  it('cards contain no heading', () => {
+    const { container } = render(<Harness />)
+    expect(container.querySelector('.card h3')).toBeNull()
+  })
+
   it('registers panel elements and starts hidden', () => {
     const { container } = render(<Harness />)
     expect(panelEls.slice(0, 4).every(Boolean)).toBe(true)

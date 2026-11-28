@@ -8,7 +8,7 @@ export default function ProjectsPanel() {
       <div className="cards">
         {content.projects.map((p, n) => (
           <button key={p.id} type="button" className="card" data-card={n}>
-            <h3>{p.name}</h3>
+            <span className="card-title">{p.name}</span>
             <span className="muted">{p.oneLiner}</span>
             <span className="stats mono">
               <span>Role</span><b>{p.role}</b>
