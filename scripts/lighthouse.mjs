@@ -1,5 +1,5 @@
 // Mobile Lighthouse against the production preview: median LCP of 3 runs < 2500 ms, accessibility >= 95.
-// CLS and TBT are reported, not gated. Usage: npm run build:dev && npm run preview, then npm run lighthouse [url].
+// CLS < 0.1 is gated; TBT is reported. Usage: npm run build:dev && npm run preview, then npm run lighthouse [url].
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -41,6 +41,7 @@ console.log(`LCP runs ms: ${m.lcp.map(Math.round)}  median ${Math.round(lcp)}`)
 console.log(`CLS runs: ${m.cls.map((x) => x.toFixed(3))}  median ${median(m.cls).toFixed(3)}`)
 console.log(`TBT runs ms: ${m.tbt.map(Math.round)}  median ${Math.round(median(m.tbt))}`)
 console.log(`Accessibility: ${m.a11y}  min ${acc}`)
-const ok = lcp < 2500 && acc >= 95
-console.log(ok ? 'PASS' : 'FAIL (need LCP < 2500 ms and accessibility >= 95)')
+const cls = median(m.cls)
+const ok = lcp < 2500 && acc >= 95 && cls < 0.1
+console.log(ok ? 'PASS' : 'FAIL (need LCP < 2500 ms, CLS < 0.1, accessibility >= 95)')
 process.exit(ok ? 0 : 1)

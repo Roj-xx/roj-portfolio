@@ -33,6 +33,15 @@ export default function Flight({ tier, onReady, onFail }: FlightProps) {
   const { stop, inspect } = useFlightUI()
   const { theme } = useTheme()
   const [ready, setReady] = useState(false)
+  // Start the 3D chunk once the page has loaded (hero title painted), so it never counts toward LCP.
+  const [afterPaint, setAfterPaint] = useState(false)
+  useEffect(() => {
+    const go = () => setAfterPaint(true)
+    if (document.readyState === 'complete') { go(); return }
+    window.addEventListener('load', go)
+    const t = setTimeout(go, 3000) // a stalled subresource must not hold the world back
+    return () => { window.removeEventListener('load', go); clearTimeout(t) }
+  }, [])
   const sceneReady = useCallback(() => { setReady(true); onReady() }, [onReady])
   useEffect(() => {
     const stopScroll = initFlightScroll()
@@ -51,7 +60,7 @@ export default function Flight({ tier, onReady, onFail }: FlightProps) {
       <div id="stage" aria-hidden="true">
         <Fallback onError={onFail}>
           <Suspense fallback={null}>
-            <FlightScene tier={tier} theme={theme} onReady={sceneReady} onLost={onFail} />
+            {afterPaint && <FlightScene tier={tier} theme={theme} onReady={sceneReady} onLost={onFail} />}
           </Suspense>
         </Fallback>
       </div>
