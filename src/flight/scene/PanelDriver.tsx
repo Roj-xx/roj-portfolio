@@ -39,7 +39,7 @@ export default function PanelDriver() {
       const w = (widths[i] ||= el.offsetWidth), h = (heights[i] ||= el.offsetHeight)
       const atPark = (UNITS_PER_PX * pxPerUnitAt1) / CAM_GAP // screen scale when parked, before fitting
       const offY = (Math.abs(portrait ? -0.9 : STOPS[i + 1].panel[1]) * pxPerUnitAt1) / CAM_GAP // parked centre's offset from mid-screen
-      const fit = (fits[i] = Math.min(1, (0.92 * W) / (w * atPark), (0.92 * (H - 2 * offY)) / (h * atPark)))
+      const fit = (fits[i] = Math.min(1, (0.92 * W) / (w * atPark), (H - 2 * offY - 16) / (h * atPark)))
       const scale = (scales[i] = (UNITS_PER_PX * pxPerUnitAt1 * fit) / dz)
       el.style.visibility = 'visible'
       el.style.opacity = o.toFixed(3)

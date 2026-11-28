@@ -39,13 +39,26 @@ test('scene reports ready and key 2 flies to Projects', async ({ page }) => {
     .toBe('visible')
 })
 
-test('deep link /#experience starts at stop 3', async ({ page }) => {
+test('deep link /#experience starts at stop 3, also after a reload', async ({ page }) => {
   await page.goto('/#experience')
+  for (const pass of ['load', 'reload']) {
+    if (pass === 'reload') await page.reload()
+    await ready(page)
+    await expect(page.locator('.flight .rail button[aria-current="true"]')).toContainText('Experience')
+    await expect(panel(page, 'experience')).not.toHaveAttribute('inert')
+    await shown(page, 'experience')
+    expect(await page.evaluate(() => location.hash)).toBe('#experience')
+  }
+})
+
+test('desktop panels keep the spike scale (height fit only steps in when needed)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/#projects')
   await ready(page)
-  await expect(page.locator('.flight .rail button[aria-current="true"]')).toContainText('Experience')
-  await expect(panel(page, 'experience')).not.toHaveAttribute('inert')
-  await shown(page, 'experience')
-  expect(await page.evaluate(() => location.hash)).toBe('#experience')
+  await shown(page, 'projects')
+  await expect
+    .poll(() => panel(page, 'projects').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a), { timeout: 15000 })
+    .toBeGreaterThan(1.09)
 })
 
 for (const [width, height] of [[390, 844], [360, 640]] as const) {
