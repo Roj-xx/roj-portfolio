@@ -8,9 +8,9 @@ const lin = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1
 const lum = (r: number, g: number, b: number) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
 const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
 
-type Run = { text: string; x: number; y: number; w: number; h: number; rgba: number[] }
+type Run = { text: string; x: number; y: number; w: number; h: number; rgba: number[]; large: boolean }
 
-/** Lowest contrast first. `scope` limits it to text inside matching elements; `minOpacity` skips text that is fading out. */
+/** Lowest contrast first; `need` is the AA minimum for the run (3 for large text, else 4.5). `scope` limits it to text inside matching elements; `minOpacity` skips text that is fading out. */
 export async function textContrast(page: Page, { scope = 'body', minOpacity = 0 } = {}) {
   const runs: Run[] = await page.evaluate(([scope, minOp]) => {
     const out: Run[] = []
@@ -29,7 +29,8 @@ export async function textContrast(page: Page, { scope = 'body', minOpacity = 0 
       for (const r of range.getClientRects()) {
         if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue
         const m = cs.color.match(/[\d.]+/g)!.map(Number)
-        out.push({ text, x: r.left, y: Math.max(0, r.top), w: r.width, h: Math.min(r.height, innerHeight - Math.max(0, r.top)), rgba: [m[0], m[1], m[2], (m[3] ?? 1) * op] })
+        out.push({ text, x: r.left, y: Math.max(0, r.top), w: r.width, h: Math.min(r.height, innerHeight - Math.max(0, r.top)), rgba: [m[0], m[1], m[2], (m[3] ?? 1) * op],
+          large: parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.66 && +cs.fontWeight >= 700) })
       }
     }
     return out
@@ -39,7 +40,7 @@ export async function textContrast(page: Page, { scope = 'body', minOpacity = 0 
   const png = PNG.sync.read(await page.screenshot())
   await style.evaluate((s) => (s as Element).remove())
 
-  const worst: { ratio: number; text: string }[] = []
+  const worst: { ratio: number; need: number; text: string }[] = []
   for (const r of runs) {
     // Worst case over the run's box: the pixel whose luminance is furthest from the text's.
     const [tr, tg, tb, ta] = r.rgba
@@ -52,7 +53,7 @@ export async function textContrast(page: Page, { scope = 'body', minOpacity = 0 
       const fr = tr * ta + br * (1 - ta), fg = tg * ta + bg * (1 - ta), fb = tb * ta + bb * (1 - ta)
       min = Math.min(min, ratio(lum(fr, fg, fb), lum(br, bg, bb)))
     }
-    worst.push({ ratio: min, text: r.text.slice(0, 40) })
+    worst.push({ ratio: min, need: r.large ? 3 : 4.5, text: r.text.slice(0, 40) })
   }
   return worst.sort((a, b) => a.ratio - b.ratio)
 }
