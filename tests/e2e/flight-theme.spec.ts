@@ -64,6 +64,15 @@ for (const theme of ['dark', 'light'] as const) {
         // The large title has only a faint halo: it must still clear 3:1 against the real backdrop.
         const title = (await check(page, `${theme} hero title`, '#hero [data-hero=title]', 1)).find((w) => w.text.startsWith('Touch'))
         expect(title?.need).toBe(3)
+        // A focused nav label is drawn in full wherever it orbits (also behind the Core): it must clear 4.5:1 there.
+        for (const n of [0, 1, 2, 3]) {
+          const label = page.locator('.flight .navlabel').nth(n)
+          await label.focus()
+          await expect.poll(() => label.evaluate((e) => Number((e as HTMLElement).style.opacity)), { timeout: 3000 }).toBeGreaterThan(0.99)
+          const runs = await check(page, `${theme} focused nav label ${n}`, '.navlabel:focus', 2)
+          expect(runs.every((w) => w.need === 4.5)).toBe(true)
+        }
+        await page.locator('.flight .navlabel').nth(0).blur()
       }
       const { violations } = await new AxeBuilder({ page }).analyze()
       expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`), `${theme} stop ${k}`).toEqual([])

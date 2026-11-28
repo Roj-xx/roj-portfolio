@@ -72,11 +72,11 @@ export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPa
       if (!el) return
       tmp.v.copy(s.position).project(state.camera)
       el.style.transform = `translate3d(${clamp((tmp.v.x * 0.5 + 0.5) * W, 64, W - 64).toFixed(1)}px,${((-tmp.v.y * 0.5 + 0.5) * H + 52).toFixed(1)}px,0) translate(-50%,0)`
-      // Far side of the Core: dim the label and make it inactive, unless it holds focus (it must not vanish under the keyboard).
+      // Far side of the Core: dimmed and not clickable, but still keyboard-reachable; a focused label shows in full.
       const behind = tmp.p.copy(s.position).sub(corePos).dot(STOPS[0].dir) > 0.4 && document.activeElement !== el
-      const live = amt > 0.5 && !behind
+      const live = amt > 0.5
       el.style.opacity = (amt * (behind ? 0.25 : 1)).toFixed(3)
-      el.style.pointerEvents = live ? 'auto' : 'none'
+      el.style.pointerEvents = live && !behind ? 'auto' : 'none'
       el.tabIndex = live ? 0 : -1
       if (live) el.removeAttribute('aria-hidden')
       else el.setAttribute('aria-hidden', 'true')
