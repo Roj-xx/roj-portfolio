@@ -46,8 +46,9 @@ export default function Flight({ tier, onReady, onFail }: FlightProps) {
   }, [])
   useEffect(() => initCursor(), [])
   return (
-    <div className="flight" data-flight={ready ? 'ready' : 'loading'}>
-      <div id="stage">
+    <div className="flight" data-flight={ready ? 'ready' : 'loading'} data-flight-theme={theme}>
+      {/* The world is decorative for assistive tech: rail, nav labels and panels carry every action. */}
+      <div id="stage" aria-hidden="true">
         <Fallback onError={onFail}>
           <Suspense fallback={null}>
             <FlightScene tier={tier} theme={theme} onReady={sceneReady} onLost={onFail} />
@@ -56,9 +57,9 @@ export default function Flight({ tier, onReady, onFail }: FlightProps) {
       </div>
       {/* Everything behind the inspect sheet goes inert while it is open. */}
       <div className="behind" inert={inspect != null}>
-        <div className="herowrap" data-off={stop !== 0} inert={stop !== 0}>
+        <header className="herowrap" data-off={stop !== 0} inert={stop !== 0}>
           <HeroCopy />
-        </div>
+        </header>
         <NavLabels />
         <Rail />
         <main id="panels">

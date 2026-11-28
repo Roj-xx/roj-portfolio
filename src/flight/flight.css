@@ -135,3 +135,12 @@
   .flight .rail button span { display: none; }
   .flight .rail { right: 12px; }
 }
+
+/* Text over the open world gets a soft plate of the sky colour: debris drifting behind must never eat the contrast (AA). */
+.flight #log, .flight #relics, .flight .rail { padding: 4px 10px; border-radius: 6px; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(6px); }
+.flight .rail { padding: 6px 10px; }
+.flight .navlabel { background: color-mix(in srgb, var(--bg) 85%, transparent); }
+/* Daylight: dark shards behind a pale plate darken it fast, so the plates are more solid. */
+[data-theme="light"] .flight .panel { background: color-mix(in srgb, var(--bg) 86%, transparent); }
+[data-theme="light"] .flight #log, [data-theme="light"] .flight #relics, [data-theme="light"] .flight .rail,
+[data-theme="light"] .flight .navlabel, [data-theme="light"] .flight .toast { background: color-mix(in srgb, var(--bg) 92%, transparent); }

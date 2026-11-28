@@ -59,7 +59,7 @@ export default function Relics({ pal }: { pal: WorldPalette }) {
         <group key={k}>
           <group ref={(el) => { refs.current[k] = el }} {...hover} onClick={(e) => { e.stopPropagation(); collectRelic(k, refs.current[k]!.position.clone()) }}>
             <mesh><octahedronGeometry args={[0.22, 0]} /><meshBasicMaterial color={pal.gold} fog={false} /></mesh>
-            <mesh><sphereGeometry args={[0.55, 20, 20]} /><meshBasicMaterial color={pal.gold} transparent opacity={0.16} depthWrite={false} fog={false} blending={blending} /></mesh>
+            <mesh><sphereGeometry args={[0.55, 20, 20]} /><meshBasicMaterial color={pal.gold} transparent opacity={0.16 * pal.glowOpacity} depthWrite={false} fog={false} blending={blending} /></mesh>
           </group>
           {hist[k].map((_, j) => (
             <mesh key={j} ref={(el) => { trails.current[k][j] = el }} visible={false}>

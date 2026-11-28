@@ -46,9 +46,9 @@ export default function World({ pal }: { pal: WorldPalette }) {
           </mesh>
         ))}
       </group>
-      <points ref={stars}>
+      <points ref={stars} visible={pal.starOpacity > 0.01}>
         <bufferGeometry><bufferAttribute attach="attributes-position" args={[items.sp, 3]} /></bufferGeometry>
-        <pointsMaterial size={0.35} color={pal.star} fog={false} transparent opacity={0.7} />
+        <pointsMaterial size={0.35} color={pal.star} fog={false} transparent opacity={pal.starOpacity} />
       </points>
     </>
   )

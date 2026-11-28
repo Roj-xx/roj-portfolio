@@ -1,8 +1,8 @@
 import { Canvas, useFrame } from '@react-three/fiber'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { QualityTier } from '../../quality'
 import type { Theme } from '../../theme'
-import { palette } from '../palette'
+import { mixPalette, palette } from '../palette'
 import Core from './Core'
 import Debris from './Debris'
 import { Comet, Sparks } from './Effects'
@@ -13,6 +13,49 @@ import Rig from './Rig'
 import World from './World'
 
 export type FlightSceneProps = { tier: QualityTier; theme: Theme; onReady(): void; onLost(): void }
+
+// Module constants: a theme change re-renders this component, and fresh literals must never touch the camera or renderer.
+const CAMERA = { fov: 55, position: [0, 0, 120] as [number, number, number], near: 0.1, far: 260 }
+const DPR_LITE: [number, number] = [1, 1.5], DPR_FULL: [number, number] = [1, 2]
+const GL_LITE = { antialias: false, powerPreference: 'high-performance' as const }, GL_FULL = { ...GL_LITE, antialias: true }
+const FADE = 0.6 // seconds
+
+/** The world palette, crossfaded over FADE s on a theme change (instant under reduced motion). */
+function useFadedPalette(theme: Theme) {
+  const [shown, setShown] = useState(() => palette(theme))
+  const fade = useRef({ from: shown, to: shown, t: 1 })
+  const f = fade.current
+  if (f.to !== palette(theme)) {
+    // Start from what is on screen, so a toggle mid-fade doesn't jump.
+    f.from = shown; f.to = palette(theme); f.t = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0
+  }
+  useFrame((_, dt) => {
+    if (f.t >= 1) { if (shown !== f.to) setShown(f.to); return }
+    f.t = Math.min(1, f.t + dt / FADE)
+    setShown(mixPalette(f.from, f.to, f.t))
+  })
+  return shown
+}
+
+/** Everything that reads the palette. Lives inside the Canvas so the fade re-renders only this subtree. */
+function Themed({ theme, lite }: { theme: Theme; lite: boolean }) {
+  const pal = useFadedPalette(theme)
+  return (
+    <>
+      <color attach="background" args={[pal.bg]} />
+      <fogExp2 attach="fog" args={[pal.fog, 0.03]} />
+      <ambientLight intensity={pal.ambient} />
+      <directionalLight position={[5, 8, 6]} intensity={1.6} color={pal.sun} />
+      <World pal={pal} />
+      <Debris count={lite ? 120 : 420} pal={pal} />
+      <Sparks pal={pal} />
+      <Comet pal={pal} />
+      <Core pal={pal} />
+      <Hero3D belt={lite ? 45 : 80} pal={pal} />
+      <Relics pal={pal} />
+    </>
+  )
+}
 
 /** Calls onReady once the first frame has been drawn. */
 function FirstFrame({ onReady }: { onReady(): void }) {
@@ -28,16 +71,15 @@ function FirstFrame({ onReady }: { onReady(): void }) {
 // The THREE.Clock deprecation warning in the console comes from @react-three/fiber 9.8.2 itself; nothing to fix here.
 export default function FlightScene({ tier, theme, onReady, onLost }: FlightSceneProps) {
   const lite = tier !== 'full' // lite, and static forced into flight, get the cheap settings
-  const pal = palette(theme)
   const cleanup = useRef<() => void>(() => {})
   useEffect(() => () => cleanup.current(), [])
   return (
     <Canvas
       className="flight-canvas"
       style={{ position: 'absolute', inset: 0 }}
-      dpr={lite ? [1, 1.5] : [1, 2]}
-      camera={{ fov: 55, position: [0, 0, 120], near: 0.1, far: 260 }}
-      gl={{ antialias: !lite, powerPreference: 'high-performance' }}
+      dpr={lite ? DPR_LITE : DPR_FULL}
+      camera={CAMERA}
+      gl={lite ? GL_LITE : GL_FULL}
       onCreated={({ gl }) => {
         let alive = true
         // R3F forces a context loss itself when it unmounts; only a real loss should switch to flat.
@@ -49,18 +91,8 @@ export default function FlightScene({ tier, theme, onReady, onLost }: FlightScen
         }
       }}
     >
-      <color attach="background" args={[pal.bg]} />
-      <fogExp2 attach="fog" args={[pal.fog, 0.03]} />
-      <ambientLight intensity={0.35} />
-      <directionalLight position={[5, 8, 6]} intensity={1.6} color="#e9e2ff" />
       <Rig />
-      <World pal={pal} />
-      <Debris count={lite ? 120 : 420} pal={pal} />
-      <Sparks pal={pal} />
-      <Comet pal={pal} />
-      <Core pal={pal} />
-      <Hero3D belt={lite ? 45 : 80} pal={pal} />
-      <Relics pal={pal} />
+      <Themed theme={theme} lite={lite} />
       <PanelDriver />
       <FirstFrame onReady={onReady} />
     </Canvas>

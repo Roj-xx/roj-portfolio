@@ -92,7 +92,7 @@ export function Comet({ pal }: { pal: WorldPalette }) {
       {hist.map((_, k) => (
         <mesh key={k} ref={(el) => { heads.current[k] = el }} visible={false}>
           <sphereGeometry args={[0.14, 10, 10]} />
-          <meshBasicMaterial color={k === 0 ? pal.glow : pal.edge} transparent opacity={1 - k / 10} fog={false} />
+          <meshBasicMaterial color={k === 0 ? pal.comet.head : pal.comet.trail} transparent opacity={1 - k / 10} fog={false} />
         </mesh>
       ))}
     </>

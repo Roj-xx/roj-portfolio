@@ -64,7 +64,7 @@ export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPa
       const gl = navGlows.current[k]
       if (gl) {
         gl.visible = s.visible; gl.position.copy(s.position); gl.scale.setScalar(amt * (nav === k ? 3.6 : 2.6) * pulse)
-        ;(gl.material as SpriteMaterial).opacity = (nav === k ? 0.85 : 0.55) * amt
+        ;(gl.material as SpriteMaterial).opacity = (nav === k ? 0.85 : 0.55) * amt * pal.glowOpacity
       }
       tetherPos.set([corePos.x, corePos.y, corePos.z, s.position.x, s.position.y, s.position.z], k * 6)
       s.rotation.y += 0.02

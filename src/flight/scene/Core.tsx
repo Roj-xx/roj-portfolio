@@ -90,7 +90,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
       gl.scale.setScalar((5 + hero * 6 + fx.flash * 6 + fx.gold * 7 + breathe * hero) * (pres.current[3] * 0.25 + 1))
       const gm = gl.material as SpriteMaterial
       gm.color.set(pal.edge).lerp(gold, Math.max(fx.gold, u.whole ? 0.7 : 0))
-      gm.opacity = 0.25 + hero * 0.25 + fx.pulse * 0.2 + fx.gold * 0.4
+      gm.opacity = (0.25 + hero * 0.25 + fx.pulse * 0.2 + fx.gold * 0.4) * pal.glowOpacity
     }
     if (light.current) {
       light.current.position.copy(corePos).addScaledVector(shared.fwd, -2)
@@ -157,7 +157,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
             <mesh geometry={g}>
               {/* One material for every form: only the shape changes between chapters. */}
               <meshPhysicalMaterial ref={(el) => { mats.current[k] = el }} color={pal.core.color} flatShading roughness={0.1} metalness={0.15} clearcoat={1}
-                emissive={pal.core.emissive} emissiveIntensity={0.35} transmission={pal.core.transmission} />
+                emissive={pal.core.emissive} emissiveIntensity={0.35} transmission={pal.core.transmission} thickness={pal.core.thickness} />
             </mesh>
             <lineSegments geometry={forms.edges[k]} scale={1.005}>
               <lineBasicMaterial ref={(el) => { edgeMats.current[k] = el }} color={pal.edge} transparent opacity={0.6} fog={false} />

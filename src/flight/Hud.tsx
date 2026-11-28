@@ -17,16 +17,17 @@ export default function Hud() {
     return () => clearInterval(id)
   }, [full])
   return (
-    <>
+    <aside aria-label="Flight status">
       <div className="hud mono" id="log" aria-live="polite">
         <b>LOG 0{stop}</b> · {typed}
-        <span style={{ opacity: typed.length < full.length ? 1 : 0 }}>▍</span>
+        <span aria-hidden="true" style={{ opacity: typed.length < full.length ? 1 : 0 }}>▍</span>
       </div>
-      <div className="hud mono" id="relics" aria-label={`${found.filter(Boolean).length} of 4 relics found`}>
-        {found.map((f, k) => <i key={k} className={f ? 'got' : ''} />)}
+      <div className="hud mono" id="relics">
+        <span className="sr-only">{found.filter(Boolean).length} of 4 relics found</span>
+        {found.map((f, k) => <i key={k} className={f ? 'got' : ''} aria-hidden="true" />)}
         {whole ? ' The Core is whole' : ''}
       </div>
       {toast && <div className="toast" role="status" key={toast}>{toast}</div>}
-    </>
+    </aside>
   )
 }
