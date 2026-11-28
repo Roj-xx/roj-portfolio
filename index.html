@@ -34,24 +34,14 @@
   </head>
   <body>
     <div id="root"><!-- Static first paint: React replaces this with identical hero markup. -->
-      <nav aria-label="Chapters" class="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between gap-2 bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] px-3 font-mono text-xs backdrop-blur-md sm:px-8">
-        <ul class="flex items-center gap-1 sm:gap-4">
-          <li><a href="#origin" class="inline-flex min-h-11 items-center gap-1.5 rounded px-2 sm:px-2.5 text-[var(--muted)]"><span>I</span><span class="sr-only sm:not-sr-only">Origin</span></a></li>
-          <li><a href="#projects" class="inline-flex min-h-11 items-center gap-1.5 rounded px-2 sm:px-2.5 text-[var(--muted)]"><span>II</span><span>Projects</span></a></li>
-          <li><a href="#experience" class="inline-flex min-h-11 items-center gap-1.5 rounded px-2 sm:px-2.5 text-[var(--muted)]"><span>III</span><span class="sr-only sm:not-sr-only">Experience</span></a></li>
-          <li><a href="#contact" class="inline-flex min-h-11 items-center gap-1.5 rounded px-2 sm:px-2.5 text-[var(--muted)]"><span>IV</span><span class="sr-only sm:not-sr-only">Contact</span></a></li>
-          <li aria-hidden="true" class="hidden text-[var(--line)] sm:block">1–4</li>
-        </ul>
-      <div class="flex items-center gap-1 sm:gap-3">
-          <a href="/resume.pdf" class="inline-flex min-h-11 items-center rounded px-2 text-[var(--muted)]">Resume</a>
-          <button type="button" tabindex="-1" aria-hidden="true" class="invisible min-h-11 rounded-full border border-[var(--line)] px-4 font-mono text-xs text-[var(--muted)]"><span class="in-data-[theme=light]:hidden">Daylight</span><span class="hidden in-data-[theme=light]:inline">Dark</span></button>
-        </div>
+      <nav aria-label="Chapters" class="fixed right-3 top-0 z-50 flex h-16 items-center font-mono text-xs sm:right-8">
+        <a href="/resume.pdf" class="inline-flex min-h-11 items-center rounded px-2 text-[var(--muted)]">Resume</a>
       </nav>
-      <main><section id="origin" class="scroll-mt-16 px-6 pb-24 outline-none sm:px-16 lg:px-24">
+      <main><section id="hero" class="px-6 sm:px-16 lg:px-24">
         <div class="pointer-events-none flex min-h-[100svh] flex-col justify-center pb-16 pt-24">
-          <h1 data-hero="h1" class="hero-rise pointer-events-auto w-fit font-display text-7xl leading-none sm:text-8xl lg:text-9xl">Roj</h1>
-          <p data-hero="name" class="hero-fade hero-fade-1 pointer-events-auto mt-5 w-fit font-mono text-sm tracking-wide text-[var(--muted)]">Genroj Louise Laguna</p>
-          <p data-hero="headline" class="hero-fade hero-fade-2 pointer-events-auto mt-8 max-w-xl font-display text-2xl leading-snug sm:text-3xl">I build web apps, games and tools, and I get them shipped.</p>
+          <p data-hero="kicker" class="hero-fade pointer-events-auto w-fit font-mono text-xs uppercase tracking-widest text-[var(--accent)]">Signal detected</p>
+          <p data-hero="title" class="hero-rise pointer-events-auto mt-5 w-fit font-display text-6xl leading-none sm:text-8xl lg:text-9xl">Touch the Core.</p>
+          <p data-hero="hint" class="hero-fade hero-fade-2 pointer-events-auto mt-8 w-fit font-mono text-sm tracking-wide text-[var(--muted)]">or scroll to begin · keys 1–4 jump</p>
         </div>
       </section></main></div>
     <script type="module" src="/src/main.tsx"></script>

@@ -7,7 +7,7 @@ test('without WebGL: shows the silhouette and no canvas', async ({ playwright, b
   // launchOptions can't be set per describe (it forces a new worker), so launch our own browser.
   const browser = await playwright.chromium.launch({ args: ['--disable-webgl'] })
   const page = await browser.newPage()
-  await page.goto(baseURL + '/')
+  await page.goto(baseURL + '/?mode=flat')
   await expect(silhouette(page)).toBeVisible()
   await page.waitForTimeout(1000) // give a (wrong) lazy scene time to mount
   await expect(page.locator('canvas')).toHaveCount(0)
@@ -17,7 +17,7 @@ test('without WebGL: shows the silhouette and no canvas', async ({ playwright, b
 
 test('reduced motion: canvas renders a still pose', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/?mode=flat')
   await expect(page.locator('canvas')).toHaveCount(1, { timeout: 15000 })
   await expect(stage(page)).toHaveAttribute('data-core', 'ready', { timeout: 15000 })
   await page.evaluate(() => document.fonts.ready)
@@ -29,7 +29,7 @@ test('reduced motion: canvas renders a still pose', async ({ page }) => {
 })
 
 test('context loss falls back to the silhouette', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?mode=flat')
   await expect(stage(page)).toHaveAttribute('data-core', 'ready', { timeout: 15000 })
   await expect(silhouette(page)).toBeHidden()
   await page.evaluate(() =>
@@ -44,7 +44,7 @@ test('context loss falls back to the silhouette', async ({ page }) => {
 
 test('theme toggle re-renders the live scene', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('/')
+  await page.goto('/?mode=flat')
   await expect(stage(page)).toHaveAttribute('data-core', 'ready', { timeout: 15000 })
   await page.waitForTimeout(800)
   // A patch of sky with no page content over it: only the canvas paints here.
@@ -56,7 +56,7 @@ test('theme toggle re-renders the live scene', async ({ page }) => {
 
 test('the Core steps back while a project popover is open', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('/#projects')
+  await page.goto('/?mode=flat#projects')
   await expect(stage(page)).toHaveAttribute('data-core', 'ready', { timeout: 15000 })
   const opacity = () => page.locator('.core-live').evaluate((el) => +getComputedStyle(el).opacity)
   expect(await opacity()).toBe(1)
@@ -67,7 +67,7 @@ test('the Core steps back while a project popover is open', async ({ page }) => 
 
 async function egg(page: Page) {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('/')
+  await page.goto('/?mode=flat')
   await expect(stage(page)).toHaveAttribute('data-core', 'ready', { timeout: 15000 })
   await expect(page.locator('canvas[data-egg=armed]')).toHaveCount(1) // listener attached
   const c = page.locator('canvas')

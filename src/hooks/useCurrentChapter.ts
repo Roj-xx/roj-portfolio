@@ -15,7 +15,7 @@ export function useCurrentChapter(): ChapterId {
     // A thin band at mid-viewport: the section crossing it is current.
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) if (e.isIntersecting) mid = e.target.id as ChapterId
+        for (const e of entries) if (e.isIntersecting && CHAPTERS.some((c) => c.id === e.target.id)) mid = e.target.id as ChapterId
         apply()
       },
       { rootMargin: '-50% 0px -50% 0px' },

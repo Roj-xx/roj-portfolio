@@ -15,7 +15,7 @@ for (const theme of ['dark', 'light'] as const) {
     test(`text over the live Core is >= 4.5:1, ${theme} at ${width}px`, async ({ page }) => {
       await page.addInitScript((t) => localStorage.setItem('theme', t), theme)
       await page.setViewportSize({ width, height })
-      await page.goto('/')
+      await page.goto('/?mode=flat')
       await expect(page.locator('[data-testid=core-stage]')).toHaveAttribute('data-core', 'ready', { timeout: 20000 })
       await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
       await page.waitForTimeout(2500) // scroll smoothing + keyframe settle

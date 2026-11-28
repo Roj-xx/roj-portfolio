@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { content } from '../../src/content'
 
-test('hero: h1 is Roj, full name visible, within 1000ms of domcontentloaded', async ({ page }) => {
+test('hero: Touch the Core. visible within 1000ms of domcontentloaded; name is the Origin h1', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' })
-  await expect(page.locator('h1')).toHaveText('Roj', { timeout: 1000 })
-  await expect(page.locator('h1')).toBeVisible({ timeout: 1000 })
-  await expect(page.getByText('Genroj Louise Laguna').first()).toBeVisible()
+  await expect(page.getByText('Touch the Core.')).toBeVisible({ timeout: 1000 })
+  await expect(page.locator('h1')).toHaveText('Roj')
+  await expect(page.getByText('Genroj Louise Laguna').first()).toBeAttached()
 })
 
 test('every project name renders as an inspect button', async ({ page }) => {
@@ -41,13 +41,13 @@ test('Contact is short and still becomes current; /#contact stays Contact', asyn
 
 test('hydration swap: no position jump, no opacity drop on hero elements', async ({ page }) => {
   await page.addInitScript(() => {
-    const sel: Record<string, string> = { h1: '#origin h1', name: '#origin [data-hero=name]', headline: '#origin [data-hero=headline]' }
+    const sel: Record<string, string> = { title: '#hero [data-hero=title]', kicker: '#hero [data-hero=kicker]', hint: '#hero [data-hero=hint]' }
     const w = window as unknown as { __f: any[] }
     w.__f = []
     const prev: Record<string, { el: Element; off: number; top: number; op: number; styled: boolean }> = {}
     const t0 = performance.now()
     const tick = () => {
-      const h = document.querySelector('#origin h1')
+      const h = document.querySelector('#hero [data-hero=title]')
       const styled = !!h && parseFloat(getComputedStyle(h).fontSize) > 40
       for (const k in sel) {
         const el = document.querySelector(sel[k])

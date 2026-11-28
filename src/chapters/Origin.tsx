@@ -1,9 +1,6 @@
-import { useLayoutEffect } from 'react'
-import { syncHeroAnimations } from '../heroSync'
 import { content } from '../content'
 
 export default function Origin() {
-  useLayoutEffect(syncHeroAnimations, [])
   return (
     <>
       <div className="pointer-events-none flex min-h-[100svh] flex-col justify-center pb-16 pt-24">
