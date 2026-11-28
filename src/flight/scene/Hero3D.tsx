@@ -1,0 +1,114 @@
+import { useFrame } from '@react-three/fiber'
+import { useMemo, useRef } from 'react'
+import { Euler, MathUtils, Matrix4, Quaternion, Vector3, type InstancedMesh, type LineBasicMaterial, type LineSegments, type Mesh, type Sprite, type SpriteMaterial } from 'three'
+import type { WorldPalette } from '../palette'
+import { frameUp, heroFit, right, STOPS } from '../route'
+import { goToStop } from '../scrollDriver'
+import { getUI, navLabelEls, setUI } from '../store'
+import { corePos } from './Core'
+import { hover } from './Debris'
+import { blendOf, glowTexture, spawnSparks } from './Effects'
+import { shared } from './Rig'
+
+const clamp = (v: number, a: number, b: number) => MathUtils.clamp(v, a, b)
+const smoother = (u: number) => u * u * u * (u * (u * 6 - 15) + 10)
+
+/** The hero: a belt of clickable debris orbiting the Core and four nav crystals with DOM labels. */
+export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPalette }) {
+  const beltRef = useRef<InstancedMesh>(null)
+  const navs = useRef<(Mesh | null)[]>([])
+  const navGlows = useRef<(Sprite | null)[]>([])
+  const tether = useRef<LineSegments>(null)
+  const tetherPos = useMemo(() => new Float32Array(4 * 2 * 3), [])
+  const d = useMemo(() => {
+    const ang = new Float32Array(BELT), rad = new Float32Array(BELT), h = new Float32Array(BELT), spd = new Float32Array(BELT), s = new Float32Array(BELT), hid = new Float32Array(BELT).fill(-99)
+    for (let k = 0; k < BELT; k++) {
+      ang[k] = Math.random() * Math.PI * 2; rad[k] = 3.4 + Math.pow(Math.random(), 1.4) * 4.5
+      h[k] = (Math.random() - 0.5) * 0.9; spd[k] = (0.25 + Math.random() * 0.25) / Math.sqrt(rad[k]); s[k] = 0.04 + Math.pow(Math.random(), 3) * 0.2
+    }
+    return { ang, rad, h, spd, s, hid }
+  }, [BELT])
+  // Tilted orbit plane: seen at an angle, so the ring reads as an ellipse with depth.
+  const basis = useMemo(() => {
+    const f = STOPS[0].dir, A = right(f), B = frameUp(f).multiplyScalar(0.38).addScaledVector(f, 0.92).normalize()
+    return { A, B, N: new Vector3().crossVectors(A, B).normalize() }
+  }, [])
+  const tmp = useMemo(() => ({ m: new Matrix4(), q: new Quaternion(), e: new Euler(), sc: new Vector3(1, 1, 1), p: new Vector3(), v: new Vector3() }), [])
+  useFrame((state) => {
+    const amt = smoother(shared.hero), t = state.clock.elapsedTime, now = performance.now() / 1000
+    const fit = heroFit(state.size.width / state.size.height < 0.8)
+    const m = beltRef.current
+    if (m) {
+      m.visible = amt > 0.01
+      if (m.visible) {
+        for (let k = 0; k < BELT; k++) {
+          const a = d.ang[k] + t * d.spd[k], since = now - d.hid[k]
+          const grow = since < 1.6 ? 0 : since < 2.8 ? smoother((since - 1.6) / 1.2) : 1
+          const fr = d.rad[k] * fit
+          tmp.p.copy(corePos).addScaledVector(basis.A, Math.cos(a) * fr).addScaledVector(basis.B, Math.sin(a) * fr).addScaledVector(basis.N, d.h[k])
+          tmp.e.set(t * 0.7 + k, t * 0.5 + k * 2, 0); tmp.q.setFromEuler(tmp.e)
+          tmp.sc.setScalar(d.s[k] * amt * grow + 1e-4)
+          m.setMatrixAt(k, tmp.m.compose(tmp.p, tmp.q, tmp.sc))
+        }
+        m.instanceMatrix.needsUpdate = true
+      }
+    }
+    const nav = getUI().nav, { width: W, height: H } = state.size
+    navs.current.forEach((s, k) => {
+      if (!s) return
+      s.visible = amt > 0.01
+      const a = t * 0.14 + (k * Math.PI) / 2 + 0.6
+      s.position.copy(corePos).addScaledVector(basis.A, Math.cos(a) * 4.6 * fit).addScaledVector(basis.B, Math.sin(a) * 4.6 * fit)
+      const pulse = 1 + Math.sin(t * 2 + k * 1.3) * 0.06
+      s.scale.set(0.46, 0.85, 0.46).multiplyScalar(amt * pulse * (nav === k ? 1.3 : 1))
+      const gl = navGlows.current[k]
+      if (gl) {
+        gl.visible = s.visible; gl.position.copy(s.position); gl.scale.setScalar(amt * (nav === k ? 3.6 : 2.6) * pulse)
+        ;(gl.material as SpriteMaterial).opacity = (nav === k ? 0.85 : 0.55) * amt
+      }
+      tetherPos.set([corePos.x, corePos.y, corePos.z, s.position.x, s.position.y, s.position.z], k * 6)
+      s.rotation.y += 0.02
+      const el = navLabelEls[k]
+      if (!el) return
+      tmp.v.copy(s.position).project(state.camera)
+      el.style.transform = `translate3d(${clamp((tmp.v.x * 0.5 + 0.5) * W, 64, W - 64).toFixed(1)}px,${((-tmp.v.y * 0.5 + 0.5) * H + 52).toFixed(1)}px,0) translate(-50%,0)`
+      const behind = tmp.p.copy(s.position).sub(corePos).dot(STOPS[0].dir) > 0.4 // far side of the Core: dim the label
+      el.style.opacity = (amt * (behind ? 0.25 : 1)).toFixed(3)
+      el.style.pointerEvents = amt > 0.5 ? 'auto' : 'none'
+      el.tabIndex = amt > 0.5 ? 0 : -1
+    })
+    if (tether.current) {
+      tether.current.visible = amt > 0.01; tether.current.geometry.attributes.position.needsUpdate = true
+      ;(tether.current.material as LineBasicMaterial).opacity = 0.22 * amt
+    }
+    const copy = document.getElementById('hero')
+    if (copy) { copy.style.opacity = amt.toFixed(3); copy.style.transform = `translateY(${((1 - amt) * 24).toFixed(1)}px)` }
+  })
+  const blending = blendOf(pal)
+  return (
+    <>
+      <instancedMesh ref={beltRef} args={[undefined, undefined, BELT]} frustumCulled={false} {...hover}
+        onClick={(e) => { e.stopPropagation(); if (e.instanceId == null) return; d.hid[e.instanceId] = performance.now() / 1000; spawnSparks(e.point) }}>
+        <octahedronGeometry args={[1, 0]} />
+        <meshStandardMaterial color={pal.belt} flatShading metalness={0.4} roughness={0.3} />
+      </instancedMesh>
+      {[0, 1, 2, 3].map((k) => (
+        <mesh key={k} ref={(el) => { navs.current[k] = el }}
+          onPointerOver={() => { hover.onPointerOver(); setUI({ nav: k }) }} onPointerOut={() => { hover.onPointerOut(); setUI({ nav: -1 }) }}
+          onClick={(e) => { e.stopPropagation(); spawnSparks(e.object.position, pal.glow, 0.8); goToStop(k + 1) }}>
+          <octahedronGeometry args={[1, 0]} />
+          <meshPhysicalMaterial color={pal.nav.color} flatShading roughness={0.06} clearcoat={1} emissive={pal.nav.emissive} emissiveIntensity={1.5} />
+        </mesh>
+      ))}
+      {[0, 1, 2, 3].map((k) => (
+        <sprite key={k} ref={(el) => { navGlows.current[k] = el }}>
+          <spriteMaterial map={glowTexture} color={pal.edge} transparent depthWrite={false} blending={blending} fog={false} />
+        </sprite>
+      ))}
+      <lineSegments ref={tether} frustumCulled={false}>
+        <bufferGeometry><bufferAttribute attach="attributes-position" args={[tetherPos, 3]} /></bufferGeometry>
+        <lineBasicMaterial color={pal.edge} transparent depthWrite={false} fog={false} />
+      </lineSegments>
+    </>
+  )
+}

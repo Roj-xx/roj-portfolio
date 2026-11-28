@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { palette } from '../../src/flight/palette'
 
-const KEYS = ['bg', 'fog', 'star', 'gate', 'wire', 'debris', 'core', 'edge', 'glow', 'gold', 'additive', 'panelText']
+const KEYS = ['bg', 'fog', 'star', 'gate', 'wire', 'debris', 'core', 'edge', 'glow', 'gold', 'additive', 'panelText', 'forge', 'belt', 'nav', 'shard']
 
 describe('world palette', () => {
   it.each(['dark', 'light'] as const)('%s has every key', (t) => {

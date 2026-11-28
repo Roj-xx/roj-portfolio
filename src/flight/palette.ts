@@ -15,6 +15,13 @@ export type WorldPalette = {
   /** Additive glows only read on a dark sky (spec §11). */
   additive: boolean
   panelText: string
+  /** Forge edge-light and ember colour. */
+  forge: { edge: string; ember: string }
+  /** Hero belt debris. */
+  belt: string
+  /** Nav crystals and Guild role shards. */
+  nav: { color: string; emissive: string }
+  shard: { color: string; emissive: string }
 }
 
 const DARK: WorldPalette = {
@@ -30,6 +37,10 @@ const DARK: WorldPalette = {
   gold: '#ffe9b0',
   additive: true,
   panelText: '#ece8f5',
+  forge: { edge: '#fff1cf', ember: '#ffd9a8' },
+  belt: '#9a86e0',
+  nav: { color: '#f4f0ff', emissive: '#8a70ff' },
+  shard: { color: '#d9ccff', emissive: '#4a35a0' },
 }
 
 // Daylight (spec §11): pale sky, darker indigo/slate world, normal blending. Tuned visually in Task 8.
@@ -46,6 +57,10 @@ const LIGHT: WorldPalette = {
   gold: '#c98a1a',
   additive: false,
   panelText: '#161b2e',
+  forge: { edge: '#8a5a00', ember: '#c98a1a' },
+  belt: '#5a5fa0',
+  nav: { color: '#4a4f86', emissive: '#5836c9' },
+  shard: { color: '#4a4f86', emissive: '#3b2a7a' },
 }
 
 export const palette = (theme: Theme): WorldPalette => (theme === 'light' ? LIGHT : DARK)

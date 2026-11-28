@@ -3,8 +3,10 @@ import { useEffect, useRef } from 'react'
 import type { QualityTier } from '../../quality'
 import type { Theme } from '../../theme'
 import { palette } from '../palette'
+import Core from './Core'
 import Debris from './Debris'
 import { Comet, Sparks } from './Effects'
+import Hero3D from './Hero3D'
 import PanelDriver from './PanelDriver'
 import Rig from './Rig'
 import World from './World'
@@ -55,6 +57,8 @@ export default function FlightScene({ tier, theme, onReady, onLost }: FlightScen
       <Debris count={lite ? 120 : 420} pal={pal} />
       <Sparks pal={pal} />
       <Comet pal={pal} />
+      <Core pal={pal} />
+      <Hero3D belt={lite ? 45 : 80} pal={pal} />
       <PanelDriver />
       <FirstFrame onReady={onReady} />
     </Canvas>

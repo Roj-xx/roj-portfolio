@@ -4,6 +4,7 @@ import { useTheme } from '../theme'
 import './flight.css'
 import HeroCopy from './HeroCopy'
 import Hud from './Hud'
+import NavLabels from './NavLabels'
 import Rail from './Rail'
 import ContactPanel from './panels/ContactPanel'
 import ExperiencePanel from './panels/ExperiencePanel'
@@ -43,6 +44,7 @@ export default function Flight({ tier, onReady, onFail }: FlightProps) {
       <div className="herowrap" data-off={stop !== 0} inert={stop !== 0}>
         <HeroCopy />
       </div>
+      <NavLabels />
       <Rail />
       <main id="panels">
         <OriginPanel />

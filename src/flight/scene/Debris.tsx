@@ -8,7 +8,7 @@ import { shared } from './Rig'
 
 const { damp } = MathUtils
 const smoother = (u: number) => u * u * u * (u * (u * 6 - 15) + 10)
-const hover = { onPointerOver: () => { document.body.style.cursor = 'pointer' }, onPointerOut: () => { document.body.style.cursor = '' } }
+export const hover = { onPointerOver: () => { document.body.style.cursor = 'pointer' }, onPointerOut: () => { document.body.style.cursor = '' } }
 
 /** Shards scattered along the whole route; they streak with speed and part around a fine pointer. */
 export default function Debris({ count, pal }: { count: number; pal: WorldPalette }) {

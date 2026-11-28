@@ -63,6 +63,7 @@ test('desktop panels keep the spike scale (height fit only steps in when needed)
 
 for (const [width, height] of [[390, 844], [360, 640]] as const) {
   test(`resize 1440×900 → ${width}×${height} keeps every shown panel inside the viewport`, async ({ page }) => {
+    test.setTimeout(120000) // four stops, each polled for up to 15 s
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
     await ready(page)
@@ -94,4 +95,36 @@ test('losing the WebGL context switches to the flat page at the same chapter', a
   })
   await expect(page.locator('.flight')).toHaveCount(0, { timeout: 5000 })
   await expect(page.locator('#experience')).toBeInViewport({ timeout: 5000 })
+})
+
+test.describe('hero navigation', () => {
+  test('four nav labels are buttons of at least 44x44; Tab reaches "I Origin" and Enter flies to stop 1', async ({ page }) => {
+    await page.goto('/')
+    await ready(page)
+    const labels = page.locator('.flight .navlabel')
+    await expect(labels).toHaveCount(4)
+    await expect.poll(() => labels.evaluateAll((els) => els.every((e) => e.tagName === 'BUTTON' && e.tabIndex === 0)), { timeout: 15000 }).toBe(true)
+    for (const el of await labels.all()) {
+      const box = (await el.boundingBox())!
+      expect(box.width).toBeGreaterThanOrEqual(44)
+      expect(box.height).toBeGreaterThanOrEqual(44)
+    }
+    const origin = labels.filter({ hasText: 'I Origin' })
+    for (let n = 0; n < 12 && !(await origin.evaluate((e) => e === document.activeElement)); n++) await page.keyboard.press('Tab')
+    await expect(origin).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect.poll(() => page.evaluate(() => location.hash), { timeout: 15000 }).toBe('#origin')
+    await expect(page.locator('.flight .rail button[aria-current="true"]')).toContainText('Origin', { timeout: 15000 })
+  })
+
+  test('clicking the Core at the hero flies to stop 1', async ({ page }) => {
+    await page.goto('/')
+    await ready(page)
+    await expect.poll(() => page.evaluate(() => Number(document.getElementById('hero')?.style.opacity) === 1), { timeout: 15000 }).toBe(true)
+    const box = (await page.locator('.flight canvas').boundingBox())!
+    await expect.poll(async () => {
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+      return page.evaluate(() => location.hash)
+    }, { timeout: 30000, intervals: [1500] }).toBe('#origin')
+  })
 })

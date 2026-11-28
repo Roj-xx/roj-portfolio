@@ -6,6 +6,8 @@
 .flight #stage { position: fixed; inset: 0; }
 .flight .herowrap { position: fixed; inset: 0; z-index: 10; pointer-events: none; transition: opacity .4s; }
 .flight .herowrap[data-off="true"] { opacity: 0; }
+/* The title sits over the Core: clicks go through to the canvas. */
+.flight #hero [data-hero] { pointer-events: none; }
 
 /* Panels floating in the world; the scene's projector positions them. */
 .flight #panels { position: fixed; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 20; }
@@ -56,6 +58,15 @@
 .flight .chip.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
 .flight .chip:focus-visible, .flight .card:focus-visible, .flight .role:focus-visible, .flight .btn:focus-visible,
 .flight .rail button:focus-visible, .flight .rail a:focus-visible, .flight summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Hero nav labels: the scene positions each one over its crystal. */
+.flight .navlabels { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
+.flight .navlabel { all: unset; box-sizing: border-box; position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; padding: 0 14px;
+  cursor: pointer; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; letter-spacing: .08em; color: var(--fg); white-space: nowrap;
+  background: color-mix(in srgb, var(--bg) 60%, transparent); backdrop-filter: blur(4px); }
+.flight .navlabel span { color: var(--accent); }
+.flight .navlabel.on, .flight .navlabel:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--bg)); }
+.flight .navlabel:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* HUD + rail */
 .flight .hud { position: fixed; z-index: 30; pointer-events: none; font-size: 12px; }
