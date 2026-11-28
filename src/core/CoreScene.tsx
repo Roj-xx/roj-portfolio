@@ -1,3 +1,4 @@
+import '../threeConsole' // must run before any Canvas creates R3F's THREE.Clock
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
 import type { MotionValue } from 'motion/react'

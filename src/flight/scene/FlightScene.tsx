@@ -1,3 +1,4 @@
+import '../../threeConsole' // must run before any Canvas creates R3F's THREE.Clock
 import { Canvas, useFrame } from '@react-three/fiber'
 import { useEffect, useRef, useState } from 'react'
 import type { QualityTier } from '../../quality'
@@ -68,7 +69,6 @@ function FirstFrame({ onReady }: { onReady(): void }) {
   return null
 }
 
-// The THREE.Clock deprecation warning in the console comes from @react-three/fiber 9.8.2 itself; nothing to fix here.
 export default function FlightScene({ tier, theme, onReady, onLost }: FlightSceneProps) {
   const lite = tier !== 'full' // lite, and static forced into flight, get the cheap settings
   const cleanup = useRef<() => void>(() => {})

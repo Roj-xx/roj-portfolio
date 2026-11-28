@@ -95,7 +95,7 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
         <Hud />
       </div>
       <InspectSheet />
-      <div id="cursor" aria-hidden="true" />
+      <div id="cursor" aria-hidden="true"><span className="cursor-frame"><i /></span><span className="cursor-tip"><i /></span></div>
       <div id="spacer" aria-hidden="true" style={{ height: '880vh' }} />
     </div>
   )

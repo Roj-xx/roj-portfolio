@@ -20,5 +20,5 @@ let greeted = false
 export function greet() {
   if (greeted) return
   greeted = true
-  console.log('%cHi. I build things that stay up. Glad you looked under the hood.', 'color:#b3a0f0;font:600 13px system-ui')
+  console.log('%cGlad you looked under the hood! This is your sign to contact me ;)', 'color:#b3a0f0;font:600 13px system-ui')
 }
