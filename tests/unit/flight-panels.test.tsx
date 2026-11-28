@@ -1,0 +1,85 @@
+import { act, cleanup, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import Rail from '../../src/flight/Rail'
+import OriginPanel from '../../src/flight/panels/OriginPanel'
+import ProjectsPanel from '../../src/flight/panels/ProjectsPanel'
+import ExperiencePanel from '../../src/flight/panels/ExperiencePanel'
+import ContactPanel from '../../src/flight/panels/ContactPanel'
+import { panelEls, resetFlightUI, setUI } from '../../src/flight/store'
+
+const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])'
+// jsdom ignores `inert`, so Tab order = focusable elements outside any [inert] subtree.
+const tabOrder = (root: ParentNode) =>
+  [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => !el.closest('[inert]'))
+
+function Harness() {
+  return (
+    <div>
+      <Rail />
+      <main>
+        <OriginPanel /><ProjectsPanel /><ExperiencePanel /><ContactPanel />
+      </main>
+    </div>
+  )
+}
+
+beforeEach(() => resetFlightUI())
+afterEach(cleanup)
+
+describe('flight panels', () => {
+  it('only the current stop panel is not inert', () => {
+    const { container } = render(<Harness />)
+    const panels = [...container.querySelectorAll<HTMLElement>('main > section')]
+    expect(panels).toHaveLength(4)
+    expect(panels.map((p) => p.hasAttribute('inert'))).toEqual([true, true, true, true]) // stop 0 = hero
+    act(() => setUI({ stop: 2 }))
+    expect(panels.map((p) => p.hasAttribute('inert'))).toEqual([true, false, true, true])
+    expect(panels[1]).toHaveAttribute('aria-hidden', 'false')
+    expect(panels[0]).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('registers panel elements and starts hidden', () => {
+    const { container } = render(<Harness />)
+    expect(panelEls.slice(0, 4).every(Boolean)).toBe(true)
+    expect(container.querySelector<HTMLElement>('main > section')!.style.visibility).toBe('hidden')
+  })
+
+  it('Tab order is the rail, then the active panel only', () => {
+    const { container } = render(<Harness />)
+    act(() => setUI({ stop: 1 }))
+    const order = tabOrder(container)
+    const rail = container.querySelector('nav')!
+    const active = container.querySelectorAll('main > section')[0]
+    const railCount = tabOrder(rail).length
+    expect(railCount).toBeGreaterThanOrEqual(6) // 4 chapters + resume + theme
+    expect(order.slice(0, railCount).every((el) => rail.contains(el))).toBe(true)
+    expect(order.slice(railCount).every((el) => active.contains(el))).toBe(true)
+    expect(order.length).toBeGreaterThan(railCount)
+  })
+
+  it('Origin h1 is Roj with the kicker', () => {
+    render(<Harness />)
+    expect(screen.getByRole('heading', { level: 1, hidden: true })).toHaveTextContent('Roj')
+    expect(screen.getByText('I · The Spark · Origin')).toBeInTheDocument()
+  })
+
+  it('rail marks the current chapter', () => {
+    render(<Rail />)
+    act(() => setUI({ stop: 3 }))
+    const cur = document.querySelectorAll('[aria-current="true"]')
+    expect(cur).toHaveLength(1)
+    expect(cur[0]).toHaveTextContent('Experience')
+  })
+
+  it('skill chip and role buttons toggle store state', () => {
+    render(<Harness />)
+    const chip = screen.getAllByRole('button', { hidden: true }).find((b) => b.hasAttribute('aria-pressed'))!
+    act(() => chip.click())
+    expect(chip).toHaveAttribute('aria-pressed', 'true')
+    const role = screen.getAllByRole('button', { hidden: true }).find((b) => b.hasAttribute('aria-expanded'))!
+    act(() => role.click())
+    expect(role).toHaveAttribute('aria-expanded', 'true')
+    act(() => role.click())
+    expect(role).toHaveAttribute('aria-expanded', 'false')
+  })
+})

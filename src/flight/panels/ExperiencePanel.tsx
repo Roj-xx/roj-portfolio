@@ -1,0 +1,23 @@
+import { content } from '../../content'
+import { setUI, useFlightUI } from '../store'
+import Panel from './Panel'
+
+export default function ExperiencePanel() {
+  const { role } = useFlightUI()
+  return (
+    <Panel chapter={2}>
+      <h2 className="display">Experience</h2>
+      <ul className="tl">
+        {content.experience.map((e, i) => (
+          <li key={i}>
+            <button type="button" className={role === i ? 'role on' : 'role'} aria-expanded={role === i} onClick={() => setUI({ role: role === i ? -1 : i })}>
+              <b>{e.role}</b> · {e.org}
+              <span className="muted mono"> {e.dates}</span>
+            </button>
+            {role === i && <p className="detail">{e.summary}</p>}
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  )
+}

@@ -1,0 +1,70 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { getUI, resetFlightUI, setUI } from '../../src/flight/store'
+import { goToStop, initialStopFromHash, onFlightKey, syncStop } from '../../src/flight/scrollDriver'
+
+const key = (k: string, o: Partial<KeyboardEvent> = {}, target: EventTarget | null = document.body) =>
+  ({ key: k, ctrlKey: false, metaKey: false, altKey: false, target, ...o }) as unknown as KeyboardEvent
+
+beforeEach(() => {
+  vi.restoreAllMocks()
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  resetFlightUI()
+  history.replaceState(null, '', '/')
+})
+
+describe('onFlightKey', () => {
+  it('maps 1 -> 1 and 0 -> 0', () => {
+    expect(onFlightKey(key('1'))).toBe(1)
+    expect(onFlightKey(key('0'))).toBe(0)
+    expect(onFlightKey(key('4'))).toBe(4)
+  })
+  it('ignores other keys, modifiers, inputs and an open inspect', () => {
+    expect(onFlightKey(key('5'))).toBeNull()
+    expect(onFlightKey(key('a'))).toBeNull()
+    expect(onFlightKey(key('1', { ctrlKey: true }))).toBeNull()
+    expect(onFlightKey(key('1', { metaKey: true }))).toBeNull()
+    expect(onFlightKey(key('1', { altKey: true }))).toBeNull()
+    expect(onFlightKey(key('0', { altKey: true }))).toBeNull()
+    expect(onFlightKey(key('1', {}, document.createElement('input')))).toBeNull()
+    setUI({ inspect: 0 })
+    expect(onFlightKey(key('1'))).toBeNull()
+  })
+})
+
+describe('syncStop', () => {
+  it('sets stop and replaceState #projects at progress 0.5', () => {
+    const spy = vi.spyOn(history, 'replaceState')
+    syncStop(0.5)
+    expect(getUI().stop).toBe(2)
+    expect(spy).toHaveBeenCalledWith(null, '', '#projects')
+    expect(location.hash).toBe('#projects')
+  })
+  it('hero clears the hash', () => {
+    syncStop(0.5)
+    syncStop(0.04)
+    expect(getUI().stop).toBe(0)
+    expect(location.hash).toBe('')
+  })
+  it('does nothing when the stop is unchanged', () => {
+    const spy = vi.spyOn(history, 'replaceState')
+    syncStop(0.02)
+    expect(spy).not.toHaveBeenCalled()
+  })
+})
+
+describe('initial hash', () => {
+  it('#experience -> stop 3, unknown -> null', () => {
+    expect(initialStopFromHash('#experience')).toBe(3)
+    expect(initialStopFromHash('#origin')).toBe(1)
+    expect(initialStopFromHash('')).toBeNull()
+    expect(initialStopFromHash('#nope')).toBeNull()
+  })
+})
+
+describe('goToStop', () => {
+  it('without a running driver falls back to window.scrollTo', () => {
+    const spy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    goToStop(2)
+    expect(spy).toHaveBeenCalled()
+  })
+})

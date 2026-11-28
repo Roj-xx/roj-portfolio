@@ -1,0 +1,82 @@
+.flight { --gold: #ffe9b0; }
+.flight .mono { font-family: var(--font-mono); }
+.flight .display { font-family: var(--font-display); }
+.flight .muted { color: var(--muted); }
+.flight #stage { position: fixed; inset: 0; }
+.flight .herowrap { position: fixed; inset: 0; z-index: 10; pointer-events: none; transition: opacity .4s; }
+.flight .herowrap[data-off="true"] { opacity: 0; }
+
+/* Panels floating in the world; the scene's projector positions them. */
+.flight #panels { position: fixed; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 20; }
+.flight .panel { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; pointer-events: auto; width: 560px; padding: 36px 40px;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); background: color-mix(in srgb, var(--bg) 62%, transparent);
+  backdrop-filter: blur(6px); border-radius: 4px; }
+.flight .panel[inert] { pointer-events: none; }
+.flight .panel.wide { width: 860px; }
+.flight .kicker { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin: 0; }
+.flight h1.display { font-size: 120px; line-height: .9; margin: 14px 0 10px; font-weight: 400; }
+.flight h2.display { font-size: 52px; margin: 12px 0 22px; font-weight: 400; }
+.flight .lead { font-family: var(--font-display); font-size: 26px; line-height: 1.3; margin: 18px 0 0; }
+.flight details { margin-top: 14px; }
+.flight summary { cursor: pointer; color: var(--accent); min-height: 44px; display: flex; align-items: center; }
+
+.flight .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.flight button.card { all: unset; box-sizing: border-box; display: block; cursor: pointer; position: relative; padding: 22px; border: 1px solid var(--line); border-radius: 4px;
+  background: color-mix(in srgb, var(--bg) 92%, var(--fg)); transition: border-color .25s; overflow: hidden; }
+.flight .card:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--bg)); }
+.flight .card h3 { font-family: var(--font-display); font-weight: 400; font-size: 24px; margin: 0 0 8px; }
+.flight .stats { margin-top: 16px; font-size: 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; color: var(--muted); }
+.flight .stats b { color: var(--fg); font-weight: 500; }
+
+.flight .tl { list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--line); }
+.flight .tl li { padding: 0 0 18px 20px; position: relative; }
+.flight .tl li::before { content: ""; position: absolute; left: -4px; top: 7px; width: 7px; height: 7px; background: var(--accent); transform: rotate(45deg); }
+.flight .role { all: unset; cursor: pointer; display: block; width: 100%; min-height: 44px; box-sizing: border-box; }
+.flight .role:hover b, .flight .role.on b { color: var(--accent); }
+.flight .detail { margin: 8px 0 0; font-size: 15px; line-height: 1.45; }
+
+.flight .btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.flight .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--bg)); border-radius: 999px;
+  color: var(--fg); text-decoration: none; font-size: 14px; box-sizing: border-box; }
+.flight .btn:hover { background: color-mix(in srgb, var(--accent) 15%, transparent); }
+.flight .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+.flight .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.flight .chip { all: unset; cursor: pointer; padding: 6px 12px; min-height: 32px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 999px;
+  font: 12px var(--font-mono); color: var(--muted); transition: border-color .2s, color .2s, background .2s; }
+.flight .chip:hover { color: var(--fg); border-color: color-mix(in srgb, var(--accent) 55%, var(--bg)); }
+.flight .chip.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.flight .chip:focus-visible, .flight .card:focus-visible, .flight .role:focus-visible, .flight .btn:focus-visible,
+.flight .rail button:focus-visible, .flight .rail a:focus-visible, .flight summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* HUD + rail */
+.flight .hud { position: fixed; z-index: 30; pointer-events: none; font-size: 12px; }
+.flight .rail { position: fixed; z-index: 40; right: 22px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 12px; }
+.flight .rail button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--muted); justify-content: flex-end; }
+.flight .rail button i { width: 8px; height: 8px; border: 1px solid var(--muted); transform: rotate(45deg); transition: all .3s; }
+.flight .rail button[aria-current="true"] { color: var(--fg); }
+.flight .rail button[aria-current="true"] i { background: var(--accent); border-color: var(--accent); }
+.flight .rail-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; }
+.flight .rail-link:hover { color: var(--fg); }
+.flight #log { left: 16px; bottom: 18px; color: var(--muted); max-width: 70vw; }
+.flight #log b { color: var(--accent); font-weight: 500; }
+.flight #relics { top: 16px; left: 16px; color: var(--muted); }
+.flight #relics i { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border: 1px solid var(--muted); transform: rotate(45deg); }
+.flight #relics i.got { background: var(--gold); border-color: var(--gold); animation: pop .6s cubic-bezier(.22,1,.36,1); box-shadow: 0 0 10px var(--gold); }
+.flight .toast { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 30; padding: 10px 18px; border: 1px solid var(--gold);
+  border-radius: 999px; background: color-mix(in srgb, var(--bg) 85%, transparent); color: var(--gold); font: 13px var(--font-mono); animation: rise .5s cubic-bezier(.22,1,.36,1); }
+@keyframes rise { from { opacity: 0; transform: translate(-50%, 8px); } }
+@keyframes pop { 0% { transform: rotate(45deg) scale(2.6); } 100% { transform: rotate(45deg) scale(1); } }
+
+/* Cursor ring host: behaviour is wired later. */
+.flight #cursor { position: fixed; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1px solid color-mix(in srgb, var(--fg) 55%, transparent);
+  border-radius: 50%; pointer-events: none; z-index: 50; }
+@media (pointer: coarse) { .flight #cursor { display: none; } }
+@media (max-aspect-ratio: 4/5) {
+  .flight .panel, .flight .panel.wide { width: 520px; }
+  .flight .cards { grid-template-columns: 1fr; }
+  .flight .card .stats { display: none; }
+  .flight h1.display { font-size: 104px; }
+  .flight .rail button span { display: none; }
+  .flight .rail { right: 12px; }
+}
