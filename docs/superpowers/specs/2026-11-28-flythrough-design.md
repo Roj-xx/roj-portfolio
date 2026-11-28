@@ -1,6 +1,6 @@
 # Roj Portfolio: Fly-through redesign
 
-Date: 2026-11-28 · Owner: Genroj Louise Laguna ("Roj") · Status: awaiting Roj's approval
+Date: 2026-11-28 · Owner: Genroj Louise Laguna ("Roj") · Status: approved by Roj (2026-11-28)
 Supersedes parts of `2026-11-28-portfolio-design.md` (named per section below). Everything not named there still holds: intent, the word "reliable", content model, fallbacks philosophy, quality bar, Vercel, deadline.
 
 ## 1. Why this change
