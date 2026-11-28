@@ -140,3 +140,13 @@ test('hero: nav labels are aria-hidden once the hero fades', async ({ page }) =>
     .poll(() => page.locator('.flight .navlabel').evaluateAll((els) => els.every((e) => e.getAttribute('aria-hidden') === 'true' && (e as HTMLElement).tabIndex === -1)), { timeout: 15000 })
     .toBe(true)
 })
+
+test('shards: the dev hook fills all four diamonds and the Core becomes whole', async ({ page }) => {
+  test.setTimeout(90000)
+  await page.goto('/#origin')
+  await ready(page)
+  await expect.poll(() => page.evaluate(() => typeof (window as unknown as { __flightTest?: unknown }).__flightTest), { timeout: 15000 }).toBe('object')
+  await page.evaluate(() => [0, 1, 2, 3].forEach((k) => (window as unknown as { __flightTest: { collect(k: number): void } }).__flightTest.collect(k)))
+  await expect(page.locator('.flight #relics i.got')).toHaveCount(4)
+  await expect(page.locator('.flight #relics')).toContainText('The Core is whole', { timeout: 20000 })
+})

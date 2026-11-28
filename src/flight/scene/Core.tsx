@@ -1,11 +1,11 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
-import { DoubleSide, MathUtils, Vector3, type Group, type LineBasicMaterial, type Mesh, type MeshBasicMaterial, type MeshPhysicalMaterial, type PointLight, type Points, type PointsMaterial, type Sprite, type SpriteMaterial } from 'three'
+import { Color, DoubleSide, MathUtils, Vector3, type Group, type LineBasicMaterial, type Mesh, type MeshBasicMaterial, type MeshPhysicalMaterial, type PointLight, type Points, type PointsMaterial, type Sprite, type SpriteMaterial } from 'three'
 import { content } from '../../content'
 import type { WorldPalette } from '../palette'
 import { coreSpot, frameUp, heroFit, LAST, right } from '../route'
 import { goToStop } from '../scrollDriver'
-import { fx, getUI, setUI } from '../store'
+import { fx, getUI, relicArrived, setUI } from '../store'
 import { hover } from './Debris'
 import { blendOf, glowTexture, spawnSparks } from './Effects'
 import { FORM_OF, makeForms } from './forms'
@@ -38,6 +38,11 @@ export default function Core({ pal }: { pal: WorldPalette }) {
   const embers = useRef<Points>(null)
   const emberData = useMemo(() => ({ a: new Float32Array(48 * 3), ph: Array.from({ length: 48 }, () => [Math.random() * 6.28, 1.2 + Math.random() * 1.2, Math.random()]) }), [])
   const split = useRef(0)
+  const goldShock = useRef<Mesh>(null)
+  const halo = useRef<Mesh>(null)
+  const sats = useRef<(Mesh | null)[]>([])
+  const satR = useRef(1)
+  const gold = useMemo(() => new Color(pal.gold), [pal.gold])
   const pos = useMemo(() => coreSpot(0, false).add(new Vector3(0, 0, 30)), [])
   const tgt = useMemo(() => new Vector3(), [])
   useFrame((state, dt) => {
@@ -71,33 +76,36 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     const breathe = 0.5 + 0.5 * Math.sin(t * 2.2)
     edgeMats.current.forEach((m, k) => {
       if (!m) return
-      m.color.set(k === 1 ? pal.forge.edge : pal.edge)
+      m.color.set(k === 1 ? pal.forge.edge : pal.edge).lerp(gold, Math.max(fx.gold, u.whole ? 1 : 0))
       m.opacity = pres.current[k] * (k === 0 ? 0.45 + breathe * 0.55 : k === 1 ? 0.55 + 0.45 * Math.sin(t * 5) ** 2 : 0.35)
     })
     mats.current.forEach((m) => {
       if (!m) return
-      m.emissiveIntensity = 0.35 + fx.flash * 2.5 + fx.pulse * 0.8 + hero * 0.3
+      m.emissiveIntensity = (u.whole ? 0.8 : 0.35) + fx.flash * 2.5 + fx.pulse * 0.8 + fx.gold * 1.5 + hero * 0.3
+      m.emissive.set(pal.core.emissive).lerp(gold, Math.max(fx.gold * 0.8, u.whole ? 0.5 : 0))
     })
     const gl = glow.current
     if (gl) {
       gl.position.copy(corePos).addScaledVector(shared.fwd, 0.5)
-      gl.scale.setScalar((5 + hero * 6 + fx.flash * 6 + breathe * hero) * (pres.current[3] * 0.25 + 1))
+      gl.scale.setScalar((5 + hero * 6 + fx.flash * 6 + fx.gold * 7 + breathe * hero) * (pres.current[3] * 0.25 + 1))
       const gm = gl.material as SpriteMaterial
-      gm.color.set(pal.edge)
-      gm.opacity = 0.25 + hero * 0.25 + fx.pulse * 0.2
+      gm.color.set(pal.edge).lerp(gold, Math.max(fx.gold, u.whole ? 0.7 : 0))
+      gm.opacity = 0.25 + hero * 0.25 + fx.pulse * 0.2 + fx.gold * 0.4
     }
     if (light.current) {
       light.current.position.copy(corePos).addScaledVector(shared.fwd, -2)
-      light.current.intensity = 40 + hero * 30 + fx.flash * 120
+      light.current.intensity = 40 + hero * 30 + fx.flash * 120 + fx.gold * 100
+      light.current.color.set(pal.edge).lerp(gold, fx.gold)
     }
-    const ring = shock.current
-    if (ring) {
-      ring.visible = fx.flash > 0.03
-      if (ring.visible) {
-        ring.position.copy(corePos); ring.lookAt(state.camera.position)
-        ring.scale.setScalar(1 + (1 - fx.flash) * 4.5); (ring.material as MeshBasicMaterial).opacity = fx.flash
-      }
+    const ring = (mesh: Mesh | null, a: number, grow: number) => {
+      if (!mesh) return
+      mesh.visible = a > 0.03
+      if (!mesh.visible) return
+      mesh.position.copy(corePos); mesh.lookAt(state.camera.position)
+      mesh.scale.setScalar(1 + (1 - a) * grow); (mesh.material as MeshBasicMaterial).opacity = a
     }
+    ring(shock.current, fx.flash, 4.5)
+    ring(goldShock.current, fx.gold, 5.5)
     // Forge embers: sparks rising and orbiting the crystal.
     const em = embers.current
     if (em) {
@@ -121,6 +129,17 @@ export default function Core({ pal }: { pal: WorldPalette }) {
       s.scale.setScalar(split.current * (u.role === k ? 0.62 : 0.4))
       s.rotation.y += dt * 1.2
     })
+    // Absorbed shards orbit the Core as gold satellites until all four merge in.
+    satR.current = damp(satR.current, u.whole ? 0 : 1, 2.5, dt)
+    sats.current.forEach((s, k) => {
+      if (!s) return
+      s.visible = relicArrived[k] && satR.current > 0.02
+      const a = t * 1.1 + (k * Math.PI) / 2, r = 1.9 * (1 + hero * 0.5) * satR.current
+      s.position.copy(corePos).addScaledVector(rr, Math.cos(a) * r).addScaledVector(shared.fwd, Math.sin(a) * r).addScaledVector(uu, Math.sin(a * 2) * 0.3)
+      s.scale.setScalar(0.16 * satR.current); s.rotation.y += dt * 3
+    })
+    const h = halo.current
+    if (h) { h.visible = u.whole; h.position.copy(corePos); h.rotation.x = t * 0.4; h.rotation.y = t * 0.3 }
   })
   const onCore = () => {
     const stop = stopNow()
@@ -159,6 +178,20 @@ export default function Core({ pal }: { pal: WorldPalette }) {
           <meshPhysicalMaterial color={pal.shard.color} flatShading roughness={0.15} clearcoat={1} emissive={pal.shard.emissive} emissiveIntensity={0.6} />
         </mesh>
       ))}
+      {[0, 1, 2, 3].map((k) => (
+        <mesh key={k} ref={(el) => { sats.current[k] = el }} visible={false}>
+          <octahedronGeometry args={[1, 0]} />
+          <meshBasicMaterial color={pal.gold} fog={false} />
+        </mesh>
+      ))}
+      <mesh ref={goldShock} visible={false}>
+        <ringGeometry args={[1.3, 1.322, 96]} />
+        <meshBasicMaterial color={pal.gold} transparent side={DoubleSide} depthWrite={false} fog={false} blending={blending} />
+      </mesh>
+      <mesh ref={halo} visible={false}>
+        <torusGeometry args={[2.1, 0.02, 6, 120]} />
+        <meshBasicMaterial color={pal.gold} transparent opacity={0.8} fog={false} />
+      </mesh>
       <mesh ref={shock} visible={false}>
         <ringGeometry args={[1.3, 1.318, 96]} />
         <meshBasicMaterial color={pal.glow} transparent side={DoubleSide} depthWrite={false} fog={false} blending={blending} />
