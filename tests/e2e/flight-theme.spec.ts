@@ -34,15 +34,14 @@ async function settle(page: Page, k: number) {
   await page.waitForTimeout(1500) // panel reveal + camera settle
 }
 
-// The hero title (large display type with no plate) is measured and logged, not gated: see the task-8 report.
-const UI = '.panel, .hud, .toast, .rail, .navlabel, #hero [data-hero=kicker], #hero [data-hero=hint]'
-const check = async (page: Page, label: string, scope = UI) => {
+const UI = '.panel, .hud, .toast, .rail, .navlabel, #hero [data-hero]'
+const check = async (page: Page, label: string, scope = UI, atLeast = 3) => {
   // Freeze the world (rAF + clocks) so the orbiting labels sit still between reading their boxes and the screenshot.
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
   const worst = await textContrast(page, { scope, minOpacity: 0.5 })
   await page.clock.resume()
   console.log(`${label} lowest:`, worst.slice(0, 3).map((w) => `${w.ratio.toFixed(2)}/${w.need} "${w.text}"`).join(' | '))
-  expect(worst.length, label).toBeGreaterThan(2)
+  expect(worst.length, label).toBeGreaterThanOrEqual(atLeast)
   expect(worst.filter((w) => w.ratio < w.need), label).toEqual([])
   return worst
 }
@@ -62,10 +61,9 @@ for (const theme of ['dark', 'light'] as const) {
       await settle(page, k)
       await check(page, `${theme} stop ${k}`)
       if (k === 0) {
-        await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
-        const [title] = await textContrast(page, { scope: '#hero [data-hero=title]' })
-        await page.clock.resume()
-        console.log(`${theme} hero title (not gated): ${title.ratio.toFixed(2)}/${title.need}`)
+        // The large title has only a faint halo: it must still clear 3:1 against the real backdrop.
+        const title = (await check(page, `${theme} hero title`, '#hero [data-hero=title]', 1)).find((w) => w.text.startsWith('Touch'))
+        expect(title?.need).toBe(3)
       }
       const { violations } = await new AxeBuilder({ page }).analyze()
       expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`), `${theme} stop ${k}`).toEqual([])
@@ -92,5 +90,39 @@ for (const theme of ['dark', 'light'] as const) {
     console.log(`${theme} toast:`, toast.map((w) => `${w.ratio.toFixed(2)}/${w.need} "${w.text}"`).join(' | '))
     expect(toast.length, 'toast text measured').toBeGreaterThan(0)
     expect(toast.filter((w) => w.ratio < w.need)).toEqual([])
+  })
+}
+
+type Box = { id: string; l: number; t: number; r: number; b: number }
+const hit = (a: Box, b: Box) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b
+const boxes = (page: Page, sel: string): Promise<Box[]> =>
+  page.locator(sel).evaluateAll((els) => els
+    .filter((e) => { const s = getComputedStyle(e); return s.visibility === 'visible' && Number(s.opacity) > 0.05 && e.getBoundingClientRect().width > 0 })
+    .map((e) => { const r = e.getBoundingClientRect(); return { id: e.id || e.textContent!.trim().slice(0, 20), l: r.left, t: r.top, r: r.right, b: r.bottom } }))
+
+for (const [width, height] of [[390, 844], [360, 640]] as const) {
+  test(`portrait ${width}×${height}: the rail is one bottom row clear of nav labels, panels and hero copy`, async ({ page }) => {
+    test.setTimeout(180000)
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await ready(page)
+    for (const k of [0, 1, 2, 3, 4]) {
+      await settle(page, k)
+      const [row] = await boxes(page, '.flight .rail')
+      expect(row.b, 'pinned to the bottom').toBeGreaterThan(height - 24)
+      expect(row.b - row.t, 'one row').toBeLessThan(80)
+      expect(row.l).toBeGreaterThanOrEqual(0)
+      expect(row.r).toBeLessThanOrEqual(width)
+      for (const t of await page.locator('.flight .rail').locator('button, a').all()) {
+        const b = (await t.boundingBox())!
+        expect(b.width, 'target width').toBeGreaterThanOrEqual(44)
+        expect(b.height, 'target height').toBeGreaterThanOrEqual(44)
+      }
+      const others = [...await boxes(page, '.flight .navlabel'), ...await boxes(page, '.flight .panel'), ...(k === 0 ? await boxes(page, '.flight #hero [data-hero]') : [])]
+      expect(others.length).toBeGreaterThan(0)
+      for (const o of others) expect(hit(row, o), `stop ${k}: rail row overlaps ${o.id}`).toBe(false)
+      const [log] = await boxes(page, '.flight #log')
+      expect(log.b, 'the log sits above the rail row').toBeLessThanOrEqual(row.t)
+    }
   })
 }

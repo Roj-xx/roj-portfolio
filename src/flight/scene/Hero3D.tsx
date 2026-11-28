@@ -72,11 +72,13 @@ export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPa
       if (!el) return
       tmp.v.copy(s.position).project(state.camera)
       el.style.transform = `translate3d(${clamp((tmp.v.x * 0.5 + 0.5) * W, 64, W - 64).toFixed(1)}px,${((-tmp.v.y * 0.5 + 0.5) * H + 52).toFixed(1)}px,0) translate(-50%,0)`
-      const behind = tmp.p.copy(s.position).sub(corePos).dot(STOPS[0].dir) > 0.4 // far side of the Core: dim the label
+      // Far side of the Core: dim the label and make it inactive, unless it holds focus (it must not vanish under the keyboard).
+      const behind = tmp.p.copy(s.position).sub(corePos).dot(STOPS[0].dir) > 0.4 && document.activeElement !== el
+      const live = amt > 0.5 && !behind
       el.style.opacity = (amt * (behind ? 0.25 : 1)).toFixed(3)
-      el.style.pointerEvents = amt > 0.5 ? 'auto' : 'none'
-      el.tabIndex = amt > 0.5 ? 0 : -1
-      if (amt > 0.5) el.removeAttribute('aria-hidden')
+      el.style.pointerEvents = live ? 'auto' : 'none'
+      el.tabIndex = live ? 0 : -1
+      if (live) el.removeAttribute('aria-hidden')
       else el.setAttribute('aria-hidden', 'true')
     })
     if (tether.current) {

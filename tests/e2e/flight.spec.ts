@@ -99,19 +99,29 @@ test('losing the WebGL context switches to the flat page at the same chapter', a
 
 test.describe('hero navigation', () => {
   test('four nav labels are buttons of at least 44x44; Tab reaches "I Origin" and Enter flies to stop 1', async ({ page }) => {
+    test.setTimeout(90000)
     await page.goto('/')
     await ready(page)
     const labels = page.locator('.flight .navlabel')
     await expect(labels).toHaveCount(4)
-    await expect.poll(() => labels.evaluateAll((els) => els.every((e) => e.tagName === 'BUTTON' && e.tabIndex === 0)), { timeout: 15000 }).toBe(true)
+    // Front labels are live; the ones orbiting behind the Core are dimmed and inactive.
+    await expect.poll(() => labels.evaluateAll((els) => els.every((e) => e.tagName === 'BUTTON') && els.some((e) => (e as HTMLElement).tabIndex === 0)), { timeout: 15000 }).toBe(true)
+    expect(await labels.evaluateAll((els) => els.every((e) => {
+      const h = e as HTMLElement, live = h.tabIndex === 0
+      return live ? h.style.pointerEvents === 'auto' && !h.hasAttribute('aria-hidden') : h.style.pointerEvents === 'none' && h.getAttribute('aria-hidden') === 'true'
+    }))).toBe(true)
     for (const el of await labels.all()) {
       const box = (await el.boundingBox())!
       expect(box.width).toBeGreaterThanOrEqual(44)
       expect(box.height).toBeGreaterThanOrEqual(44)
     }
     const origin = labels.filter({ hasText: 'I Origin' })
-    for (let n = 0; n < 12 && !(await origin.evaluate((e) => e === document.activeElement)); n++) await page.keyboard.press('Tab')
-    await expect(origin).toBeFocused()
+    // Origin may be on the far side right now: wait for it to come round, then Tab to it (focus keeps it live).
+    await expect(async () => {
+      await expect.poll(() => origin.evaluate((e) => (e as HTMLElement).tabIndex), { timeout: 30000 }).toBe(0)
+      for (let n = 0; n < 12 && !(await origin.evaluate((e) => e === document.activeElement)); n++) await page.keyboard.press('Tab')
+      await expect(origin).toBeFocused({ timeout: 500 })
+    }).toPass({ timeout: 70000 })
     await page.keyboard.press('Enter')
     await expect.poll(() => page.evaluate(() => location.hash), { timeout: 15000 }).toBe('#origin')
     await expect(page.locator('.flight .rail button[aria-current="true"]')).toContainText('Origin', { timeout: 15000 })
@@ -127,4 +137,13 @@ test.describe('hero navigation', () => {
       return page.evaluate(() => location.hash)
     }, { timeout: 30000, intervals: [1500] }).toBe('#origin')
   })
+})
+
+test('portrait 390×844: the bottom rail row still flies to a chapter', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await ready(page)
+  await page.locator('.flight .rail').getByRole('button', { name: 'Experience' }).click()
+  await expect.poll(() => page.evaluate(() => location.hash), { timeout: 15000 }).toBe('#experience')
+  await expect(page.locator('.flight .rail button[aria-current="true"]')).toHaveAttribute('aria-label', 'Experience')
 })

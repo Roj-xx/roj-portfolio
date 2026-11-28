@@ -74,6 +74,8 @@ describe('flight panels', () => {
     const cur = document.querySelectorAll('[aria-current="true"]')
     expect(cur).toHaveLength(1)
     expect(cur[0]).toHaveTextContent('Experience')
+    // Portrait hides the titles and keeps only the diamonds: the name must not depend on the visible span.
+    expect(screen.getByRole('button', { name: 'Experience' })).toBe(cur[0])
   })
 
   it('skill chip and role buttons toggle store state', () => {

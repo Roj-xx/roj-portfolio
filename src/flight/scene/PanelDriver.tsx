@@ -6,6 +6,8 @@ import { fits, scales, UNITS_PER_PX } from '../dock'
 import { panelEls } from '../store'
 
 const clamp = (v: number) => MathUtils.clamp(v, 0, 1)
+/** Portrait: the rail row and HUD log sit along the bottom; panels stay above them (px). */
+const PORTRAIT_FOOT = 112
 /** Panel sizes, cached: reading offsetWidth/Height every frame would force layout. */
 const widths: number[] = [], heights: number[] = []
 
@@ -39,7 +41,7 @@ export default function PanelDriver() {
       const w = (widths[i] ||= el.offsetWidth), h = (heights[i] ||= el.offsetHeight)
       const atPark = (UNITS_PER_PX * pxPerUnitAt1) / CAM_GAP // screen scale when parked, before fitting
       const offY = (Math.abs(portrait ? -0.9 : STOPS[i + 1].panel[1]) * pxPerUnitAt1) / CAM_GAP // parked centre's offset from mid-screen
-      const fit = (fits[i] = Math.min(1, (0.92 * W) / (w * atPark), (H - 2 * offY - 16) / (h * atPark)))
+      const fit = (fits[i] = Math.min(1, (0.92 * W) / (w * atPark), (H - 2 * offY - 16 - (portrait ? 2 * PORTRAIT_FOOT : 0)) / (h * atPark)))
       const scale = (scales[i] = (UNITS_PER_PX * pxPerUnitAt1 * fit) / dz)
       el.style.visibility = 'visible'
       el.style.opacity = o.toFixed(3)

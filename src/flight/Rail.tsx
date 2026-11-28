@@ -9,7 +9,7 @@ export default function Rail() {
   return (
     <nav aria-label="Chapters" className="rail mono">
       {CHAPTERS.map((c, k) => (
-        <button key={c.id} type="button" aria-current={stop === k + 1 ? 'true' : undefined} onClick={() => goToStop(k + 1)}>
+        <button key={c.id} type="button" aria-label={c.title} aria-current={stop === k + 1 ? 'true' : undefined} onClick={() => goToStop(k + 1)}>
           <span>{c.title}</span>
           <i />
         </button>

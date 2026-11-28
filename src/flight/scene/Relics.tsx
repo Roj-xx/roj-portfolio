@@ -7,7 +7,7 @@ import { CAM_GAP, local } from '../route'
 import { getUI } from '../store'
 import { corePos } from './Core'
 import { hover } from './Debris'
-import { blendOf, spawnSparks } from './Effects'
+import { blendOf, glowTexture, spawnSparks } from './Effects'
 
 const SPOTS = [[-1.5, -3.7], [-7.2, 3.0], [7.0, -3.5], [1.2, 3.9]] as const
 const UP = new Vector3(0, 1, 0)
@@ -59,7 +59,7 @@ export default function Relics({ pal }: { pal: WorldPalette }) {
         <group key={k}>
           <group ref={(el) => { refs.current[k] = el }} {...hover} onClick={(e) => { e.stopPropagation(); collectRelic(k, refs.current[k]!.position.clone()) }}>
             <mesh><octahedronGeometry args={[0.22, 0]} /><meshBasicMaterial color={pal.gold} fog={false} /></mesh>
-            <mesh><sphereGeometry args={[0.55, 20, 20]} /><meshBasicMaterial color={pal.gold} transparent opacity={0.16 * pal.glowOpacity} depthWrite={false} fog={false} blending={blending} /></mesh>
+            <sprite scale={1.5}><spriteMaterial map={glowTexture} color={pal.gold} transparent opacity={0.55 * pal.glowOpacity} depthWrite={false} fog={false} blending={blending} /></sprite>
           </group>
           {hist[k].map((_, j) => (
             <mesh key={j} ref={(el) => { trails.current[k][j] = el }} visible={false}>
