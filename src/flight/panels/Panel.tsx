@@ -15,6 +15,7 @@ export default function Panel({ chapter, wide, children }: { chapter: number; wi
       aria-labelledby={`${c.id}-kicker`}
       className={wide ? 'panel wide' : 'panel'}
       style={{ visibility: 'hidden' }}
+      tabIndex={-1}
       inert={!active}
       aria-hidden={!active}
     >

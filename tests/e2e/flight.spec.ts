@@ -37,6 +37,7 @@ test('scene reports ready and key 2 flies to Projects', async ({ page }) => {
   await expect
     .poll(() => panel(page, 'projects').evaluate((el) => getComputedStyle(el).visibility), { timeout: 6000 })
     .toBe('visible')
+  await expect.poll(() => page.evaluate(() => document.activeElement?.id), { timeout: 15000, message: 'the arrived panel takes focus' }).toBe('projects')
 })
 
 test('deep link /#experience starts at stop 3, also after a reload', async ({ page }) => {
@@ -108,8 +109,8 @@ test.describe('hero navigation', () => {
     await expect.poll(() => labels.evaluateAll((els) => els.every((e) => e.tagName === 'BUTTON' && (e as HTMLElement).tabIndex === 0 && !e.hasAttribute('aria-hidden'))), { timeout: 15000 }).toBe(true)
     for (const el of await labels.all()) {
       const box = (await el.boundingBox())!
-      expect(box.width).toBeGreaterThanOrEqual(44)
-      expect(box.height).toBeGreaterThanOrEqual(44)
+      expect(Math.round(box.width)).toBeGreaterThanOrEqual(44) // float noise from the per-frame transform (43.99997)
+      expect(Math.round(box.height)).toBeGreaterThanOrEqual(44)
     }
     // Tab through the page: each label gets focus, and a focused label is drawn in full wherever it orbits.
     const reached = new Set<string>()
@@ -127,6 +128,8 @@ test.describe('hero navigation', () => {
     await page.keyboard.press('Enter')
     await expect.poll(() => page.evaluate(() => location.hash), { timeout: 15000 }).toBe('#origin')
     await expect(page.locator('.flight .rail button[aria-current="true"]')).toContainText('Origin', { timeout: 15000 })
+  await expect.poll(() => page.evaluate(() => document.activeElement?.id), { timeout: 15000, message: 'the arrived panel takes focus' }).toBe('origin') // the label faded out under focus; focus moved on, never left on a hidden element
+    expect(await labels.evaluateAll((els) => els.some((e) => e === document.activeElement))).toBe(false)
   })
 
   test('clicking the Core at the hero flies to stop 1', async ({ page }) => {
@@ -148,4 +151,22 @@ test('portrait 390×844: the bottom rail row still flies to a chapter', async ({
   await page.locator('.flight .rail').getByRole('button', { name: 'Experience' }).click()
   await expect.poll(() => page.evaluate(() => location.hash), { timeout: 15000 }).toBe('#experience')
   await expect(page.locator('.flight .rail button[aria-current="true"]')).toHaveAttribute('aria-label', 'Experience')
+  await expect.poll(() => page.evaluate(() => document.activeElement?.id), { timeout: 15000, message: 'the arrived panel takes focus' }).toBe('experience')
+})
+
+test('before the scene is ready: a silhouette Core and a skip link that lands focus on Origin', async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>((r) => { release = r })
+  await page.route((u) => u.pathname.startsWith('/src/flight/scene/'), async (route) => { await held; await route.continue() })
+  await page.goto('/')
+  await expect(page.locator('[data-flight="loading"] [data-testid=core-silhouette]')).toBeVisible()
+  await page.keyboard.press('Tab')
+  const skip = page.getByRole('link', { name: 'Skip to content' })
+  await expect(skip).toBeFocused()
+  await expect(skip).toBeInViewport()
+  await page.keyboard.press('Enter')
+  release()
+  await ready(page)
+  await expect(page.locator('[data-testid=core-silhouette]')).toBeHidden()
+  await expect.poll(() => page.evaluate(() => document.activeElement?.id), { timeout: 15000, message: 'the arrived panel takes focus' }).toBe('origin')
 })

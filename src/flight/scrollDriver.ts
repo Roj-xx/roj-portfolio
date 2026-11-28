@@ -1,12 +1,14 @@
 import Lenis from 'lenis'
 import { CHAPTERS, chapterForKey } from '../chapters'
-import { getUI, setUI } from './store'
+import { getUI, panelEls, setUI } from './store'
 
 // Mirrors route.ts LAST; kept local so this DOM layer never pulls three.js into the entry chunk.
 const LAST = 4
 let lenis: Lenis | null = null
 /** A stop flight's destination progress until it lands or the user scrolls; a resize keeps it. */
 let goal: number | null = null
+/** The stop a goToStop flight is headed for: its panel takes focus on arrival, unless the user has moved focus on. */
+let arrive: number | null = null
 
 const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight)
 const progress = () => scrollY / maxScroll()
@@ -23,14 +25,30 @@ export function syncStop(p: number) {
   if (stop === getUI().stop) return
   setUI({ stop })
   history.replaceState(null, '', stop === 0 ? location.pathname + location.search : '#' + CHAPTERS[stop - 1].id)
+  focusArrived()
+}
+
+/** Focus the arrived panel if focus was left on the way: on the page, a nav label (it fades out), the rail or the skip link. */
+function focusArrived() {
+  const k = arrive
+  if (k == null || getUI().stop !== k) return
+  const a = document.activeElement
+  if (a && a !== document.body && !a.matches('.navlabel, .rail button, .skip')) { arrive = null; return }
+  const el = panelEls[k - 1]
+  if (!el) { arrive = null; return }
+  el.focus({ preventScroll: true })
+  if (document.activeElement === el) arrive = null
+  else requestAnimationFrame(focusArrived) // still inert or not shown yet (React commit, scene loading): next frame
 }
 
 export function goToStop(k: number) {
   if (getUI().inspect != null) return // docked: rail, nav labels and the Core must not fly the camera away
+  arrive = k > 0 ? k : null
   if (lenis) {
     goal = k / LAST
-    lenis.scrollTo(yFor(k), { duration: 2.2, onComplete: () => { goal = null } })
+    lenis.scrollTo(yFor(k), { duration: 2.2, onComplete: () => { goal = null; focusArrived() } })
   } else scrollTo(0, yFor(k))
+  focusArrived() // already at that stop: no stop change will call it
 }
 
 /** Freeze/unfreeze page scrolling (inspect open): body overflow plus Lenis. */
@@ -56,15 +74,19 @@ export function initFlightScroll(): () => void {
   const hashStop = initialStopFromHash(location.hash)
   // Before Lenis exists: it reads its starting position from the page.
   if (hashStop != null) scrollTo(0, yFor(hashStop))
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) lenis = new Lenis({ autoRaf: true, lerp: 0.08, wheelMultiplier: 0.85 })
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) lenis = new Lenis({ autoRaf: true, lerp: 0.08, wheelMultiplier: 0.85, allowNestedScroll: true }) // a portrait panel taller than its band scrolls itself
   let last = progress()
   let max = maxScroll()
+  let size = [innerWidth, innerHeight]
   const onScroll = () => syncStop((last = progress()))
-  lenis?.on('virtual-scroll', () => { goal = null }) // wheel/touch takes over from a stop flight
+  lenis?.on('virtual-scroll', () => { goal = null; arrive = null }) // wheel/touch takes over from a stop flight
   // Resize/rotate changes the page height: keep the progress (or the flight's destination) so the stop holds.
   // Progress, not pixels: a key press can land between the layout change and this event.
   // Jumping is fine: the camera eases toward the scroll position on its own.
   const onResize = () => {
+    // A phone's URL bar showing or hiding mid-fling is not a layout change: jumping then would yank the scroll.
+    if (innerWidth === size[0] && Math.abs(innerHeight - size[1]) < 150) return
+    size = [innerWidth, innerHeight]
     const m = maxScroll()
     if (m === max) return
     max = m
@@ -86,6 +108,7 @@ export function initFlightScroll(): () => void {
     lenis?.destroy()
     lenis = null
     goal = null
+    arrive = null
     document.body.style.overflow = ''
   }
 }

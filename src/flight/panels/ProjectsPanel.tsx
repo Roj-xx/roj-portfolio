@@ -15,10 +15,8 @@ export default function ProjectsPanel() {
           <button key={p.id} type="button" className={used && !used.includes(n) ? 'card dim' : 'card'} data-card={n} data-tilt aria-haspopup="dialog" onClick={() => openInspect(n)}>
             <span className="card-title">{p.name}</span>
             <span className="muted">{p.oneLiner}</span>
-            <span className="stats mono">
-              <span>Role</span><b>{p.role}</b>
-              <span>Stack</span><b>{p.stack.join(', ')}</b>
-            </span>
+            {/* Stack and the rest live in the inspect sheet: the card stays short enough to read at laptop height. */}
+            <span className="card-role mono">{p.role}</span>
           </button>
         ))}
       </div>

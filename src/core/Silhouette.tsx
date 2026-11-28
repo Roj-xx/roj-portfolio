@@ -63,9 +63,9 @@ function useViewport() {
 }
 
 /** CSS/SVG stand-in for The Core: while the scene loads, without WebGL, and after context loss. */
-export default function Silhouette({ hidden = false }: { hidden?: boolean }) {
+export default function Silhouette({ hidden = false, at = corePlacement }: { hidden?: boolean; at?: typeof corePlacement }) {
   const [w, h] = useViewport()
-  const { x, y, r } = corePlacement(w, h)
+  const { x, y, r } = at(w, h)
   const box = r * 1.5
   return (
     <svg

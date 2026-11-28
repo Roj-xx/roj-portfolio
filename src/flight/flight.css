@@ -15,7 +15,9 @@
   border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); background: color-mix(in srgb, var(--bg) 62%, transparent);
   backdrop-filter: blur(6px); border-radius: 4px; }
 .flight .panel[inert] { pointer-events: none; }
-.flight .panel.wide { width: 860px; }
+.flight .panel:focus { outline: none; } /* focused on arrival (scrollDriver) so Tab continues inside it; the panel is not a control */
+/* Wide enough that six cards in two rows stay short: the panel then fits a 768 px laptop without shrinking its text. */
+.flight .panel.wide { width: 1100px; padding-block: 28px; }
 /* Reveal: PanelDriver adds `.in` when the camera nears; children marked .rv rise in, staggered. */
 .flight .panel { transition: opacity .2s linear; will-change: opacity; }
 .flight .panel .rv { opacity: 0; transform: translateY(18px); filter: blur(6px);
@@ -31,7 +33,7 @@
 .flight summary { cursor: pointer; color: var(--accent); min-height: 44px; display: flex; align-items: center; }
 
 .flight .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.flight button.card { all: unset; box-sizing: border-box; display: block; cursor: pointer; position: relative; padding: 22px; border: 1px solid var(--line); border-radius: 4px;
+.flight button.card { all: unset; box-sizing: border-box; display: block; cursor: pointer; position: relative; padding: 18px; border: 1px solid var(--line); border-radius: 4px;
   background: color-mix(in srgb, var(--bg) 92%, var(--fg)); transition: border-color .25s, opacity .3s; overflow: hidden; }
 /* Tilt + glare: cursor.ts sets --rx/--ry/--gx/--gy on fine pointers only. */
 @media (pointer: fine) {
@@ -44,10 +46,10 @@
 .flight .card:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--bg)); }
 /* Skill filter: dim the chrome, not the text. Text drops to --muted on solid --bg (7.6:1 dark, 7.0:1 light). */
 .flight .card.dim { background: var(--bg); border-color: color-mix(in srgb, var(--line) 50%, var(--bg)); }
-.flight .card.dim .card-title, .flight .card.dim .stats b { color: var(--muted); }
-.flight .card-title { display: block; font-family: var(--font-display); font-weight: 400; font-size: 24px; margin: 0 0 8px; }
-.flight .stats { margin-top: 16px; font-size: 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; color: var(--muted); }
-.flight .stats b { color: var(--fg); font-weight: 500; }
+.flight .card.dim .card-title { color: var(--muted); }
+.flight .card-title { display: block; font-family: var(--font-display); font-weight: 400; font-size: 22px; margin: 0 0 8px; overflow-wrap: anywhere; }
+.flight .card > .muted { font-size: 15px; }
+.flight .card-role { display: block; margin-top: 12px; font-size: 14px; color: var(--muted); }
 
 .flight .tl { list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--line); }
 .flight .tl li { padding: 0 0 18px 20px; position: relative; }
@@ -102,6 +104,8 @@
 .flight .navlabel span { color: var(--accent); }
 .flight .navlabel.on, .flight .navlabel:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--bg)); }
 .flight .navlabel:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Far side of the Core (Hero3D): the crystal is already hidden, so only the border dims; the plate and text stay AA (it is focusable). */
+.flight .navlabel.far { border-color: color-mix(in srgb, var(--line) 35%, transparent); }
 
 /* HUD + rail */
 .flight .hud { position: fixed; z-index: 30; pointer-events: none; font-size: 12px; }
@@ -127,14 +131,26 @@
   border-radius: 50%; pointer-events: none; z-index: 50; transition: width .25s, height .25s, margin .25s, background .25s; }
 .flight #cursor.big { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: color-mix(in srgb, var(--accent) 8%, transparent); border-color: var(--accent); }
 @media (pointer: fine) { .flight #cursor { display: block; } }
+/* Portrait: the panel is parked at 1:1 (PanelDriver) in the band between the relic HUD (50 px) and the log + rail (120 px);
+   whatever is taller scrolls inside it. Projects become compact rows (title + role): the inspect sheet holds the rest. */
 @media (max-aspect-ratio: 4/5) {
-  .flight .panel, .flight .panel.wide { width: 520px; }
-  .flight .cards { grid-template-columns: 1fr; }
-  .flight .card .stats { display: none; }
-  .flight h1.display { font-size: 104px; }
+  .flight .panel, .flight .panel.wide { width: calc(100vw - 32px); max-height: calc(100dvh - 170px); box-sizing: border-box; padding: 22px 20px; overflow-y: auto; }
+  .flight .cards { grid-template-columns: 1fr; gap: 8px; }
+  .flight button.card { padding: 10px 14px; min-height: 44px; }
+  .flight .card > .muted { display: none; }
+  .flight .card-title { font-size: 18px; line-height: 1.25; margin: 0 0 2px; }
+  .flight .card-role { margin-top: 0; font-size: 13px; }
+  .flight h1.display { font-size: 60px; margin: 10px 0 6px; }
+  .flight h2.display { font-size: 38px; margin: 8px 0 14px; }
+  .flight .lead { font-size: 20px; margin-top: 12px; }
+  .flight .chip { font-size: 13px; }
+  .flight .btns { gap: 8px; margin-top: 18px; }
+  .flight .tl li { padding-bottom: 8px; }
   .flight .rail button span { display: none; }
   .flight .rail { right: 12px; }
 }
+/* Landscape: the skill chips are always shown; the collapsible summary is portrait-only. */
+@media not (max-aspect-ratio: 4/5) { .flight details.skills > summary { display: none; } }
 
 /* Text over the open world gets a soft plate of the sky colour: debris drifting behind must never eat the contrast (AA). */
 .flight #log, .flight #relics, .flight .rail { padding: 4px 10px; border-radius: 6px; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(6px); }
@@ -156,4 +172,13 @@
   .flight .rail { top: auto; bottom: 10px; right: 50%; transform: translateX(50%); flex-direction: row; align-items: center; gap: 2px; padding: 0 8px; white-space: nowrap; }
   .flight .rail button, .flight .rail-link { justify-content: center; padding: 0 6px; }
   .flight #log { bottom: 66px; max-width: calc(100vw - 32px); box-sizing: border-box; }
+}
+
+/* Touch phones: no backdrop blur over the live canvas (each blurred layer re-filters the scene every frame); the plates are
+   more solid instead, so the text keeps AA without it. */
+@media (pointer: coarse) {
+  .flight * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .flight .panel { background: color-mix(in srgb, var(--bg) 88%, transparent); }
+  [data-theme="light"] .flight .panel { background: color-mix(in srgb, var(--bg) 94%, transparent); }
+  .flight #log, .flight #relics, .flight .rail, .flight .navlabel, .flight #hero [data-hero="kicker"], .flight #hero [data-hero="hint"] { background: color-mix(in srgb, var(--bg) 92%, transparent); }
 }

@@ -18,7 +18,8 @@ export async function textContrast(page: Page, { scope = 'body', minOpacity = 0 
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const el = n.parentElement!
       const text = n.textContent!.trim()
-      if (!text || !el.closest(scope) || el.closest('[aria-hidden=true],.sr-only,script,style,noscript')) continue
+      // data-contrast: visible text hidden from assistive tech only because an sr-only copy speaks it (the typed HUD log).
+      if (!text || !el.closest(scope) || el.closest('[aria-hidden=true]:not([data-contrast]),.sr-only,script,style,noscript')) continue
       const cs = getComputedStyle(el)
       if (cs.visibility === 'hidden' || cs.display === 'none') continue
       let op = 1

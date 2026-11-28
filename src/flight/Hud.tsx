@@ -7,6 +7,7 @@ export default function Hud() {
   const [typed, setTyped] = useState('')
   const full = content.story[stop].log
   useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setTyped(full); return }
     let n = 0
     setTyped('')
     const id = setInterval(() => {
@@ -18,10 +19,12 @@ export default function Hud() {
   }, [full])
   return (
     <aside aria-label="Flight status">
-      <div className="hud mono" id="log" aria-live="polite">
+      {/* Screen readers get each stop's line once, whole; the typing is visual only (data-contrast: still contrast-checked). */}
+      <div className="hud mono" id="log" aria-hidden="true" data-contrast>
         <b>LOG 0{stop}</b> · {typed}
-        <span aria-hidden="true" style={{ opacity: typed.length < full.length ? 1 : 0 }}>▍</span>
+        <span style={{ opacity: typed.length < full.length ? 1 : 0 }}>▍</span>
       </div>
+      <p className="sr-only" aria-live="polite">{full}</p>
       <div className="hud mono" id="relics">
         <span className="sr-only">{found.filter(Boolean).length} of 4 relics found</span>
         {found.map((f, k) => <i key={k} className={f ? 'got' : ''} aria-hidden="true" />)}

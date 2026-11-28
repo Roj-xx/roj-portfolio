@@ -6,8 +6,8 @@ import { fits, scales, UNITS_PER_PX } from '../dock'
 import { panelEls } from '../store'
 
 const clamp = (v: number) => MathUtils.clamp(v, 0, 1)
-/** Portrait: the rail row and HUD log sit along the bottom; panels stay above them (px). */
-const PORTRAIT_FOOT = 112
+/** Portrait band the parked panel fills: below the relic HUD, above the log and rail row (px; flight.css max-height matches). */
+const BAND_TOP = 50, BAND_BOTTOM = 120
 /** Panel sizes, cached: reading offsetWidth/Height every frame would force layout. */
 const widths: number[] = [], heights: number[] = []
 
@@ -41,12 +41,17 @@ export default function PanelDriver() {
       const w = (widths[i] ||= el.offsetWidth), h = (heights[i] ||= el.offsetHeight)
       const atPark = (UNITS_PER_PX * pxPerUnitAt1) / CAM_GAP // screen scale when parked, before fitting
       const offY = (Math.abs(portrait ? -0.9 : STOPS[i + 1].panel[1]) * pxPerUnitAt1) / CAM_GAP // parked centre's offset from mid-screen
-      const fit = (fits[i] = Math.min(1, (0.92 * W) / (w * atPark), (H - 2 * offY - 16 - (portrait ? 2 * PORTRAIT_FOOT : 0)) / (h * atPark)))
-      const scale = (scales[i] = (UNITS_PER_PX * pxPerUnitAt1 * fit) / dz)
+      // Portrait readability floor: parked at 1 screen px per CSS px; the CSS width and max-height fit the band, and any
+      // extra height scrolls inside the panel. Its centre moves to the middle of the band instead of the projected spot.
+      const fit = (fits[i] = portrait ? 1 / atPark : Math.min(1, (0.92 * W) / (w * atPark), (H - 2 * offY - 16) / (h * atPark)))
+      let scale = (UNITS_PER_PX * pxPerUnitAt1 * fit) / dz
+      if (portrait && Math.abs(scale - 1) < 0.02) scale = 1 // parked: whole pixels, crisp text, full 44 px targets
+      scales[i] = scale
+      const dy = portrait ? (BAND_TOP - BAND_BOTTOM) / 2 - offY : 0
       el.style.visibility = 'visible'
       el.style.opacity = o.toFixed(3)
       el.style.pointerEvents = o > 0.5 ? 'auto' : 'none'
-      el.style.transform = `translate3d(${(v.x * 0.5 * W).toFixed(1)}px,${(-v.y * 0.5 * H).toFixed(1)}px,0) translate(-50%,-50%) scale(${scale.toFixed(4)})`
+      el.style.transform = `translate3d(${(v.x * 0.5 * W).toFixed(1)}px,${(-v.y * 0.5 * H + dy).toFixed(1)}px,0) translate(-50%,-50%) scale(${scale.toFixed(4)})`
       el.classList.toggle('in', dz < 22 && dz > 1.5)
     })
   })

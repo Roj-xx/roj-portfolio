@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getUI, resetFlightUI, setUI } from '../../src/flight/store'
-import { goToStop, initialStopFromHash, onFlightKey, syncStop } from '../../src/flight/scrollDriver'
+import { goToStop, initFlightScroll, initialStopFromHash, onFlightKey, syncStop } from '../../src/flight/scrollDriver'
 
 const key = (k: string, o: Partial<KeyboardEvent> = {}, target: EventTarget | null = document.body) =>
   ({ key: k, ctrlKey: false, metaKey: false, altKey: false, target, ...o }) as unknown as KeyboardEvent
@@ -66,5 +66,24 @@ describe('goToStop', () => {
     const spy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     goToStop(2)
     expect(spy).toHaveBeenCalled()
+  })
+})
+
+describe('resize', () => {
+  it('ignores a URL-bar height change (same width, < 150 px) but keeps the stop on a real resize', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true })) // reduced motion: no Lenis, plain window.scrollTo
+    const set = (w: number, h: number) => { vi.stubGlobal('innerWidth', w); vi.stubGlobal('innerHeight', h) }
+    vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(8000)
+    set(390, 844)
+    const stop = initFlightScroll()
+    const spy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    set(390, 790)
+    dispatchEvent(new Event('resize'))
+    expect(spy).not.toHaveBeenCalled()
+    set(844, 390)
+    dispatchEvent(new Event('resize'))
+    expect(spy).toHaveBeenCalledTimes(1)
+    stop()
+    vi.unstubAllGlobals()
   })
 })

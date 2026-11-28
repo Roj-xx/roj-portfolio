@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Euler, MathUtils, Matrix4, Quaternion, Vector3, type InstancedMesh, type LineBasicMaterial, type LineSegments, type Mesh, type Sprite, type SpriteMaterial } from 'three'
 import type { WorldPalette } from '../palette'
 import { frameUp, heroFit, right, STOPS } from '../route'
@@ -11,6 +11,8 @@ import { blendOf, glowTexture, spawnSparks } from './Effects'
 import { shared } from './Rig'
 
 const clamp = (v: number, a: number, b: number) => MathUtils.clamp(v, a, b)
+/** Half of each nav label's width plus a margin, cached (offsetWidth every frame would force layout); reset when a label resizes. */
+const labelHalf: number[] = []
 const smoother = (u: number) => u * u * u * (u * (u * 6 - 15) + 10)
 
 /** The hero: a belt of clickable debris orbiting the Core and four nav crystals with DOM labels. */
@@ -32,6 +34,11 @@ export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPa
   const basis = useMemo(() => {
     const f = STOPS[0].dir, A = right(f), B = frameUp(f).multiplyScalar(0.38).addScaledVector(f, 0.92).normalize()
     return { A, B, N: new Vector3().crossVectors(A, B).normalize() }
+  }, [])
+  useEffect(() => {
+    const ro = new ResizeObserver((es) => es.forEach((e) => { labelHalf[navLabelEls.indexOf(e.target as HTMLButtonElement)] = 0 }))
+    navLabelEls.forEach((el) => el && ro.observe(el))
+    return () => ro.disconnect()
   }, [])
   const tmp = useMemo(() => ({ m: new Matrix4(), q: new Quaternion(), e: new Euler(), sc: new Vector3(1, 1, 1), p: new Vector3(), v: new Vector3() }), [])
   useFrame((state) => {
@@ -71,12 +78,15 @@ export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPa
       const el = navLabelEls[k]
       if (!el) return
       tmp.v.copy(s.position).project(state.camera)
-      el.style.transform = `translate3d(${clamp((tmp.v.x * 0.5 + 0.5) * W, 64, W - 64).toFixed(1)}px,${((-tmp.v.y * 0.5 + 0.5) * H + 52).toFixed(1)}px,0) translate(-50%,0)`
-      // Far side of the Core: dimmed and not clickable, but still keyboard-reachable; a focused label shows in full.
-      const behind = tmp.p.copy(s.position).sub(corePos).dot(STOPS[0].dir) > 0.4 && document.activeElement !== el
-      const live = amt > 0.5
-      el.style.opacity = (amt * (behind ? 0.25 : 1)).toFixed(3)
-      el.style.pointerEvents = live && !behind ? 'auto' : 'none'
+      const half = (labelHalf[k] ||= el.offsetWidth / 2 + 8) // keep the whole label on screen
+      el.style.transform = `translate3d(${clamp((tmp.v.x * 0.5 + 0.5) * W, half, W - half).toFixed(1)}px,${((-tmp.v.y * 0.5 + 0.5) * H + 52).toFixed(1)}px,0) translate(-50%,0)`
+      // Far side of the Core: plate and border dimmed (the text stays AA) and not clickable, but still keyboard-reachable.
+      const focused = document.activeElement === el
+      const behind = tmp.p.copy(s.position).sub(corePos).dot(STOPS[0].dir) > 0.4 && !focused
+      const live = amt > 0.5 || focused // never hide the focused label: the arrived panel takes focus from it (scrollDriver)
+      el.style.opacity = amt.toFixed(3)
+      el.classList.toggle('far', behind)
+      el.style.pointerEvents = amt > 0.5 && !behind ? 'auto' : 'none'
       el.tabIndex = live ? 0 : -1
       if (live) el.removeAttribute('aria-hidden')
       else el.setAttribute('aria-hidden', 'true')

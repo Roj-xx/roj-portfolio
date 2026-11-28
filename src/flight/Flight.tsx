@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
+import Silhouette from '../core/Silhouette'
 import type { QualityTier } from '../quality'
 import { useTheme } from '../theme'
 import './flight.css'
@@ -13,8 +14,11 @@ import ExperiencePanel from './panels/ExperiencePanel'
 import OriginPanel from './panels/OriginPanel'
 import ProjectsPanel from './panels/ProjectsPanel'
 import { dock } from './dock'
-import { initFlightScroll, lockScroll } from './scrollDriver'
-import { setUI, useFlightUI } from './store'
+import { goToStop, initFlightScroll, lockScroll } from './scrollDriver'
+import { getUI, panelEls, setUI, useFlightUI } from './store'
+
+/** Where the 3D Core sits at the hero (centred), so the loading silhouette hands over without a jump. */
+const heroCore = (w: number, h: number) => ({ x: w / 2, y: h * 0.51, r: Math.min(h * 0.2, w * 0.18) })
 
 // Lazy: three.js and the world stay out of the entry chunk.
 const FlightScene = lazy(() => import('./scene/FlightScene'))
@@ -52,6 +56,7 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
       setUI({ inspect: null })
       lockScroll(false)
       stopScroll()
+      document.body.style.cursor = '' // a fallback mid-hover must not leave the pointer cursor on the flat page
     }
   }, [])
   useEffect(() => initCursor(), [])
@@ -59,6 +64,7 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
     <div className="flight" data-flight={ready ? 'ready' : 'loading'} data-flight-theme={theme}>
       {/* The world is decorative for assistive tech: rail, nav labels and panels carry every action. */}
       <div id="stage" aria-hidden="true">
+        <Silhouette hidden={ready} at={heroCore} />
         <Fallback onError={onFail}>
           <Suspense fallback={null}>
             {afterPaint && <FlightScene tier={tier} theme={theme} onReady={sceneReady} onLost={onFail} />}
@@ -67,6 +73,14 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
       </div>
       {/* Everything behind the inspect sheet goes inert while it is open. */}
       <div className="behind" inert={inspect != null}>
+        {/* Panels are inert until their stop: fly to the current chapter (Origin from the hero); its panel takes focus on arrival. */}
+        <a
+          href="#origin"
+          onClick={(e) => { e.preventDefault(); const s = getUI().stop; if (s) panelEls[s - 1]?.focus({ preventScroll: true }); else goToStop(1) }}
+          className="skip fixed left-3 top-3 z-[60] -translate-y-[150%] rounded bg-[var(--bg)] px-3 py-2 font-mono text-xs text-[var(--fg)] focus-visible:translate-y-0 focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+        >
+          Skip to content
+        </a>
         <header className="herowrap" data-off={stop !== 0} inert={stop !== 0}>
           <HeroCopy />
         </header>

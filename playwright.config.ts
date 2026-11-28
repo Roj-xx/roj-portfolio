@@ -12,6 +12,8 @@ export default defineConfig({
     },
     { name: 'core', testMatch: /(core|contrast).spec/, use: { ...devices['Desktop Chrome'] } },
     { name: 'flight', testMatch: /flight.*.spec/, use: { ...devices['Desktop Chrome'], reducedMotion: 'no-preference' } },
+    // A touch phone (coarse pointer, no backdrop blur): the portrait readability specs.
+    { name: 'touch', testMatch: /flight-readability.spec/, use: { ...devices['Pixel 7'], reducedMotion: 'no-preference' } },
   ],
   use: { baseURL: 'http://localhost:5173' },
   webServer: {
