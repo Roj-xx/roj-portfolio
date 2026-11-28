@@ -82,7 +82,7 @@ Dusk fog (`#15121f`), a star field that follows the camera, thin rings (gates) p
 ## 4. Constraints and budgets
 - Desktop target 60 fps; the prototype held ~100 fps on Roj's PC at these counts. Phone target: smooth scroll on a mid-range phone; counts and pixel ratio drop on the lite tier.
 - three.js, R3F and the world code stay out of the initial JS chunk. The hero copy, rail and skip link are HTML and paint first; a static Core silhouette shows until the 3D is ready, then the warp-in plays.
-- **Phones load the 3D right after first paint**, not on an idle gate (old Task 9 ruling), because the 3D is now the navigation. Cost: higher main-thread time on phones during load; LCP stays the hero title.
+- **Every device starts the 3D at window `load`** (capped: at most 3 s after mount, so a stalled subresource can't hold it back), not on an idle gate (old Task 9 ruling), because the 3D is now the navigation; the chunk never counts toward LCP, which stays the hero title (rulings R17/R18). The 8 s ready timer starts when the scene mount begins, not at page start, so it measures chunk download and GPU init only. Until ready, the silhouette sits where the 3D Core will appear and the skip link flies to Origin. Cost: higher main-thread time on phones just after load.
 - Known library warning: React Three Fiber 9.8.2 constructs a deprecated `THREE.Clock`, so three 0.187 logs a deprecation warning. Harmless; nothing to fix on our side until R3F updates.
 
 ## 5. Fallbacks and accessibility (extends old 5.7)
