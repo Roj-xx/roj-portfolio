@@ -21,6 +21,8 @@ export type Content = {
   skills: { group: string; items: string[] }[]
   projects: Project[]
   experience: ExperienceItem[]
+  story: { name: string; log: string }[]
+  relics: [string, string, string, string]
   contact: { blurb: string; email: string; github: string; linkedin: string; resume: string }
 }
 
@@ -52,6 +54,14 @@ export const content: Content = {
   ],
   projects: [1, 2, 3, 4, 5].map(placeholderProject),
   experience: [{ role: 'TBD role', org: 'TBD organisation', dates: 'TBD dates', summary: 'TBD summary' }],
+  story: [
+    { name: 'The Core', log: 'Something is waiting at the centre.' },
+    { name: 'The Spark', log: 'Every build starts as a rough stone.' },
+    { name: 'The Forge', log: 'Each one was struck until it held.' },
+    { name: 'The Guild', log: 'No one forges alone.' },
+    { name: 'The Signal', log: 'It holds. Send word.' },
+  ],
+  relics: ['Grit', 'Craft', 'Trust', 'Resolve'],
   contact: {
     blurb: 'Looking for a software development or project management internship.',
     email: 'TBD email',

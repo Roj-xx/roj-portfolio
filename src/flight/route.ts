@@ -1,0 +1,58 @@
+import { CubicBezierCurve3, LineCurve3, Vector3 } from 'three'
+
+const V = (x: number, y: number, z: number) => new Vector3(x, y, z)
+const UP = V(0, 1, 0)
+
+// Stop 0 is the hero (the Core alone); 1-4 are the chapters.
+export const STOPS = [
+  { at: V(-4, 2, 46), dir: V(0.1, -0.05, -1), panel: [0, 0], core: [0, 0.2] },
+  { at: V(0, 0, 0), dir: V(0, 0, -1), panel: [-3.1, 0.2], core: [3.2, 0.1] },
+  { at: V(22, 5, -38), dir: V(0.75, 0.12, -1), panel: [0, -0.9], core: [3.9, 2.5] },
+  { at: V(14, -7, -86), dir: V(-0.8, -0.2, -1), panel: [3.1, 0.1], core: [-3.4, -0.6] },
+  { at: V(-12, 2, -122), dir: V(-0.3, 0.25, -1), panel: [-2.8, 0], core: [3.0, 0.3] },
+].map((s) => ({ ...s, dir: s.dir.clone().normalize() }))
+export const LAST = STOPS.length - 1
+export const CAM_GAP = 9 // camera parks this far in front of a panel
+const HANDLE = 20 // how wide the turns are
+const START = STOPS[0].at.clone().addScaledVector(STOPS[0].dir, -70) // warp-in origin
+
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const smoother = (u: number) => u * u * u * (u * (u * 6 - 15) + 10)
+export const right = (d: Vector3) => new Vector3().crossVectors(d, UP).normalize()
+export const frameUp = (d: Vector3) => new Vector3().crossVectors(right(d), d).normalize()
+export const local = (i: number, x: number, y: number, fwd: number) => {
+  const s = STOPS[i]
+  return s.at.clone().addScaledVector(right(s.dir), x).addScaledVector(frameUp(s.dir), y).addScaledVector(s.dir, fwd)
+}
+
+const curves = STOPS.slice(0, -1).map((a, i) => {
+  const b = STOPS[i + 1]
+  return new CubicBezierCurve3(a.at, a.at.clone().addScaledVector(a.dir, HANDLE), b.at.clone().addScaledVector(b.dir, -HANDLE), b.at)
+})
+const intro = new LineCurve3(START, STOPS[0].at)
+
+/** Path parameter c in [-1, LAST]: integers are stops; [-1,0] is the warp-in; beyond LAST is open space. */
+export function pathAt(c: number, pos: Vector3, fwd: Vector3) {
+  if (c < 0) { intro.getPoint(smoother(c + 1), pos); fwd.copy(STOPS[0].dir); return }
+  const last = STOPS[LAST]
+  if (c > curves.length) { pos.copy(last.at).addScaledVector(last.dir, (c - curves.length) * 40); fwd.copy(last.dir); return }
+  const i = Math.min(Math.floor(c), curves.length - 1)
+  const u = clamp(c - i)
+  curves[i].getPoint(u, pos); curves[i].getTangent(u, fwd).normalize()
+}
+
+/** Eased path parameter for scroll progress p in 0..1. */
+export const targetC = (p: number) => { const f = clamp(p) * LAST; const i = Math.min(Math.floor(f), LAST - 1); return i + smoother(f - i) }
+export const stopForProgress = (p: number) => Math.round(clamp(p) * LAST)
+
+export const coreSpot = (i: number, portrait: boolean) => {
+  if (i === 0) return local(0, 0, 0.2, CAM_GAP + 1.5)
+  const c = STOPS[i].core
+  return local(i, portrait ? c[0] * 0.3 : c[0], portrait ? c[1] * 0.3 + 3.4 : c[1], CAM_GAP + 1.5)
+}
+/** Where chapter panel `chapter` (0-based, i.e. stop chapter+1) sits. */
+export const panelSpot = (chapter: number, portrait: boolean) => {
+  const s = STOPS[chapter + 1]
+  return local(chapter + 1, portrait ? 0 : s.panel[0], portrait ? -0.9 : s.panel[1], CAM_GAP)
+}
+export const heroFit = (portrait: boolean) => (portrait ? 0.42 : 1)

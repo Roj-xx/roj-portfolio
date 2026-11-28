@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { content } from '../../src/content'
-import { findMissingFiles, findPlaceholders } from '../../src/content.check'
+import { findMissingFiles, findPlaceholders, findUnknownStack } from '../../src/content.check'
 
 describe('findPlaceholders', () => {
   it('returns dotted paths of strings containing TBD', () => {
@@ -35,5 +35,28 @@ describe('content', () => {
       expect(p.stack.length).toBeGreaterThan(0)
       expect(p.teamSize).toBeGreaterThanOrEqual(1)
     }
+  })
+})
+
+describe('findUnknownStack', () => {
+  const withStack = (stack: string[]) => ({
+    ...content,
+    skills: [{ group: 'g', items: ['React'] }],
+    projects: [{ ...content.projects[0], stack }],
+  })
+  it('flags stack entries missing from skills', () => {
+    expect(findUnknownStack(withStack(['Reactt']))).toEqual(['projects.0.stack.0'])
+  })
+  it('accepts case-insensitive matches', () => {
+    expect(findUnknownStack(withStack(['react']))).toEqual([])
+  })
+})
+
+describe('story', () => {
+  it('has 5 entries matching spec 3.5 names', () => {
+    expect(content.story.map((s) => s.name)).toEqual(['The Core', 'The Spark', 'The Forge', 'The Guild', 'The Signal'])
+  })
+  it('has four relics', () => {
+    expect(content.relics).toEqual(['Grit', 'Craft', 'Trust', 'Resolve'])
   })
 })

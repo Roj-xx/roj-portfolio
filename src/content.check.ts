@@ -13,3 +13,9 @@ export function findPlaceholders(value: unknown, path = ''): string[] {
 export function findMissingFiles(c: Content, exists: (publicPath: string) => boolean): string[] {
   return [c.contact.resume, ...c.projects.flatMap((p) => p.images)].filter((p) => !exists(p))
 }
+
+/** `projects.N.stack.M` paths whose value is not listed in any skills[].items (case-insensitive). */
+export function findUnknownStack(c: Content): string[] {
+  const known = new Set(c.skills.flatMap((g) => g.items.map((s) => s.toLowerCase())))
+  return c.projects.flatMap((p, i) => p.stack.flatMap((s, m) => (known.has(s.toLowerCase()) ? [] : [`projects.${i}.stack.${m}`])))
+}
