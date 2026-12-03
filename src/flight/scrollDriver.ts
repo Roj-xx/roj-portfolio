@@ -33,8 +33,9 @@ function focusArrived() {
   const k = arrive
   if (k == null || getUI().stop !== k) return
   const a = document.activeElement
-  if (a && a !== document.body && !a.matches('.navlabel, .rail button, .skip')) { arrive = null; return }
   const el = panelEls[k - 1]
+  const own = a?.closest('.panel') // focus inside another panel (a chip or used-in link) is about to go inert: hand it over too
+  if (a && a !== document.body && !a.matches('.navlabel, .rail button, .skip') && (!own || own === el)) { arrive = null; return }
   if (!el) { arrive = null; return }
   el.focus({ preventScroll: true })
   if (document.activeElement === el) arrive = null

@@ -147,7 +147,9 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
 /* Portrait: the panel is parked at 1:1 (PanelDriver) in the band between the relic HUD (50 px) and the log + rail (120 px);
    whatever is taller scrolls inside it. Projects become compact rows (title + role): the inspect sheet holds the rest. */
 @media (max-aspect-ratio: 4/5) {
-  .flight .panel, .flight .panel.wide { width: calc(100vw - 32px); max-height: calc(100dvh - 170px); box-sizing: border-box; padding: 22px 20px; overflow-y: auto; }
+  .flight .panel, .flight .panel.wide { width: calc(100vw - 32px); max-height: calc(100dvh - 170px); box-sizing: border-box; padding: 22px 20px; overflow-y: auto; overscroll-behavior: contain; }
+  /* Scroll hint: a sticky fade at the foot of the panel; it sits below the content once scrolled to the end. */
+  .flight .panel::after { content: ''; display: block; position: sticky; bottom: 0; height: 24px; pointer-events: none; background: linear-gradient(transparent, var(--bg)); }
   .flight .cards { grid-template-columns: 1fr; gap: 8px; }
   .flight button.card { padding: 10px 14px; min-height: 44px; }
   .flight .card > .muted { display: none; }
@@ -178,7 +180,7 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
   background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(4px); }
 [data-theme="light"] .flight #hero [data-hero="kicker"], [data-theme="light"] .flight #hero [data-hero="hint"] { background: color-mix(in srgb, var(--bg) 92%, transparent); }
 /* The title is too large for a plate: a faint halo of sky keeps a shard drifting behind it off the letterforms. */
-.flight #hero [data-hero="title"] { text-shadow: 0 0 1px var(--bg), 0 0 6px var(--bg), 0 0 16px color-mix(in srgb, var(--bg) 70%, transparent); }
+.flight #hero [data-hero="title"] { text-shadow: 0 0 1px var(--bg), 0 0 6px var(--bg), 0 0 14px var(--bg), 0 0 28px color-mix(in srgb, var(--bg) 80%, transparent); }
 
 /* Portrait: the rail is one compact row along the bottom, the HUD log just above it (panels fit above both: PanelDriver). */
 @media (max-aspect-ratio: 4/5) {
