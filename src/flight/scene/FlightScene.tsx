@@ -8,6 +8,7 @@ import Core from './Core'
 import Debris from './Debris'
 import { Comet, Sparks } from './Effects'
 import Hero3D from './Hero3D'
+import HeroShards from './HeroShards'
 import PanelDriver from './PanelDriver'
 import Relics from './Relics'
 import Rig from './Rig'
@@ -52,6 +53,7 @@ function Themed({ theme, lite }: { theme: Theme; lite: boolean }) {
       <Sparks pal={pal} />
       <Comet pal={pal} />
       <Core pal={pal} />
+      <HeroShards pal={pal} />
       <Hero3D belt={lite ? 45 : 80} pal={pal} />
       <Relics pal={pal} />
     </>

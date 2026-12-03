@@ -68,7 +68,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
       pres.current[k] = damp(pres.current[k], k === form ? 1 : 0, 5, dt)
       const pr = pres.current[k]
       g.visible = pr > 0.01
-      g.scale.setScalar(base * pr * (k === 2 ? 1 - split.current * 0.4 : 1))
+      g.scale.setScalar(base * pr * (k === 0 ? 1 - hero : 1) * (k === 2 ? 1 - split.current * 0.4 : 1))
     })
     b.rotation.y += dt * (0.3 + shared.speed * 0.02 + fx.pulse * 3)
     b.rotation.x += dt * 0.1
