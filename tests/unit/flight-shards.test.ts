@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { makeGamepad, makeShards, writeShards } from '../../src/flight/scene/gamepad'
+import { makeShards, writeShards } from '../../src/flight/scene/shards'
+import { makeSigil } from '../../src/flight/scene/sigil'
 
-describe('hero gamepad shards', () => {
-  const s = makeShards(makeGamepad())
+describe('hero sigil shards', () => {
+  const s = makeShards(makeSigil())
   const out = new Float32Array(s.n * 9)
   it('has a few hundred triangles', () => { expect(s.n).toBeGreaterThan(200); expect(s.n).toBeLessThan(1200) })
   it('assembles exactly onto the source triangles at 1', () => {

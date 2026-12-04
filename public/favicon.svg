@@ -1,13 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- The Core with its gold halo: back of the ring behind the crystal, front arc over it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2.2 -2.2 4.4 4.4">
+  <!-- The full sigil: cross outline with R O / J X in the quadrants. -->
   <style>
-    .bg{fill:#15121f}.core{fill:#b7a0ff}.lit{fill:#e3dcff}.facet{stroke:#15121f;stroke-opacity:.35}.halo{stroke:#ffe9b0}
-    @media (prefers-color-scheme:light){.bg{fill:#e9eff6}.core{fill:#6b4fd8}.lit{fill:#a996f0}.facet{stroke:#e9eff6;stroke-opacity:.45}.halo{stroke:#c98a1a}}
+    .bg{fill:#14110e}.s{fill:#d9772b;stroke:#d9772b}.l{fill:none;stroke:#d9772b}
+    @media (prefers-color-scheme:light){.bg{fill:#efe8dc}.s{fill:#b4561a;stroke:#b4561a}.l{stroke:#b4561a}}
   </style>
-  <rect class="bg" width="32" height="32" rx="7"/>
-  <ellipse class="halo" cx="16" cy="16.5" rx="13" ry="4.2" fill="none" stroke-width="1.3" opacity=".55" transform="rotate(-16 16 16.5)"/>
-  <path class="core" d="M16 5 23.5 10.5 21.5 22 16 26.5 10.5 22 8.5 10.5Z"/>
-  <path class="lit" d="M16 5 23.5 10.5 16 13.5Z"/>
-  <path class="facet" d="M8.5 10.5 16 13.5 23.5 10.5M16 13.5V26.5M10.5 22 16 13.5 21.5 22" fill="none" stroke-width=".7"/>
-  <path class="halo" d="M3 16.5A13 4.2 0 0 0 29 16.5" fill="none" stroke-width="1.3" transform="rotate(-16 16 16.5)"/>
+  <rect class="bg" x="-2.2" y="-2.2" width="4.4" height="4.4" rx="0.7"/>
+  <path class="s" stroke-width="0.04" stroke-linejoin="round" d="M0.24 0.24 L1.4 0.24 L1.68 0.46 L1.95 0 L1.68 -0.46 L1.4 -0.24 L0.24 -0.24 L0.24 -1.4 L0.46 -1.68 L0 -1.95 L-0.46 -1.68 L-0.24 -1.4 L-0.24 -0.24 L-1.4 -0.24 L-1.68 -0.46 L-1.95 0 L-1.68 0.46 L-1.4 0.24 L-0.24 0.24 L-0.24 1.4 L-0.46 1.68 L0 1.95 L0.46 1.68 L0.24 1.4 Z"/>
+  <path class="l" stroke-width="0.22" stroke-linecap="round" stroke-linejoin="round" d="M-1.4 -0.5 L-1.4 -1.5 L-0.8 -1.5 L-0.6 -1.3 L-0.6 -1.15 L-0.8 -0.95 L-1.08 -0.95 L-1.4 -0.95 L-1.08 -0.95 L-0.6 -0.5 M1 -0.5 L1.4 -0.72 L1.4 -1.28 L1 -1.5 L0.6 -1.28 L0.6 -0.72 L1 -0.5 M-1.12 0.5 L-0.6 0.5 L-0.6 1.25 L-0.8 1.5 L-1.24 1.5 L-1.4 1.25 M0.6 0.5 L1 1 L1.4 0.5 L1 1 L0.6 1.5 L1 1 L1.4 1.5"/>
 </svg>

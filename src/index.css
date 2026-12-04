@@ -6,25 +6,25 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
-/* Dusk: violet-to-charcoal */
+/* Dusk: warm charcoal ink with copper */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #15121f;
-  --fg: #ece8f5;
-  --muted: #a9a2c0;
-  --accent: #b7a0ff;
-  --line: #342e4a;
+  --bg: #14110e;
+  --fg: #efe7da;
+  --muted: #b3a793;
+  --accent: #d9772b;
+  --line: #3a2f25;
 }
 
-/* Daylight: same scene under sun, cool sky-tinted paper */
+/* Daylight: same scene under sun, warm paper and ink-brown */
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #e9eff6;
-  --fg: #161b2e;
-  --muted: #455068;
-  --accent: #5836c9;
-  --line: #c3cde0;
+  --bg: #efe8dc;
+  --fg: #2a1f17;
+  --muted: #5e4f40;
+  --accent: #a24a12;
+  --line: #d4c8b4;
 }
 
 body {
@@ -46,12 +46,12 @@ body {
 /* The Core's sky, shared with the WebGL backdrop (CoreScene reads these). Centred on --bg. */
 :root,
 [data-theme="dark"] {
-  --sky-top: #1c1730;
-  --sky-low: #110f16;
+  --sky-top: #1d1812;
+  --sky-low: #100d0a;
 }
 [data-theme="light"] {
-  --sky-top: #dfe8f4;
-  --sky-low: #eef0f2;
+  --sky-top: #e6ddcd;
+  --sky-low: #f1ece3;
 }
 .core-stage {
   background: linear-gradient(to bottom, var(--sky-top), var(--bg) 50%, var(--sky-low));

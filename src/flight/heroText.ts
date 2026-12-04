@@ -1,5 +1,5 @@
 export const HERO_TEXT = {
-  kicker: 'Signal detected',
-  title: 'Touch the Core.',
+  kicker: 'One stroke',
+  title: 'Touch the mark.',
   hint: 'or scroll to begin · keys 1–4 jump',
 } as const

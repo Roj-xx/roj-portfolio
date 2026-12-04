@@ -4,12 +4,14 @@ import { Environment, Lightformer } from '@react-three/drei'
 import type { MotionValue } from 'motion/react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { CHAPTERS, type ChapterId } from '../chapters'
 import { useCurrentChapter } from '../hooks/useCurrentChapter'
 import type { Theme } from '../theme'
 import { registerClick } from '../easterEggs'
+import { makeSigil } from '../flight/scene/sigil'
 import { coreStateAt } from './state'
-import { corePlacement, ICO_FACES, POSE, ROUGH_CORNERS } from './Silhouette'
+import { corePlacement, POSE, SIGIL_SCALE } from './Silhouette'
 
 type Tier = 'full' | 'lite' | 'static'
 type Props = {
@@ -20,100 +22,22 @@ type Props = {
   onReady?(): void
 }
 
-// ---------- geometry: the stone, cut into shards that fit back together exactly ----------
+// ---------- geometry: the sigil, in pieces that fit back together exactly ----------
 
-type V = THREE.Vector3
-const key = (v: V) => `${v.x.toFixed(4)},${v.y.toFixed(4)},${v.z.toFixed(4)}`
-
-/** Fibonacci-sphere directions: even, deterministic shard seeds. */
-function seeds(n: number): V[] {
-  return Array.from({ length: n }, (_, i) => {
-    const y = 1 - (2 * (i + 0.5)) / n
-    const a = i * Math.PI * (3 - Math.sqrt(5))
-    const r = Math.sqrt(1 - y * y)
-    return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r)
-  })
-}
-
-/**
- * Each icosahedron face is split in four. A vertex has two positions: `rough` (on the uncut stone's
- * flat faces) and `cut` (80 facets). Triangles are grouped by nearest seed
- * into shards; each shard is closed with walls down to the centre, so together they are the solid.
- */
-function buildShards(count: number) {
-  const corners = ROUGH_CORNERS.map(([x, y, z]) => new THREE.Vector3(x, y, z))
-  const unit = corners.map((c) => c.clone().normalize())
-  type P = { rough: V; cut: V }
-  const tris: [P, P, P][] = []
-  for (const [i, j, k] of ICO_FACES) {
-    // The cut keeps its 12 points proud of the facets between them, so it reads as a cut stone, not a ball.
-    const c = [i, j, k].map((n) => ({
-      rough: corners[n],
-      cut: unit[n].clone().multiplyScalar(1.1),
-    }))
-    const mid = (a: P, b: P) => ({
-      rough: a.rough.clone().add(b.rough).multiplyScalar(0.5),
-      cut: a.cut.clone().add(b.cut).normalize().multiplyScalar(0.97),
-    })
-    const [ab, bc, ca] = [mid(c[0], c[1]), mid(c[1], c[2]), mid(c[2], c[0])]
-    tris.push([c[0], ab, ca], [ab, c[1], bc], [ca, bc, c[2]], [ab, bc, ca])
+/** Unit-depth sigil pieces (centred in z, so scaling z by d gives the depth-d sigil) and the merged whole. */
+function buildSigil() {
+  const parts = makeSigil(1)
+  // While whole, one mesh draws the sigil: separate piece meshes leave hairline seams between them.
+  const whole = mergeGeometries(parts)
+  return {
+    whole,
+    parts: parts.map((geometry) => {
+      geometry.computeBoundingBox()
+      const c = geometry.boundingBox!.getCenter(new THREE.Vector3())
+      // The cross is centred (zero direction) and stays home; the letter strokes fly out.
+      return { geometry, dir: c.lengthSq() < 0.01 ? c.set(0, 0, 0) : c.normalize() }
+    }),
   }
-  const dirs = seeds(count)
-  const groups: [P, P, P][][] = dirs.map(() => [])
-  for (const tri of tris) {
-    const centre = tri[0].cut.clone().add(tri[1].cut).add(tri[2].cut)
-    let best = 0
-    dirs.forEach((d, i) => d.dot(centre) > dirs[best].dot(centre) && (best = i))
-    groups[best].push(tri)
-  }
-  const origin: P = { rough: new THREE.Vector3(), cut: new THREE.Vector3() }
-  /** Base = rough positions, morph target = cut; flat normals for both. */
-  const morphing = (list: [P, P, P][]) => {
-    const geo = (pick: 'rough' | 'cut') => {
-      const g2 = new THREE.BufferGeometry()
-      g2.setAttribute(
-        'position',
-        new THREE.Float32BufferAttribute(
-          list.flatMap((t) => t.flatMap((p) => p[pick].toArray())),
-          3,
-        ),
-      )
-      g2.computeVertexNormals() // non-indexed: one flat normal per facet
-      return g2
-    }
-    const rough = geo('rough')
-    const cut = geo('cut')
-    rough.morphAttributes.position = [cut.attributes.position]
-    rough.morphAttributes.normal = [cut.attributes.normal]
-    return rough
-  }
-  // While whole, one mesh draws the stone: separate shard meshes leave hairline seams between them.
-  const whole = morphing(tris)
-  const shards = groups
-    .filter((g) => g.length)
-    .map((g) => {
-      // Edges used once inside the shard are its boundary: close each with a wall to the centre.
-      const use = new Map<string, number>()
-      const ek = (a: P, b: P) => [key(a.cut), key(b.cut)].sort().join('|')
-      for (const t of g)
-        for (let e = 0; e < 3; e++) {
-          const k = ek(t[e], t[(e + 1) % 3])
-          use.set(k, (use.get(k) ?? 0) + 1)
-        }
-      const out: [P, P, P][] = [...g]
-      for (const t of g)
-        for (let e = 0; e < 3; e++) {
-          const [a, b] = [t[e], t[(e + 1) % 3]]
-          if (use.get(ek(a, b)) === 1) out.push([b, a, origin]) // reversed edge: wall faces outward
-        }
-      const rough = morphing(out)
-      // Group 0: outer facets. Group 1: inner walls (own material, pushed back in depth).
-      rough.addGroup(0, g.length * 3, 0)
-      rough.addGroup(g.length * 3, (out.length - g.length) * 3, 1)
-      const centre = g.reduce((s, t) => s.add(t[0].cut).add(t[1].cut).add(t[2].cut), new THREE.Vector3()).normalize()
-      return { geometry: rough, dir: centre }
-    })
-  return { whole, shards }
 }
 
 // ---------- look per theme ----------
@@ -122,41 +46,41 @@ const css = (name: string) => getComputedStyle(document.documentElement).getProp
 
 const LOOK = {
   dark: {
-    stone: '#8e8898', // Origin: dull, uncut
-    glass: '#ece6ff', // Contact: clear, faintly violet
-    // Clear glass at dusk only refracts a dark sky; keep some body so the polished stone still reads lit.
+    stone: '#b39573', // Origin: dull bronze (darker reads black under the dim Origin light)
+    glass: '#e8d6bc', // Contact: warm polished off-white, like the flight Core
+    // Clear glass at dusk only refracts a dark sky; keep some body so the polished sigil still reads lit.
     transmission: 0.55,
-    sky: '#0e0c15',
-    attenuation: '#b3a0f0',
+    sky: '#14110e',
+    attenuation: '#d9772b',
     attenuationDistance: 3.5,
-    key: { color: '#d2c6ff', intensity: 2.2, position: [-4, 5, 4] },
-    rim: { color: '#f2cdb8', intensity: 2.2, position: [5, -1, -4] }, // the last of the dusk light
-    keyDim: '#b4afbd', // Origin's key: neutral, so the uncut stone isn't tinted
-    fill: { color: '#9a9cb8', intensity: 1.8, position: [-4, -5, 2] }, // separates the lower facets from the sky
+    key: { color: '#ffe2bf', intensity: 2.2, position: [-4, 5, 4] },
+    rim: { color: '#d9772b', intensity: 2.2, position: [5, -1, -4] }, // copper edge light
+    keyDim: '#cfc3b2', // Origin's key: neutral, so the dull sigil isn't tinted
+    fill: { color: '#a8743f', intensity: 1.8, position: [-4, -5, 2] }, // separates the lower faces from the sky
     ambient: 0.15,
     env: 1,
-    shadow: '#060509',
+    shadow: '#080604',
     shadowOpacity: 0.5,
   },
   light: {
-    stone: '#d6dae2',
+    stone: '#5a4636', // ink brown on paper
     transmission: 1,
-    sky: '#e4ecf6', // daylight all round: glass reflects bright sky above, darker ground below
-    glass: '#ffffff',
-    attenuation: '#cfe2f4',
+    sky: '#efe8dc', // paper all round: glass reflects bright paper above, darker ink below
+    glass: '#e9c39b', // copper-tinted glass
+    attenuation: '#b4561a',
     attenuationDistance: 4,
     key: { color: '#fff3df', intensity: 3.2, position: [4, 6, 5] }, // sun
-    rim: { color: '#d6e4ff', intensity: 1.2, position: [-5, 1, -4] },
+    rim: { color: '#e8a468', intensity: 1.2, position: [-5, 1, -4] },
     keyDim: '#f2efea',
-    fill: { color: '#c9d4e6', intensity: 0.5, position: [-4, -5, 2] },
+    fill: { color: '#d9c7ae', intensity: 0.5, position: [-4, -5, 2] },
     ambient: 0.55,
     env: 1.15,
-    shadow: '#6f7f99',
+    shadow: '#6e5a48',
     shadowOpacity: 0.3,
   },
 } as const
 
-/** Light sources the facets reflect: thin strips give crisp, separate highlights per facet. */
+/** Light sources the faces reflect: thin strips give crisp, separate highlights per face. */
 function Lightformers({ theme }: { theme: Theme }) {
   const sky = <color attach="background" args={[LOOK[theme].sky]} />
   const strips = (color: string, intensity: number) =>
@@ -181,17 +105,17 @@ function Lightformers({ theme }: { theme: Theme }) {
         <Lightformer
           form="rect"
           intensity={2}
-          color="#eef4ff"
+          color="#fff4e2"
           scale={[10, 4, 1]}
           position={[0, 6, 0]}
           rotation-x={Math.PI / 2}
         />
         <Lightformer form="circle" intensity={14} color="#fff6e6" scale={1.6} position={[4, 5, 4]} target={[0, 0, 0]} />
-        {strips('#ffffff', 2.4)}
+        {strips('#fffaf0', 2.4)}
         <Lightformer
           form="rect"
           intensity={1}
-          color="#4d5a72"
+          color="#5a4636"
           scale={[16, 16, 1]}
           position={[0, -5, 0]}
           rotation-x={-Math.PI / 2}
@@ -204,7 +128,7 @@ function Lightformers({ theme }: { theme: Theme }) {
       <Lightformer
         form="rect"
         intensity={0.8}
-        color="#a796e8"
+        color="#e8b98a"
         scale={[8, 3, 1]}
         position={[0, 6, 0]}
         rotation-x={Math.PI / 2}
@@ -217,7 +141,7 @@ function Lightformers({ theme }: { theme: Theme }) {
         position={[3, -1, -6]}
         target={[0, 0, 0]}
       />
-      {strips('#c9bbff', 2)}
+      {strips('#f2c898', 2)}
     </>
   )
 }
@@ -268,21 +192,20 @@ function Backdrop({ theme }: { theme: Theme }) {
   )
 }
 
-// ---------- the crystal ----------
+// ---------- the sigil ----------
 
 const SHADOW_FS = `uniform vec3 color; uniform float opacity; varying vec2 vUv;
 void main() { float d = length(vUv - 0.5) * 2.0; gl_FragColor = vec4(color, opacity * pow(1.0 - smoothstep(0.0, 1.0, d), 1.6)); }`
 const SHADOW_VS = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`
 
-const SYNCED = ['roughness', 'transmission', 'clearcoat', 'attenuationDistance'] as const
 const BURST_OUT_S = 0.35
 const BURST_BACK_S = 1.2
-const BURST_REACH = 1.4 // shard distance at the peak, in ring radii, on top of the scroll pose
+const BURST_REACH = 1.4 // piece distance at the peak, in ring radii, on top of the scroll pose
 const BACKGROUND = 'html,body,#root,main,section'
 const smooth01 = (x: number) => x * x * (3 - 2 * x)
 const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt))
 
-function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'> & { chapter: ChapterId }) {
+function Sigil({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'> & { chapter: ChapterId }) {
   const place = useRef<THREE.Group>(null!)
   const tilt = useRef<THREE.Group>(null!)
   const spin = useRef<THREE.Group>(null!)
@@ -302,14 +225,6 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
       }),
     [],
   )
-  // Inner walls: same look, drawn only while shards are apart; pushed back in depth so they never seam the surface.
-  const walls = useMemo(() => {
-    const m = material.clone()
-    m.polygonOffset = true
-    m.polygonOffsetFactor = 2
-    m.polygonOffsetUnits = 2
-    return m
-  }, [material])
   const key = useRef<THREE.DirectionalLight>(null!)
   const rim = useRef<THREE.DirectionalLight>(null!)
   const ambient = useRef<THREE.AmbientLight>(null!)
@@ -317,38 +232,29 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
   const glass = useMemo(() => new THREE.Color(), [])
   const keyLit = useMemo(() => new THREE.Color(), [])
   const keyDim = useMemo(() => new THREE.Color(), [])
-  const shards = useMemo(() => {
-    const { whole, shards: list } = buildShards(tier === 'lite' ? 7 : 12)
-    const solid = new THREE.Mesh(whole, material)
-    solid.updateMorphTargets()
+  const pieces = useMemo(() => {
+    const { whole, parts } = buildSigil()
     return {
-      solid,
-      list: list.map((s, i) => {
-        const mesh = new THREE.Mesh(s.geometry, [material, walls])
-        mesh.updateMorphTargets()
+      solid: new THREE.Mesh(whole, material),
+      list: parts.map((s, i) => {
+        const mesh = new THREE.Mesh(s.geometry, material)
         const h = (n: number) => {
           const x = Math.sin((i + 1) * n * 91.7) * 43758.5
           return x - Math.floor(x)
         }
-        // Orbit target: flattened toward a tilted ring so shards circle the centre instead of exploding.
-        const ring = new THREE.Vector3(s.dir.x, s.dir.y * 0.45, s.dir.z).normalize().multiplyScalar(0.75 + 0.35 * h(1))
+        // Orbit target: outward in the sigil's plane with a little depth, so the strokes circle the cross instead of exploding.
+        const ring = new THREE.Vector3(s.dir.x, s.dir.y, (h(1) - 0.5) * 0.6).normalize().multiplyScalar(0.75 + 0.35 * h(1))
+        if (s.dir.lengthSq() === 0) ring.set(0, 0, 0)
         const axis = new THREE.Vector3(h(2) - 0.5, h(3) - 0.5, h(4) - 0.5).normalize()
-        return {
-          mesh,
-          ring,
-          axis,
-          phase: h(5) * Math.PI * 2,
-          speed: 0.4 + 0.4 * h(6),
-        }
+        return { mesh, ring, axis, phase: h(5) * Math.PI * 2, speed: 0.4 + 0.4 * h(6) }
       }),
     }
-  }, [tier, material, walls])
+  }, [material])
   useEffect(
-    () => () => [shards.solid, ...shards.list.map((s) => s.mesh)].forEach((m) => m.geometry.dispose()),
-    [shards],
+    () => () => [pieces.solid, ...pieces.list.map((s) => s.mesh)].forEach((m) => m.geometry.dispose()),
+    [pieces],
   )
 
-  const centre = useMemo(() => new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 0), material), [material])
   const shadow = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -386,8 +292,8 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
     return () => removeEventListener('pointermove', move)
   }, [tier])
 
-  // Easter egg: five quick clicks on the stone. The canvas sits behind the page, so listen on the window and
-  // hit-test against the stone's placement; links, buttons and the inspect panel never count.
+  // Easter egg: five quick clicks on the sigil. The canvas sits behind the page, so listen on the window and
+  // hit-test against the sigil's placement; links, buttons and the inspect panel never count.
   const burst = useRef({ at: -1 }) // start time in L.time seconds; -1 idle, -2 requested
   useEffect(() => {
     if (tier === 'static') return
@@ -401,7 +307,7 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
       if (!(e.target as Element | null)?.matches?.(BACKGROUND)) return
       if (getSelection()?.isCollapsed === false || burst.current.at !== -1) return
       const at = corePlacement(innerWidth, innerHeight)
-      // The circle is a deliberate approximation of the stone's silhouette.
+      // The circle is a deliberate approximation of the sigil's silhouette.
       if (Math.hypot(e.clientX - at.x, e.clientY - at.y) > at.r * 1.1) return
       if (registerClick(e.timeStamp)) burst.current.at = -2
     }
@@ -425,7 +331,7 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
   }, [isStatic, staticT, invalidate])
 
   const live = useRef({ t: Number.NaN, time: 0, tx: 0, ty: 0, w: 0, h: 0, at: corePlacement(1, 1) })
-  const meshes = useMemo(() => [shards.solid, ...shards.list.map((s) => s.mesh)], [shards])
+  const meshes = useMemo(() => [pieces.solid, ...pieces.list.map((s) => s.mesh)], [pieces])
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.1)
@@ -459,42 +365,39 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
     place.current.position.set((at.x / W - 0.5) * vp.width, (0.5 - at.y / H) * vp.height, 0)
     place.current.scale.setScalar((at.r / H) * vp.height * (1 - 0.4 * p.spread))
 
-    // Material: rough dim stone -> cut glass.
+    // Material: dull ink -> polished copper glass.
     material.roughness = p.roughness
     material.transmission = Math.max(0.001, p.transmission * look.transmission)
     material.clearcoat = 0.15 + 0.85 * (1 - p.roughness)
     material.color.lerpColors(stone, glass, Math.min(1, p.transmission / 0.6))
-    for (const k of SYNCED) walls[k] = material[k]
-    walls.color.copy(material.color)
-    walls.attenuationColor.copy(material.attenuationColor)
-    const apart = spread > 0.002 // swap to the solid only once shards are sub-pixel from home
-    shards.solid.visible = !apart
-    for (const s of shards.list) s.mesh.visible = apart
-    centre.visible = apart
+    const apart = spread > 0.002 // swap to the solid only once pieces are sub-pixel from home
+    pieces.solid.visible = !apart
+    for (const s of pieces.list) s.mesh.visible = apart
+    // Depth per chapter: unit-depth pieces scaled in z (scale before rotation, so turned pieces stay unsheared).
+    for (const m of meshes) m.scale.set(SIGIL_SCALE, SIGIL_SCALE, SIGIL_SCALE * p.depth)
     key.current.intensity = look.key.intensity * (0.5 + 0.5 * p.light)
-    // Dusk colour arrives with the cut: neutral key and almost no rim on the uncut stone.
+    // Warm colour arrives with the polish: neutral key and almost no rim on the dull sigil.
     const dusk = Math.min(1, Math.max(0, (p.light - 0.4) / 0.6)) // 0 at Origin, 1 from Projects on
     key.current.color.lerpColors(keyDim, keyLit, dusk)
     rim.current.intensity = look.rim.intensity * dusk * dusk
     ambient.current.intensity = look.ambient * (0.5 + 0.5 * p.light)
-    for (const m of meshes) m.morphTargetInfluences![0] = p.detail
     // Scene-wide: the renderer uses scene.environmentIntensity for scene.environment (material.envMapIntensity is ignored).
     state.scene.environmentIntensity = look.env * p.light
 
-    // Motion: slow turn, pointer tilt, shards orbit the centre and always come home at spread 0.
-    spin.current.rotation.y = POSE.turnY + L.time * (0.12 + 0.18 * p.spread)
+    // Motion: slow sway, pointer tilt, pieces orbit the cross and always come home at spread 0.
+    // A bounded sway, never a spin: at most turnY + 0.25 = 0.5 rad from frontal, so the letters never turn edge-on.
+    spin.current.rotation.y = POSE.turnY + 0.25 * Math.sin(L.time * 0.3)
     if (tier === 'full') {
       L.tx = damp(L.tx, pointer.current.y * 0.12, 2.5, dt)
       L.ty = damp(L.ty, pointer.current.x * 0.18, 2.5, dt)
     }
     tilt.current.rotation.set(POSE.tiltX + L.tx, L.ty, POSE.tiltZ)
-    shards.list.forEach((s, i) => {
+    pieces.list.forEach((s, i) => {
       const bob = 0.06 * Math.sin(L.time * s.speed + s.phase)
       s.mesh.position.copy(s.ring).multiplyScalar(spread)
       s.mesh.position.y += bob * spread
       s.mesh.quaternion.setFromAxisAngle(s.axis, spread * (0.5 + 0.35 * Math.sin(L.time * s.speed * 0.7 + i)))
     })
-    centre.rotation.y = -L.time * 0.3
     shadow.uniforms.opacity.value = look.shadowOpacity * (0.55 + 0.45 * p.light) * (1 - 0.4 * p.spread)
   })
 
@@ -510,11 +413,10 @@ function Crystal({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'
         </mesh>
         <group ref={tilt}>
           <group ref={spin} scale={[1, POSE.stretch, 1]}>
-            <primitive object={shards.solid} />
-            {shards.list.map((s, i) => (
+            <primitive object={pieces.solid} />
+            {pieces.list.map((s, i) => (
               <primitive key={i} object={s.mesh} />
             ))}
-            <primitive object={centre} />
           </group>
         </group>
       </group>
@@ -576,7 +478,7 @@ export default function CoreScene({ tier, theme, t, onContextLost, onReady }: Pr
         <Environment key={theme} resolution={128}>
           <Lightformers theme={theme} />
         </Environment>
-        <Crystal tier={tier} theme={theme} t={t} chapter={shown} />
+        <Sigil tier={tier} theme={theme} t={t} chapter={shown} />
       </Canvas>
     </div>
   )

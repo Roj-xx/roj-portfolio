@@ -4,6 +4,7 @@ import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
 import { CAM_GAP, panelSpot, STOPS } from '../route'
 import { fits, scales, UNITS_PER_PX } from '../dock'
 import { panelEls } from '../store'
+import { panelReveal, reducedMotion } from '../reveal'
 
 const clamp = (v: number) => MathUtils.clamp(v, 0, 1)
 /** Portrait band the parked panel fills: below the relic HUD, above the log and rail row (px; flight.css max-height matches). */
@@ -30,6 +31,7 @@ export default function PanelDriver() {
     const portrait = innerWidth / innerHeight < 0.8
     const pxPerUnitAt1 = H / (2 * Math.tan(MathUtils.degToRad(cam.fov / 2)))
     cam.getWorldDirection(camF)
+    const still = reducedMotion()
     panelEls.forEach((el, i) => {
       if (!el) return
       w3.copy(panelSpot(i, portrait))
@@ -53,6 +55,7 @@ export default function PanelDriver() {
       el.style.pointerEvents = o > 0.5 ? 'auto' : 'none'
       el.style.transform = `translate3d(${(v.x * 0.5 * W).toFixed(1)}px,${(-v.y * 0.5 * H + dy).toFixed(1)}px,0) translate(-50%,-50%) scale(${scale.toFixed(4)})`
       el.classList.toggle('in', dz < 22 && dz > 1.5)
+      el.style.setProperty('--rv', (still ? 1 : panelReveal(dz, CAM_GAP)).toFixed(3))
     })
   })
   return null

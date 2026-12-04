@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Vector3 } from 'three'
-import { LAST, STOPS, coreSpot, heroFit, panelSpot, pathAt, stopForProgress, targetC } from '../../src/flight/route'
+import { LAST, STOPS, coreSpot, heroFit, inkDraw, panelSpot, pathAt, routePoints, stopForProgress, targetC } from '../../src/flight/route'
 
 describe('route', () => {
   it('path passes through every stop facing its heading', () => {
@@ -29,5 +29,18 @@ describe('route', () => {
     expect(panelSpot(0, true).distanceTo(panelSpot(0, false))).toBeGreaterThan(0)
     expect(coreSpot(2, true).distanceTo(coreSpot(2, false))).toBeGreaterThan(0)
     expect(coreSpot(0, true).distanceTo(coreSpot(0, false))).toBe(0)
+  })
+  it('routePoints spans the whole route', () => {
+    const pts = routePoints(50), p = new Vector3(), f = new Vector3()
+    expect(pts.length).toBe(50)
+    pathAt(0, p, f); expect(pts[0].distanceTo(p)).toBeLessThan(1e-6)
+    pathAt(LAST, p, f); expect(pts[49].distanceTo(p)).toBeLessThan(1e-6)
+  })
+  it('inkDraw is a pure, monotonic function of c (scroll-back retracts)', () => {
+    expect(inkDraw(-1, 100)).toBe(0); expect(inkDraw(0, 100)).toBe(0)
+    expect(inkDraw(LAST, 100)).toBe(100); expect(inkDraw(LAST + 1, 100)).toBe(100)
+    const xs = Array.from({ length: 40 }, (_, k) => -1 + (k / 39) * (LAST + 2))
+    const ys = xs.map((c) => inkDraw(c, 100))
+    ys.forEach((y, k) => { if (k) expect(y).toBeGreaterThanOrEqual(ys[k - 1]); expect(inkDraw(xs[k], 100)).toBe(y) })
   })
 })

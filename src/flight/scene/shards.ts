@@ -1,26 +1,4 @@
-import { BoxGeometry, CylinderGeometry, IcosahedronGeometry, Matrix4, OctahedronGeometry, Quaternion, Vector3, type BufferGeometry } from 'three'
-
-/** Hero silhouette: a low-poly gamepad. Swap this one function to change what the shards assemble into. */
-export function makeGamepad(): BufferGeometry[] {
-  const part = (g: BufferGeometry, p: [number, number, number], s: [number, number, number] = [1, 1, 1], rz = 0) => {
-    g = g.index ? g.toNonIndexed() : g
-    g.applyMatrix4(new Matrix4().compose(new Vector3(...p), new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), rz), new Vector3(...s)))
-    return g
-  }
-  return [
-    part(new IcosahedronGeometry(1, 1), [0, 0.1, 0], [1.9, 0.75, 0.5]),
-    part(new IcosahedronGeometry(1, 1), [-1.45, -0.6, 0], [0.65, 1.05, 0.5], 0.3),
-    part(new IcosahedronGeometry(1, 1), [1.45, -0.6, 0], [0.65, 1.05, 0.5], -0.3),
-    part(new BoxGeometry(0.62, 0.2, 0.2), [-1.0, 0.2, 0.66]),
-    part(new BoxGeometry(0.2, 0.62, 0.2), [-1.0, 0.2, 0.66]),
-    part(new OctahedronGeometry(0.2, 0), [1.0, 0.5, 0.68]),
-    part(new OctahedronGeometry(0.2, 0), [1.0, -0.1, 0.68]),
-    part(new OctahedronGeometry(0.2, 0), [0.7, 0.2, 0.68]),
-    part(new OctahedronGeometry(0.2, 0), [1.3, 0.2, 0.68]),
-    part(new CylinderGeometry(0.22, 0.26, 0.3, 6).rotateX(Math.PI / 2), [-0.45, -0.35, 0.66]),
-    part(new CylinderGeometry(0.22, 0.26, 0.3, 6).rotateX(Math.PI / 2), [0.45, -0.35, 0.66]),
-  ]
-}
+import { Quaternion, Vector3, type BufferGeometry } from 'three'
 
 export type Shards = { n: number; rel: Float32Array; cen: Float32Array; off: Float32Array; axis: Float32Array; ang: Float32Array; delay: Float32Array }
 

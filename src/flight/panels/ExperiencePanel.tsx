@@ -1,12 +1,13 @@
 import { content } from '../../content'
 import { fx, setUI, useFlightUI } from '../store'
 import Panel from './Panel'
+import Underline from '../Underline'
 
 export default function ExperiencePanel() {
   const { role } = useFlightUI()
   return (
     <Panel chapter={2}>
-      <h2 className="display rv">Experience</h2>
+      <h2 className="display rv"><Underline>Experience</Underline></h2>
       <ul className="tl rv">
         {content.experience.map((e, i) => (
           <li key={i}>

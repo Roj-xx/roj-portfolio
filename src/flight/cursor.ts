@@ -1,4 +1,4 @@
-/** Crystal reticle cursor (replaces the system cursor) and the project cards' tilt + glare. Fine pointers only. Returns cleanup. */
+/** Reticle cursor (replaces the system cursor) and the project cards' tilt + glare. Fine pointers only. Returns cleanup. */
 export function initCursor(): () => void {
   const root = document.getElementById('cursor')
   const tip = root?.querySelector<HTMLElement>('.cursor-tip')
@@ -14,7 +14,7 @@ export function initCursor(): () => void {
     tip.style.transform = `translate(${mx}px, ${my}px)` // the tip is the hotspot: it never lags
     root.classList.add('shown')
     const el = e.target as HTMLElement
-    // The scene's hover handlers set the body cursor style over the Core, crystals and debris.
+    // The scene's hover handlers set the body cursor style over the sigil, relic cones and debris.
     root.classList.toggle('hover', !!el.closest?.('a, button, summary, [data-tilt]') || document.body.style.cursor === 'pointer')
     const card = el.closest?.('[data-tilt]') as HTMLElement | null
     if (tilted && tilted !== card) { tilted.style.setProperty('--rx', '0deg'); tilted.style.setProperty('--ry', '0deg') }

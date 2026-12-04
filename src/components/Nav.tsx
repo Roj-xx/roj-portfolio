@@ -3,6 +3,7 @@ import { content } from '../content'
 import { goToChapter } from '../scroll'
 import { useCurrentChapter } from '../hooks/useCurrentChapter'
 import ThemeToggle from './ThemeToggle'
+import { sigilCrossD } from '../flight/sigilData'
 
 const focus =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]'
@@ -15,6 +16,9 @@ export default function Nav() {
       className="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between gap-2 bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] px-3 font-mono text-xs backdrop-blur-md sm:px-8"
     >
       <ul className="flex items-center gap-1 sm:gap-4">
+        <li aria-hidden className="hidden sm:block">
+          <svg viewBox="-2.2 -2.2 4.4 4.4" width="28" height="28" focusable="false" fill="var(--accent)"><path d={sigilCrossD()} /></svg>
+        </li>
         {CHAPTERS.map((c) => (
           <li key={c.id}>
             <a
