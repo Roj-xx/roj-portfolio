@@ -35,7 +35,7 @@ export default function Relics({ pal }: { pal: WorldPalette }) {
     refs.current.forEach((g, k) => {
       if (!g) return
       const [x, y] = SPOTS[k]
-      p.copy(local(k + 1, pt ? x * 0.35 : x, pt ? y * 1.3 : y, CAM_GAP + 2))
+      p.copy(local(k < 3 ? k + 1 : k + 2, pt ? x * 0.35 : x, pt ? y * 1.3 : y, CAM_GAP + 2))
       const tr = trails.current[k], hs = hist[k]
       if (!u.found[k]) {
         g.visible = true; g.position.copy(p); g.position.y += Math.sin(t * 2 + k) * 0.15

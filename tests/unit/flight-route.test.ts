@@ -12,7 +12,7 @@ describe('route', () => {
     })
   })
   it('targetC eases: equal to stop index at stop progress, monotonic between', () => {
-    expect(targetC(0)).toBe(0); expect(targetC(1)).toBe(LAST); expect(targetC(0.5)).toBeCloseTo(2)
+    expect(targetC(0)).toBe(0); expect(targetC(1)).toBe(LAST); expect(targetC(0.4)).toBeCloseTo(2)
     const xs = Array.from({ length: 101 }, (_, k) => targetC(k / 100))
     xs.forEach((x, k) => k && expect(x).toBeGreaterThanOrEqual(xs[k - 1]))
   })
@@ -22,7 +22,7 @@ describe('route', () => {
     expect(p.distanceTo(STOPS[0].at)).toBeCloseTo(70)
   })
   it('stopForProgress rounds to nearest stop', () => {
-    expect(stopForProgress(0.13)).toBe(1); expect(stopForProgress(0.1)).toBe(0)
+    expect(stopForProgress(0.13)).toBe(1); expect(stopForProgress(0.09)).toBe(0)
   })
   it('portrait is a parameter', () => {
     expect(heroFit(true)).toBe(0.42); expect(heroFit(false)).toBe(1)

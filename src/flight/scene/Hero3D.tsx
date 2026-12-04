@@ -23,7 +23,7 @@ export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPa
   const navs = useRef<(Mesh | null)[]>([])
   const navGlows = useRef<(Sprite | null)[]>([])
   const tether = useRef<LineSegments>(null)
-  const tetherPos = useMemo(() => new Float32Array(4 * 2 * 3), [])
+  const tetherPos = useMemo(() => new Float32Array(5 * 2 * 3), [])
   const d = useMemo(() => {
     const ang = new Float32Array(BELT), rad = new Float32Array(BELT), h = new Float32Array(BELT), spd = new Float32Array(BELT), s = new Float32Array(BELT), hid = new Float32Array(BELT).fill(-99)
     for (let k = 0; k < BELT; k++) {
@@ -66,8 +66,8 @@ export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPa
     navs.current.forEach((s, k) => {
       if (!s) return
       s.visible = amt > 0.01
-      // Docked in the four corners beyond the sigil's span, drifting a little, so no marker or label ever crosses the mark.
-      const [sx, sy] = navCorner(k)
+      // Docked in the four corners and below the sigil beyond the sigil's span, drifting a little, so no marker or label ever crosses the mark.
+      const [sx, sy] = navCorner(k, W / H)
       s.position.copy(corePos).addScaledVector(basis.A, (sx * navSpan(W / H)[0] + Math.sin(t * 0.37 + k * 1.7) * 0.3) * fit).addScaledVector(basis.U, (sy * navSpan(W / H)[1] + Math.sin(t * 0.43 + k * 2.3) * 0.25) * fit)
       const mul = (W / H < 0.8 ? 0.55 : 1) * (nav === k ? 1.3 : 1), pulse = 1 + Math.sin(t * 2 + k * 1.3) * 0.06
       s.scale.set(0.37, 0.68, 0.37).multiplyScalar(amt * pulse * mul)
@@ -105,14 +105,14 @@ export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPa
         onClick={(e) => { e.stopPropagation(); if (e.instanceId == null) return; d.hid[e.instanceId] = performance.now() / 1000; spawnSparks(e.point) }}>
         <meshStandardMaterial color={pal.belt} flatShading metalness={0.4} roughness={0.3} />
       </instancedMesh>
-      {[0, 1, 2, 3].map((k) => (
+      {[0, 1, 2, 3, 4].map((k) => (
         <mesh key={k} geometry={facet} ref={(el) => { navs.current[k] = el }}
           onPointerOver={() => { hover.onPointerOver(); setUI({ nav: k }) }} onPointerOut={() => { hover.onPointerOut(); setUI({ nav: -1 }) }}
           onClick={(e) => { e.stopPropagation(); spawnSparks(e.object.position, pal.glow, 0.8); goToStop(k + 1) }}>
           <meshPhysicalMaterial color={pal.nav.color} flatShading roughness={0.06} clearcoat={1} emissive={pal.nav.emissive} emissiveIntensity={1.5} />
         </mesh>
       ))}
-      {[0, 1, 2, 3].map((k) => (
+      {[0, 1, 2, 3, 4].map((k) => (
         <sprite key={k} ref={(el) => { navGlows.current[k] = el }}>
           <spriteMaterial map={glowTexture} color={pal.edge} transparent depthWrite={false} blending={blending} fog={false} />
         </sprite>

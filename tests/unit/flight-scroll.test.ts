@@ -16,10 +16,10 @@ describe('onFlightKey', () => {
   it('maps 1 -> 1 and 0 -> 0', () => {
     expect(onFlightKey(key('1'))).toBe(1)
     expect(onFlightKey(key('0'))).toBe(0)
-    expect(onFlightKey(key('4'))).toBe(4)
+    expect(onFlightKey(key('5'))).toBe(5)
   })
   it('ignores other keys, modifiers, inputs and an open inspect', () => {
-    expect(onFlightKey(key('5'))).toBeNull()
+    expect(onFlightKey(key('6'))).toBeNull()
     expect(onFlightKey(key('a'))).toBeNull()
     expect(onFlightKey(key('1', { ctrlKey: true }))).toBeNull()
     expect(onFlightKey(key('1', { metaKey: true }))).toBeNull()
@@ -32,15 +32,15 @@ describe('onFlightKey', () => {
 })
 
 describe('syncStop', () => {
-  it('sets stop and replaceState #projects at progress 0.5', () => {
+  it('sets stop and replaceState #projects at progress 0.4', () => {
     const spy = vi.spyOn(history, 'replaceState')
-    syncStop(0.5)
+    syncStop(0.4)
     expect(getUI().stop).toBe(2)
     expect(spy).toHaveBeenCalledWith(null, '', '#projects')
     expect(location.hash).toBe('#projects')
   })
   it('hero clears the hash', () => {
-    syncStop(0.5)
+    syncStop(0.4)
     syncStop(0.04)
     expect(getUI().stop).toBe(0)
     expect(location.hash).toBe('')
@@ -56,6 +56,8 @@ describe('initial hash', () => {
   it('#experience -> stop 3, unknown -> null', () => {
     expect(initialStopFromHash('#experience')).toBe(3)
     expect(initialStopFromHash('#origin')).toBe(1)
+    expect(initialStopFromHash('#honours')).toBe(4)
+    expect(initialStopFromHash('#contact')).toBe(5)
     expect(initialStopFromHash('')).toBeNull()
     expect(initialStopFromHash('#nope')).toBeNull()
   })

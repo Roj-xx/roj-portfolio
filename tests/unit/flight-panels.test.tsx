@@ -4,6 +4,7 @@ import Rail from '../../src/flight/Rail'
 import OriginPanel from '../../src/flight/panels/OriginPanel'
 import ProjectsPanel from '../../src/flight/panels/ProjectsPanel'
 import ExperiencePanel from '../../src/flight/panels/ExperiencePanel'
+import HonoursPanel from '../../src/flight/panels/HonoursPanel'
 import ContactPanel from '../../src/flight/panels/ContactPanel'
 import { panelEls, resetFlightUI, setUI } from '../../src/flight/store'
 
@@ -17,7 +18,7 @@ function Harness() {
     <div>
       <Rail />
       <main>
-        <OriginPanel /><ProjectsPanel /><ExperiencePanel /><ContactPanel />
+        <OriginPanel /><ProjectsPanel /><ExperiencePanel /><HonoursPanel /><ContactPanel />
       </main>
     </div>
   )
@@ -30,10 +31,10 @@ describe('flight panels', () => {
   it('only the current stop panel is not inert', () => {
     const { container } = render(<Harness />)
     const panels = [...container.querySelectorAll<HTMLElement>('main > section')]
-    expect(panels).toHaveLength(4)
-    expect(panels.map((p) => p.hasAttribute('inert'))).toEqual([true, true, true, true]) // stop 0 = hero
+    expect(panels).toHaveLength(5)
+    expect(panels.map((p) => p.hasAttribute('inert'))).toEqual([true, true, true, true, true]) // stop 0 = hero
     act(() => setUI({ stop: 2 }))
-    expect(panels.map((p) => p.hasAttribute('inert'))).toEqual([true, false, true, true])
+    expect(panels.map((p) => p.hasAttribute('inert'))).toEqual([true, false, true, true, true])
     expect(panels[1]).toHaveAttribute('aria-hidden', 'false')
     expect(panels[0]).toHaveAttribute('aria-hidden', 'true')
   })
@@ -45,7 +46,7 @@ describe('flight panels', () => {
 
   it('registers panel elements and starts hidden', () => {
     const { container } = render(<Harness />)
-    expect(panelEls.slice(0, 4).every(Boolean)).toBe(true)
+    expect(panelEls.slice(0, 5).every(Boolean)).toBe(true)
     expect(container.querySelector<HTMLElement>('main > section')!.style.visibility).toBe('hidden')
   })
 
@@ -56,7 +57,7 @@ describe('flight panels', () => {
     const rail = container.querySelector('nav')!
     const active = container.querySelectorAll('main > section')[0]
     const railCount = tabOrder(rail).length
-    expect(railCount).toBeGreaterThanOrEqual(6) // 4 chapters + resume + theme
+    expect(railCount).toBeGreaterThanOrEqual(6) // 5 chapters + resume + theme
     expect(order.slice(0, railCount).every((el) => rail.contains(el))).toBe(true)
     expect(order.slice(railCount).every((el) => active.contains(el))).toBe(true)
     expect(order.length).toBeGreaterThan(railCount)

@@ -7,12 +7,13 @@ export const CORE_KEYFRAMES: Record<ChapterId, CoreParams> = {
   origin: { depth: 0.15, roughness: 0.8, transmission: 0, light: 0.4, spread: 0 },
   projects: { depth: 0.5, roughness: 0.15, transmission: 0.6, light: 1, spread: 0 },
   experience: { depth: 0.8, roughness: 0.2, transmission: 0.6, light: 0.9, spread: 1 },
+  honours: { depth: 0.95, roughness: 0.12, transmission: 0.75, light: 1.05, spread: 0 },
   contact: { depth: 1.1, roughness: 0.05, transmission: 0.9, light: 1.2, spread: 0 },
 }
 
 const smooth = (x: number) => x * x * (3 - 2 * x)
 
-/** t = chapter index + progress within that chapter, in [0, 3]; out-of-range clamps, NaN -> 0. */
+/** t = chapter index + progress within that chapter, in [0, 4]; out-of-range clamps, NaN -> 0. */
 export function coreStateAt(t: number): CoreParams {
   const last = CHAPTERS.length - 1
   const c = Number.isFinite(t) ? Math.min(Math.max(t, 0), last) : 0

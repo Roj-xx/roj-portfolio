@@ -6,6 +6,6 @@ test('no WebGL: hero, v1 chapters, no 3D link', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText('Touch the mark.')).toBeVisible()
   await expect(page.locator('h1')).toHaveText(content.name)
-  for (const id of ['origin', 'projects', 'experience', 'contact']) await expect(page.locator('#' + id)).toHaveCount(1)
+  for (const id of ['origin', 'projects', 'experience', 'honours', 'contact']) await expect(page.locator('#' + id)).toHaveCount(1)
   await expect(page.getByText('Try the 3D version')).toHaveCount(0)
 })

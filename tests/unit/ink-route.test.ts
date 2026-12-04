@@ -33,8 +33,9 @@ describe('ink gate', () => {
 })
 
 describe('nav corners', () => {
-  it('puts the four markers in four distinct screen corners', () => {
-    expect(new Set([0, 1, 2, 3].map((k) => navCorner(k).join())).size).toBe(4)
+  it('puts the four markers in four distinct screen corners and the fifth below the sigil', () => {
+    expect(new Set([0, 1, 2, 3, 4].map((k) => navCorner(k).join())).size).toBe(5)
+    expect(navCorner(4)).toEqual([0, -1]); expect(navCorner(4, 0.46)[1]).toBeLessThan(-1)
     expect(navCorner(0)).toEqual([-1, 1]); expect(navCorner(2)).toEqual([1, -1]) // screen placement is checked in flight.spec
   })
 })

@@ -64,11 +64,11 @@ test('desktop panels keep the spike scale (height fit only steps in when needed)
 
 for (const [width, height] of [[390, 844], [360, 640]] as const) {
   test(`resize 1440×900 → ${width}×${height} keeps every shown panel inside the viewport`, async ({ page }) => {
-    test.setTimeout(120000) // four stops, each polled for up to 15 s
+    test.setTimeout(120000) // five stops, each polled for up to 15 s
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
     await ready(page)
-    for (const [key, id] of [['1', 'origin'], ['2', 'projects'], ['3', 'experience'], ['4', 'contact']] as const) {
+    for (const [key, id] of [['1', 'origin'], ['2', 'projects'], ['3', 'experience'], ['4', 'honours'], ['5', 'contact']] as const) {
       await page.setViewportSize({ width: 1440, height: 900 })
       await page.keyboard.press(key)
       await shown(page, id)
@@ -99,12 +99,12 @@ test('losing the WebGL context switches to the flat page at the same chapter', a
 })
 
 test.describe('hero navigation', () => {
-  test('four nav labels are buttons of at least 44x44; Tab reaches all four (also behind the Core) and Enter flies to stop 1', async ({ page }) => {
+  test('five nav labels are buttons of at least 44x44; Tab reaches all five (also behind the Core) and Enter flies to stop 1', async ({ page }) => {
     test.setTimeout(90000)
     await page.goto('/')
     await ready(page)
     const labels = page.locator('.flight .navlabel')
-    await expect(labels).toHaveCount(4)
+    await expect(labels).toHaveCount(5)
     // At the hero every label stays keyboard-reachable and in the accessibility tree; behind the Core only the pointer is off.
     await expect.poll(() => labels.evaluateAll((els) => els.every((e) => e.tagName === 'BUTTON' && (e as HTMLElement).tabIndex === 0 && !e.hasAttribute('aria-hidden'))), { timeout: 15000 }).toBe(true)
     for (const el of await labels.all()) {
@@ -114,14 +114,14 @@ test.describe('hero navigation', () => {
     }
     // Tab through the page: each label gets focus, and a focused label is drawn in full wherever it orbits.
     const reached = new Set<string>()
-    for (let n = 0; n < 20 && reached.size < 4; n++) {
+    for (let n = 0; n < 24 && reached.size < 5; n++) {
       await page.keyboard.press('Tab')
       const t = await page.evaluate(() => (document.activeElement?.classList.contains('navlabel') ? document.activeElement.textContent!.trim() : null))
       if (!t) continue
       reached.add(t)
       await expect.poll(() => page.evaluate(() => Number((document.activeElement as HTMLElement).style.opacity)), { timeout: 3000 }).toBeGreaterThan(0.99)
     }
-    expect([...reached].sort()).toEqual(['I Origin', 'II Projects', 'III Experience', 'IV Contact'].sort())
+    expect([...reached].sort()).toEqual(['I Origin', 'II Projects', 'III Experience', 'IV Honours', 'V Contact'].sort())
     const origin = labels.filter({ hasText: 'I Origin' })
     await origin.focus()
     await expect(origin).toBeFocused()
@@ -181,8 +181,12 @@ for (const [width, height] of [[1440, 900], [1280, 720], [390, 844], [360, 740]]
     await expect.poll(() => labels.evaluateAll((els) => els.every((e) => Number((e as HTMLElement).style.opacity) > 0.99)), { timeout: 15000 }).toBe(true)
     await page.waitForTimeout(1500) // let the corner drift cover its range
     const boxes = await labels.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom } }))
+    const hero = await page.locator('#hero [data-hero]').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom } }))
     // The sigil sits at the screen centre; ~0.2 of the short side is a slightly generous half-extent.
     const hx = Math.min(width, height) * 0.2, cx = width / 2, cy = height / 2
+    // No label overlaps another, or the hero title, kicker and hint.
+    const hit = (a: typeof boxes[0], c: typeof boxes[0]) => a.l < c.r && c.l < a.r && a.t < c.b && c.t < a.b
+    boxes.forEach((a, i) => { boxes.slice(i + 1).forEach((c) => expect(hit(a, c)).toBe(false)); hero.forEach((h) => expect(hit(a, h)).toBe(false)) })
     for (const b of boxes) {
       expect(b.l).toBeGreaterThanOrEqual(0); expect(b.t).toBeGreaterThanOrEqual(0)
       expect(b.r).toBeLessThanOrEqual(width); expect(b.b).toBeLessThanOrEqual(height)

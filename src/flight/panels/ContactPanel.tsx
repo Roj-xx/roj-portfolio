@@ -7,7 +7,7 @@ import Signature from '../Signature'
 export default function ContactPanel() {
   const c = content.contact
   return (
-    <Panel chapter={3}>
+    <Panel chapter={4}>
       <h2 className="display rv"><Underline>Contact</Underline></h2>
       <p className="lead rv">{c.blurb}</p>
       <div className="btns rv">

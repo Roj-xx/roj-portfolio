@@ -8,7 +8,7 @@ export default function Contact() {
   const c = content.contact
   return (
     <>
-      <Heading numeral="IV" title="Contact" />
+      <Heading numeral="V" title="Contact" />
       <p className="max-w-xl text-lg">{c.blurb}</p>
       <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-2 font-mono text-sm">
         <li><a className={link} href={`mailto:${c.email}`}>{c.email}</a></li>

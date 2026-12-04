@@ -7,7 +7,8 @@ describe('coreStateAt', () => {
     expect(coreStateAt(0)).toEqual(CORE_KEYFRAMES.origin)
     expect(coreStateAt(1)).toEqual(CORE_KEYFRAMES.projects)
     expect(coreStateAt(2)).toEqual(CORE_KEYFRAMES.experience)
-    expect(coreStateAt(3)).toEqual(CORE_KEYFRAMES.contact)
+    expect(coreStateAt(3)).toEqual(CORE_KEYFRAMES.honours)
+    expect(coreStateAt(4)).toEqual(CORE_KEYFRAMES.contact)
   })
   it('interpolates between keyframes', () => {
     const r = coreStateAt(0.5).roughness

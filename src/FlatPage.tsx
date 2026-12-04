@@ -5,6 +5,7 @@ import { goToChapter, initScroll } from './scroll'
 import Origin from './chapters/Origin'
 import Projects from './chapters/Projects'
 import Experience from './chapters/Experience'
+import Honours from './chapters/Honours'
 import Contact from './chapters/Contact'
 import CoreStage from './core/CoreStage'
 import HeroCopy from './flight/HeroCopy'
@@ -14,6 +15,7 @@ const bodies: Record<ChapterId, ReactNode> = {
   origin: <Origin />,
   projects: <Projects />,
   experience: <Experience />,
+  honours: <Honours />,
   contact: <Contact />,
 }
 

@@ -1,10 +1,11 @@
-export type ChapterId = 'origin' | 'projects' | 'experience' | 'contact'
+export type ChapterId = 'origin' | 'projects' | 'experience' | 'honours' | 'contact'
 
-export const CHAPTERS: { id: ChapterId; numeral: 'I' | 'II' | 'III' | 'IV'; title: string }[] = [
+export const CHAPTERS: { id: ChapterId; numeral: 'I' | 'II' | 'III' | 'IV' | 'V'; title: string }[] = [
   { id: 'origin', numeral: 'I', title: 'Origin' },
   { id: 'projects', numeral: 'II', title: 'Projects' },
   { id: 'experience', numeral: 'III', title: 'Experience' },
-  { id: 'contact', numeral: 'IV', title: 'Contact' },
+  { id: 'honours', numeral: 'IV', title: 'Honours' },
+  { id: 'contact', numeral: 'V', title: 'Contact' },
 ]
 
 export function chapterForKey(e: {
@@ -17,7 +18,7 @@ export function chapterForKey(e: {
   if (e.ctrlKey || e.metaKey || e.altKey) return null
   const t = e.target as HTMLElement | null
   if (t?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return null
-  return /^[1-4]$/.test(e.key) ? CHAPTERS[Number(e.key) - 1].id : null
+  return /^[1-5]$/.test(e.key) ? CHAPTERS[Number(e.key) - 1].id : null
 }
 
 export const chapterFromHash = (hash: string): ChapterId | null =>

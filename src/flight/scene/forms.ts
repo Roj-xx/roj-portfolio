@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { makeSigil } from './sigil'
 
 /** Which form each stop shows: hero + Origin = outline, Projects = extruded, Experience = deeper, Contact = full. */
-export const FORM_OF = [0, 0, 1, 2, 3]
+export const FORM_OF = [0, 0, 1, 2, 3, 3]
 
 /** Sigil extrusion depth per stage. */
 const DEPTHS = [0.15, 0.5, 0.8, 1.1]

@@ -14,7 +14,7 @@ describe('flat-page Core is the sigil', () => {
     expect(ds).toEqual([sigilCrossD(), sigilLettersD()])
   })
   it('the 3D sigil deepens per chapter like the flight Core stages', () => {
-    expect(CHAPTERS.map((c) => CORE_KEYFRAMES[c.id].depth)).toEqual([0.15, 0.5, 0.8, 1.1])
+    expect(CHAPTERS.map((c) => CORE_KEYFRAMES[c.id].depth)).toEqual([0.15, 0.5, 0.8, 0.95, 1.1])
     const mid = coreStateAt(0.5).depth
     expect(mid).toBeGreaterThan(0.15)
     expect(mid).toBeLessThan(0.5)

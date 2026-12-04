@@ -3,13 +3,14 @@ import { CubicBezierCurve3, LineCurve3, Vector3 } from 'three'
 const V = (x: number, y: number, z: number) => new Vector3(x, y, z)
 const UP = V(0, 1, 0)
 
-// Stop 0 is the hero (the Core alone); 1-4 are the chapters.
+// Stop 0 is the hero (the Core alone); 1-5 are the chapters.
 export const STOPS = [
   { at: V(-4, 2, 46), dir: V(0.1, -0.05, -1), panel: [0, 0], core: [0, 0.2] },
   { at: V(0, 0, 0), dir: V(0, 0, -1), panel: [-3.1, 0.2], core: [3.2, 0.1] },
   { at: V(22, 5, -38), dir: V(0.75, 0.12, -1), panel: [0, -0.9], core: [3.9, 2.5] },
   { at: V(14, -7, -86), dir: V(-0.8, -0.2, -1), panel: [3.1, 0.1], core: [-3.4, -0.6] },
-  { at: V(-12, 2, -122), dir: V(-0.3, 0.25, -1), panel: [-2.8, 0], core: [3.0, 0.3] },
+  { at: V(-8, -1, -124), dir: V(-0.3, 0.25, -1), panel: [-3.0, 0], core: [3.2, 0.4] },
+  { at: V(8, 4, -166), dir: V(0.55, 0.1, -1), panel: [-2.8, 0], core: [3.0, 0.3] },
 ].map((s) => ({ ...s, dir: s.dir.clone().normalize() }))
 export const LAST = STOPS.length - 1
 export const CAM_GAP = 9 // camera parks this far in front of a panel
@@ -65,8 +66,12 @@ export function routePoints(n: number): Vector3[] {
 /** How many of the `n` route points are inked at path parameter c: 0 at the hero, n at the last stop. */
 export const inkDraw = (c: number, n: number) => Math.round(clamp(c / LAST) * n)
 
-/** Screen-corner sign of nav marker k: [x, y], y > 0 is up. Order: top-left, top-right, bottom-right, bottom-left. */
-export const navCorner = (k: number): [number, number] => [k === 0 || k === 3 ? -1 : 1, k < 2 ? 1 : -1]
+/** Screen sign of nav marker k: [x, y], y > 0 is up. Order: top-left, top-right, bottom-right, bottom-left, then one below the sigil.
+ *  On a narrow screen the top pair sits lower (clear of the hero hint) and the bottom one drops (clear of the two bottom corners). */
+export const navCorner = (k: number, aspect = 1.6): [number, number] => {
+  const narrow = aspect < 0.8
+  return k === 4 ? [0, narrow ? -1.4 : -1] : [k === 0 || k === 3 ? -1 : 1, k < 2 ? (narrow ? 0.8 : 1) : -1]
+}
 
 /** World half-extent [x, y] of the nav-marker corners: x shrinks with a narrow aspect so the cones keep clear of the screen edge. */
 export const navSpan = (aspect: number): [number, number] => [Math.min(5.4, 8.5 * aspect), 3.3]

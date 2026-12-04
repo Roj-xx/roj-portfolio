@@ -72,6 +72,8 @@ for (const [width, height] of [[390, 844], [360, 640]] as const) {
     await page.locator('.flight section#experience .role').last().click() // longest state: a role's detail open
     check(await measure(page, 'experience'))
     await page.keyboard.press('4')
+    check(await measure(page, 'honours'))
+    await page.keyboard.press('5')
     check(await measure(page, 'contact'))
   })
 }

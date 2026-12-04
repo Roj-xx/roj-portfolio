@@ -22,12 +22,12 @@ test('loading /#projects lands on Projects', async ({ page }) => {
     .toBeLessThan(5)
 })
 
-test('back restores previous chapter after 2 then 4', async ({ page }) => {
+test('back restores previous chapter after 2 then 5', async ({ page }) => {
   await page.goto('/')
   await page.locator('html.lenis').waitFor({ state: 'attached' })
   await page.keyboard.press('2')
   await expect(current(page)).toContainText('Projects')
-  await page.keyboard.press('4')
+  await page.keyboard.press('5')
   await expect(current(page)).toContainText('Contact')
   await page.goBack()
   await expect(current(page)).toContainText('Projects')

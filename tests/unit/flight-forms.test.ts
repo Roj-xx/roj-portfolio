@@ -8,7 +8,7 @@ const depth = (g: { boundingBox: { min: { z: number }; max: { z: number } } | nu
 
 describe('Core forms (sigil stages)', () => {
   it('has one form per stop, each in 0..3', () => {
-    expect(FORM_OF).toHaveLength(5)
+    expect(FORM_OF).toHaveLength(6)
     FORM_OF.forEach((f) => { expect(f).toBeGreaterThanOrEqual(0); expect(f).toBeLessThanOrEqual(3) })
   })
   it('makes four shapes with four edge sets, all non-empty triangle soups', () => {

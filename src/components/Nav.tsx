@@ -37,7 +37,7 @@ export default function Nav() {
             </a>
           </li>
         ))}
-        <li aria-hidden className="hidden text-[var(--line)] sm:block">1–4</li>
+        <li aria-hidden className="hidden text-[var(--line)] sm:block">1–5</li>
       </ul>
       <div className="flex items-center gap-1 sm:gap-3">
         <a href={content.contact.resume} className={`inline-flex min-h-11 items-center rounded px-2 text-[var(--muted)] hover:text-[var(--fg)] ${focus}`}>
