@@ -1,5 +1,5 @@
-.flight { --gold: #ffe9b0; }
-[data-theme="light"] .flight { --gold: #8a5a00; }
+.flight { --gold: #f0c27a; }
+[data-theme="light"] .flight { --gold: #8a5410; }
 .flight .mono { font-family: var(--font-mono); }
 .flight .display { font-family: var(--font-display); }
 .flight .muted { color: var(--muted); }

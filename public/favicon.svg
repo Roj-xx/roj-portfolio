@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <!-- The Core with its gold halo: back of the ring behind the crystal, front arc over it. -->
   <style>
-    .bg{fill:#15121f}.core{fill:#b7a0ff}.lit{fill:#e3dcff}.facet{stroke:#15121f;stroke-opacity:.35}.halo{stroke:#ffe9b0}
-    @media (prefers-color-scheme:light){.bg{fill:#e9eff6}.core{fill:#6b4fd8}.lit{fill:#a996f0}.facet{stroke:#e9eff6;stroke-opacity:.45}.halo{stroke:#c98a1a}}
+    .bg{fill:#14110e}.core{fill:#d9772b}.lit{fill:#f2c898}.facet{stroke:#14110e;stroke-opacity:.35}.halo{stroke:#f0c27a}
+    @media (prefers-color-scheme:light){.bg{fill:#efe8dc}.core{fill:#b4561a}.lit{fill:#d9904f}.facet{stroke:#efe8dc;stroke-opacity:.45}.halo{stroke:#a8641a}}
   </style>
   <rect class="bg" width="32" height="32" rx="7"/>
   <ellipse class="halo" cx="16" cy="16.5" rx="13" ry="4.2" fill="none" stroke-width="1.3" opacity=".55" transform="rotate(-16 16 16.5)"/>
