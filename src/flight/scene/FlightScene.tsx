@@ -48,7 +48,7 @@ function Themed({ theme, lite }: { theme: Theme; lite: boolean }) {
       <fogExp2 attach="fog" args={[pal.fog, 0.03]} />
       <ambientLight intensity={pal.ambient} />
       <directionalLight position={[5, 8, 6]} intensity={1.6} color={pal.sun} />
-      <World pal={pal} />
+      <World pal={pal} lite={lite} />
       <Debris count={lite ? 120 : 420} pal={pal} />
       <Sparks pal={pal} />
       <Comet pal={pal} />

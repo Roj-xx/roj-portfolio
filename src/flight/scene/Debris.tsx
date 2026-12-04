@@ -1,5 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
+import { makeFacet } from './sigil'
 import { Color, Euler, MathUtils, Matrix4, Quaternion, Vector3, type InstancedMesh } from 'three'
 import type { WorldPalette } from '../palette'
 import { frameUp, pathAt, right, STOPS } from '../route'
@@ -13,6 +14,7 @@ export const hover = { onPointerOver: () => { document.body.style.cursor = 'poin
 /** Shards scattered along the whole route; they streak with speed and part around a fine pointer. */
 export default function Debris({ count, pal }: { count: number; pal: WorldPalette }) {
   const mesh = useRef<InstancedMesh>(null)
+  const facet = useMemo(() => makeFacet().scale(5, 5, 5), [])
   const fine = useMemo(() => matchMedia('(pointer: fine)').matches, [])
   const d = useMemo(() => {
     const base = new Float32Array(count * 3), rot = new Float32Array(count * 3), off = new Float32Array(count * 3), s = new Float32Array(count), hid = new Float32Array(count).fill(-99)
@@ -64,9 +66,8 @@ export default function Debris({ count, pal }: { count: number; pal: WorldPalett
     m.instanceMatrix.needsUpdate = true
   })
   return (
-    <instancedMesh ref={mesh} args={[undefined, undefined, count]} frustumCulled={false} {...hover}
+    <instancedMesh ref={mesh} geometry={facet} args={[undefined, undefined, count]} frustumCulled={false} {...hover}
       onClick={(e) => { e.stopPropagation(); if (e.instanceId == null) return; d.hid[e.instanceId] = performance.now() / 1000; spawnSparks(e.point) }}>
-      <octahedronGeometry args={[1, 0]} />
       <meshStandardMaterial flatShading metalness={0.35} roughness={0.35} />
     </instancedMesh>
   )

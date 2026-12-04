@@ -8,6 +8,7 @@ import { getUI, navLabelEls, setUI } from '../store'
 import { corePos } from './Core'
 import { hover } from './Debris'
 import { blendOf, glowTexture, spawnSparks } from './Effects'
+import { makeFacet } from './sigil'
 import { shared } from './Rig'
 
 const clamp = (v: number, a: number, b: number) => MathUtils.clamp(v, a, b)
@@ -17,6 +18,7 @@ const smoother = (u: number) => u * u * u * (u * (u * 6 - 15) + 10)
 
 /** The hero: a belt of clickable debris orbiting the Core and four nav crystals with DOM labels. */
 export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPalette }) {
+  const facet = useMemo(() => makeFacet().scale(5, 5, 5), [])
   const beltRef = useRef<InstancedMesh>(null)
   const navs = useRef<(Mesh | null)[]>([])
   const navGlows = useRef<(Sprite | null)[]>([])
@@ -101,16 +103,14 @@ export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPa
   const blending = blendOf(pal)
   return (
     <>
-      <instancedMesh ref={beltRef} args={[undefined, undefined, BELT]} frustumCulled={false} {...hover}
+      <instancedMesh ref={beltRef} geometry={facet} args={[undefined, undefined, BELT]} frustumCulled={false} {...hover}
         onClick={(e) => { e.stopPropagation(); if (e.instanceId == null) return; d.hid[e.instanceId] = performance.now() / 1000; spawnSparks(e.point) }}>
-        <octahedronGeometry args={[1, 0]} />
         <meshStandardMaterial color={pal.belt} flatShading metalness={0.4} roughness={0.3} />
       </instancedMesh>
       {[0, 1, 2, 3].map((k) => (
-        <mesh key={k} ref={(el) => { navs.current[k] = el }}
+        <mesh key={k} geometry={facet} ref={(el) => { navs.current[k] = el }}
           onPointerOver={() => { hover.onPointerOver(); setUI({ nav: k }) }} onPointerOut={() => { hover.onPointerOut(); setUI({ nav: -1 }) }}
           onClick={(e) => { e.stopPropagation(); spawnSparks(e.object.position, pal.glow, 0.8); goToStop(k + 1) }}>
-          <octahedronGeometry args={[1, 0]} />
           <meshPhysicalMaterial color={pal.nav.color} flatShading roughness={0.06} clearcoat={1} emissive={pal.nav.emissive} emissiveIntensity={1.5} />
         </mesh>
       ))}
