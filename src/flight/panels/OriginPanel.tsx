@@ -5,6 +5,7 @@ import { goToStop } from '../scrollDriver'
 import { projectsUsing } from '../skills'
 import { fx, getUI, setUI, useFlightUI } from '../store'
 import Panel from './Panel'
+import Underline from '../Underline'
 
 const portraitQuery = () => (typeof matchMedia === 'function' ? matchMedia('(max-aspect-ratio: 4/5)') : null) // flight.css portrait layout
 
@@ -29,7 +30,7 @@ export default function OriginPanel() {
   }
   return (
     <Panel chapter={0}>
-      <h1 className="display rv">{content.name}</h1>
+      <h1 className="display rv"><Underline>{content.name}</Underline></h1>
       <p className="muted mono rv">{content.fullName}</p>
       <p className="lead rv">{content.headline}</p>
       <p className="rv">{content.about}</p>

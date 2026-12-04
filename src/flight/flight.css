@@ -18,13 +18,24 @@
 .flight .panel:focus { outline: none; } /* focused on arrival (scrollDriver) so Tab continues inside it; the panel is not a control */
 /* Wide enough that six cards in two rows stay short: the panel then fits a 768 px laptop without shrinking its text. */
 .flight .panel.wide { width: 1100px; padding-block: 28px; }
-/* Reveal: PanelDriver adds `.in` when the camera nears; children marked .rv rise in, staggered. */
+/* Reveal: PanelDriver writes --rv (0..1, scroll-scrubbed; always 1 under reduced motion). Each .rv child's own progress --t is
+   --rv offset by its index --i, so lines rise in a stagger. The kicker and heading stay pinned; cards tilt in via rotate/translate
+   (not transform, which button.card uses for its hover tilt). */
 .flight .panel { transition: opacity .2s linear; will-change: opacity; }
-.flight .panel .rv { opacity: 0; transform: translateY(18px); filter: blur(6px);
-  transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .9s cubic-bezier(.22,1,.36,1), filter .7s; }
-.flight .panel.in .rv { opacity: 1; transform: none; filter: none; }
-.flight .panel.in .rv:nth-child(2) { transition-delay: .08s } .flight .panel.in .rv:nth-child(3) { transition-delay: .16s }
-.flight .panel.in .rv:nth-child(4) { transition-delay: .24s } .flight .panel.in .rv:nth-child(5) { transition-delay: .32s }
+.flight .panel .rv { --t: clamp(0, calc(var(--rv, 1) * 1.7 - var(--i, 0) * 0.14), 1);
+  opacity: var(--t); translate: 0 calc((1 - var(--t)) * 18px); }
+.flight .panel .rv:nth-child(2) { --i: 1 } .flight .panel .rv:nth-child(3) { --i: 2 } .flight .panel .rv:nth-child(4) { --i: 3 }
+.flight .panel .rv:nth-child(5) { --i: 4 } .flight .panel .rv:nth-child(6) { --i: 5 }
+.flight .panel .kicker.rv, .flight .panel h1.rv, .flight .panel h2.rv, .flight .panel .cards.rv { opacity: 1; translate: none; }
+.flight .cards button.card { --t: clamp(0, calc(var(--rv, 1) * 1.8 - var(--i, 0) * 0.12), 1); --s: 1;
+  opacity: var(--t); rotate: calc((1 - var(--t)) * 12deg * var(--s)); translate: 0 calc((1 - var(--t)) * 40px * var(--s)); }
+.flight .cards button.card:nth-child(even) { --s: -1; }
+.flight .cards button.card:nth-child(2) { --i: 1 } .flight .cards button.card:nth-child(3) { --i: 2 } .flight .cards button.card:nth-child(4) { --i: 3 }
+.flight .cards button.card:nth-child(5) { --i: 4 } .flight .cards button.card:nth-child(6) { --i: 5 }
+.flight .underline-wrap { position: relative; display: inline-block; }
+.flight .underline-wrap svg { position: absolute; left: 0; bottom: -.14em; width: 100%; height: .22em; overflow: visible; pointer-events: none; }
+.flight .underline-wrap path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--rv, 1)); }
 .flight .kicker { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin: 0; }
 .flight h1.display { font-size: 120px; line-height: .9; margin: 14px 0 10px; font-weight: 400; }
 .flight h2.display { font-size: 52px; margin: 12px 0 22px; font-weight: 400; }

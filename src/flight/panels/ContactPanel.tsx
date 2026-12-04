@@ -1,12 +1,13 @@
 import { content } from '../../content'
 import { fx } from '../store'
 import Panel from './Panel'
+import Underline from '../Underline'
 
 export default function ContactPanel() {
   const c = content.contact
   return (
     <Panel chapter={3}>
-      <h2 className="display rv">Contact</h2>
+      <h2 className="display rv"><Underline>Contact</Underline></h2>
       <p className="lead rv">{c.blurb}</p>
       <div className="btns rv">
         {/* The Core flashes as the download starts; never delayed or prevented. */}
