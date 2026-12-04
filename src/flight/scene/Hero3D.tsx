@@ -16,7 +16,7 @@ const clamp = (v: number, a: number, b: number) => MathUtils.clamp(v, a, b)
 const labelHalf: number[] = []
 const smoother = (u: number) => u * u * u * (u * (u * 6 - 15) + 10)
 
-/** The hero: a belt of clickable debris orbiting the Core and four nav relic cones with DOM labels. */
+/** The hero: a belt of clickable debris orbiting the Core and five nav markers (sigil facets) with DOM labels. */
 export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPalette }) {
   const facet = useMemo(() => makeFacet().scale(5, 5, 5), [])
   const beltRef = useRef<InstancedMesh>(null)

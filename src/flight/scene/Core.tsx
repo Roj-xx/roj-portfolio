@@ -1,15 +1,18 @@
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
-import { Color, DoubleSide, MathUtils, Vector3, type Group, type LineBasicMaterial, type Mesh, type MeshBasicMaterial, type MeshPhysicalMaterial, type PointLight, type Points, type PointsMaterial, type Sprite, type SpriteMaterial } from 'three'
+import { useEffect, useMemo, useRef } from 'react'
+import { Color, DoubleSide, MathUtils, MeshPhysicalMaterial, Vector3, type Group, type Mesh, type MeshBasicMaterial, type PointLight, type Points, type PointsMaterial, type Sprite, type SpriteMaterial } from 'three'
 import { content } from '../../content'
+import { FORM_OF, type FormId } from '../formLayouts'
+import { blend, poseAt } from '../formMorph'
 import type { WorldPalette } from '../palette'
+import { reducedMotion } from '../reveal'
 import { coreSpot, frameUp, heroFit, LAST, right } from '../route'
 import { goToStop } from '../scrollDriver'
 import { fx, getUI, relicArrived, setUI } from '../store'
 import { makeFacet } from './sigil'
 import { hover } from './Debris'
 import { blendOf, glowTexture, spawnSparks } from './Effects'
-import { FORM_OF, makeForms } from './forms'
+import { makeParts } from './forms'
 import { shared } from './Rig'
 
 const { damp } = MathUtils
@@ -22,17 +25,21 @@ export const corePos = new Vector3()
 
 const SHARDS = Math.min(content.experience.length, 6)
 const stopNow = () => Math.round(clamp(shared.c, 0, LAST))
+/** Sigil units (the mark spans about ±2) to the Core's size. */
+const SCALE = 0.65
+/** How far, in sigil units, a part flies out at the middle of a form change. */
+const SCATTER = 1.4
 
-/** The Core: one shape per stop (same material), edge light, embers at the forge stop, role shards at the experience stop. */
+/** The Core: the sigil's 24 parts, breaking apart and re-forming into each stop's form as you scroll; embers at the forge stop, role shards at the experience stop. */
 export default function Core({ pal }: { pal: WorldPalette }) {
-  const forms = useMemo(makeForms, [])
+  const parts = useMemo(makeParts, [])
+  // One material for all 24 parts: only the arrangement changes between chapters.
+  const mat = useMemo(() => new MeshPhysicalMaterial({ roughness: 0.1, metalness: 0.15, clearcoat: 1 }), [])
+  useEffect(() => () => mat.dispose(), [mat])
   const facet = useMemo(() => makeFacet().scale(3, 3, 3), []) // ~octahedron-sized
   const body = useRef<Group>(null)
-  const formRefs = useRef<(Group | null)[]>([])
-  const mats = useRef<(MeshPhysicalMaterial | null)[]>([])
-  const edgeMats = useRef<(LineBasicMaterial | null)[]>([])
-  const pres = useRef([1, 0, 0, 0])
-  const lastForm = useRef(0)
+  const partRefs = useRef<(Mesh | null)[]>([])
+  const lastForm = useRef<FormId>(FORM_OF[0])
   const light = useRef<PointLight>(null)
   const glow = useRef<Sprite>(null)
   const shock = useRef<Mesh>(null)
@@ -60,39 +67,34 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     fx.pulse = damp(fx.pulse, 0, 4, dt); fx.flash = damp(fx.flash, 0, 2, dt); fx.gold = damp(fx.gold, 0, 1.6, dt)
     b.position.copy(pos); b.position.y += Math.sin(t * 1.1) * 0.12
     corePos.copy(b.position)
-    // Form changes: shrink the old form, grow the new one, burst of light at the swap.
+    // Forms: every part travels from this stop's layout to the next one's, flying apart mid-way. Scroll-driven, so it scrubs both ways; reduced motion swaps at the midpoint with no travel.
+    const still = reducedMotion()
+    const fa = FORM_OF[i], fb = FORM_OF[i + 1], m = still ? (raw < 0.5 ? 0 : 1) : smoother(raw)
+    partRefs.current.forEach((p, k) => {
+      if (!p) return
+      const q = blend(poseAt(fa, k), poseAt(fb, k), m, still ? 0 : SCATTER, k)
+      p.position.set(...q.p); p.rotation.set(...q.r); p.scale.set(...q.s)
+    })
+    const weight = (f: FormId) => (fa === f ? 1 - m : 0) + (fb === f ? m : 0)
     const form = FORM_OF[stopNow()]
     if (form !== lastForm.current) { lastForm.current = form; fx.pulse = 1; spawnSparks(corePos, pal.glow, 0.8) }
     split.current = damp(split.current, u.split && SHARDS > 1 && Math.abs(shared.c - 3) < 0.5 ? 1 : 0, 4, dt)
     const hero = shared.hero
-    const base = (1 + fx.pulse * 0.22) * (1 + hero * 0.55) * (1 - hero * (1 - heroFit(portrait)))
-    formRefs.current.forEach((g, k) => {
-      if (!g) return
-      pres.current[k] = damp(pres.current[k], k === form ? 1 : 0, 5, dt)
-      const pr = pres.current[k]
-      g.visible = pr > 0.01
-      g.scale.setScalar(base * pr * (k === 0 ? 1 - hero : 1) * (k === 2 ? 1 - split.current * 0.4 : 1))
-    })
+    // At the hero the hero sigil (HeroShards) stands in, so the Core grows in as the hero fades.
+    const size = SCALE * (1 + fx.pulse * 0.22) * (1 + hero * 0.55) * (1 - hero * (1 - heroFit(portrait))) * (1 - hero) * (1 - split.current * 0.4)
+    b.scale.setScalar(size); b.visible = size > 0.001
     // Face the camera, then a bounded sway (never past 0.45 rad), so the sigil's letters never turn edge-on.
     sway.current += dt * (0.3 + shared.speed * 0.02)
     b.lookAt(state.camera.position)
     b.rotateY(0.45 * Math.sin(sway.current)); b.rotateX(0.12 * Math.sin(t * 0.4))
-    // Light: seams breathe on the stone, edges run hot in the Forge.
     const breathe = 0.5 + 0.5 * Math.sin(t * 2.2)
-    edgeMats.current.forEach((m, k) => {
-      if (!m) return
-      m.color.set(k === 1 ? pal.forge.edge : pal.edge).lerp(gold, Math.max(fx.gold, u.whole ? 1 : 0))
-      m.opacity = pres.current[k] * (k === 0 ? 0.45 + breathe * 0.55 : k === 1 ? 0.55 + 0.45 * Math.sin(t * 5) ** 2 : 0.35)
-    })
-    mats.current.forEach((m) => {
-      if (!m) return
-      m.emissiveIntensity = (u.whole ? 0.8 : 0.35) + fx.flash * 2.5 + fx.pulse * 0.8 + fx.gold * 1.5 + hero * 0.3
-      m.emissive.set(pal.core.emissive).lerp(gold, Math.max(fx.gold * 0.8, u.whole ? 0.5 : 0))
-    })
+    mat.color.set(pal.core.color); mat.transmission = pal.core.transmission; mat.thickness = pal.core.thickness
+    mat.emissiveIntensity = (u.whole ? 0.8 : 0.35) + fx.flash * 2.5 + fx.pulse * 0.8 + fx.gold * 1.5 + hero * 0.3
+    mat.emissive.set(pal.core.emissive).lerp(gold, Math.max(fx.gold * 0.8, u.whole ? 0.5 : 0))
     const gl = glow.current
     if (gl) {
       gl.position.copy(corePos).addScaledVector(shared.fwd, 0.5)
-      gl.scale.setScalar((5 + hero * 6 + fx.flash * 6 + fx.gold * 7 + breathe * hero) * (pres.current[3] * 0.25 + 1))
+      gl.scale.setScalar((5 + hero * 6 + fx.flash * 6 + fx.gold * 7 + breathe * hero) * (weight('seal') * 0.25 + 1))
       const gm = gl.material as SpriteMaterial
       gm.color.set(pal.edge).lerp(gold, Math.max(fx.gold, u.whole ? 0.7 : 0))
       gm.opacity = (0.25 + hero * 0.25 + fx.pulse * 0.2 + fx.gold * 0.4) * pal.glowOpacity
@@ -114,14 +116,15 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     // Forge embers: sparks rising and orbiting the sigil.
     const em = embers.current
     if (em) {
-      em.visible = pres.current[1] > 0.05
+      const forge = weight(FORM_OF[2])
+      em.visible = forge > 0.05
       if (em.visible) {
         emberData.ph.forEach((ph, k) => {
           const life = (t * 0.35 + ph[2]) % 1, a = ph[0] + t * 0.8
           emberData.a.set([corePos.x + Math.cos(a) * ph[1], corePos.y - 1.2 + life * 3.4, corePos.z + Math.sin(a) * ph[1]], k * 3)
         })
         em.geometry.attributes.position.needsUpdate = true
-        ;(em.material as PointsMaterial).opacity = pres.current[1]
+        ;(em.material as PointsMaterial).opacity = forge
       }
     }
     // Experience stop: one orbiting shard per role.
@@ -157,18 +160,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
   return (
     <>
       <group ref={body} {...hover} onClick={(e) => { e.stopPropagation(); onCore() }}>
-        {forms.geos.map((g, k) => (
-          <group key={k} ref={(el) => { formRefs.current[k] = el }} visible={k === 0}>
-            <mesh geometry={g}>
-              {/* One material for every form: only the shape changes between chapters. */}
-              <meshPhysicalMaterial ref={(el) => { mats.current[k] = el }} color={pal.core.color} flatShading roughness={0.1} metalness={0.15} clearcoat={1}
-                emissive={pal.core.emissive} emissiveIntensity={0.35} transmission={pal.core.transmission} thickness={pal.core.thickness} />
-            </mesh>
-            <lineSegments geometry={forms.edges[k]} scale={1.005}>
-              <lineBasicMaterial ref={(el) => { edgeMats.current[k] = el }} color={pal.edge} transparent opacity={0.6} fog={false} />
-            </lineSegments>
-          </group>
-        ))}
+        {parts.map((g, k) => <mesh key={k} ref={(el) => { partRefs.current[k] = el }} geometry={g} material={mat} />)}
       </group>
       <sprite ref={glow}>
         <spriteMaterial map={glowTexture} transparent depthWrite={false} blending={blending} fog={false} />

@@ -1,5 +1,5 @@
 import { ExtrudeGeometry, Shape, Vector2, type BufferGeometry } from 'three'
-import { LETTER_HALF, SIGIL_LETTERS, SIGIL_PATH } from '../sigilData'
+import { LETTER_HALF, SIGIL_PATH, SIGIL_SEGMENTS } from '../sigilData'
 
 export { SIGIL_LETTERS, SIGIL_PATH, sigilSvgPath } from '../sigilData'
 
@@ -17,17 +17,7 @@ function segment([ax, ay]: Pt, [bx, by]: Pt, depth: number) {
 
 /** Hero silhouette: the sigil, a solid cross plus one prism per letter stroke, so the shards read as pieces. Centred, front +z, non-indexed. */
 export function makeSigil(depth = 0.5): BufferGeometry[] {
-  const parts = [extrude(SIGIL_PATH, depth)]
-  const seen = new Set<string>()
-  for (const pts of Object.values(SIGIL_LETTERS)) {
-    for (let i = 1; i < pts.length; i++) {
-      const a = pts[i - 1].join(), b = pts[i].join()
-      if (seen.has(a + '|' + b) || seen.has(b + '|' + a)) continue // retraced stroke, already built
-      seen.add(a + '|' + b)
-      parts.push(segment(pts[i - 1], pts[i], depth))
-    }
-  }
-  return parts
+  return [extrude(SIGIL_PATH, depth), ...SIGIL_SEGMENTS.map(([a, b]) => segment(a, b, depth))]
 }
 
 /** A small spearhead prism, the same flared tip as the sigil's arms, for debris, nav markers and relics. */
