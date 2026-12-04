@@ -1,7 +1,7 @@
-import { Box3, Vector3 } from 'three'
+import { Box3, Euler, Matrix4, Quaternion, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import { FORM_OF, LAYOUTS, type FormId } from '../../src/flight/formLayouts'
-import { blend, poseAt, scatter } from '../../src/flight/formMorph'
+import { blend, blendInto, newPose, poseAt, scatter } from '../../src/flight/formMorph'
 import { STOPS } from '../../src/flight/route'
 import { makeSigil } from '../../src/flight/scene/sigil'
 
@@ -36,6 +36,45 @@ describe('form layouts', () => {
     const moved = LAYOUTS.seal.slice(1).filter((q, k) => dist(q.p, LAYOUTS.whole[k + 1].p) > 0.2)
     expect(moved.length).toBeGreaterThan(18)
   })
+
+  // Every stop's Core spot was laid out around the whole mark: no form may outgrow its footprint on screen, and depth stays within what the sway can swing into view.
+  const parts = makeSigil().map((g) => g.center())
+  const boxOf = (id: FormId) => {
+    const box = new Box3()
+    LAYOUTS[id].forEach(({ p, r, s }, k) => {
+      const m = new Matrix4().compose(new Vector3(...p), new Quaternion().setFromEuler(new Euler(...r)), new Vector3(...s))
+      box.union(new Box3().setFromBufferAttribute(parts[k].clone().applyMatrix4(m).attributes.position as never))
+    })
+    return box
+  }
+  const safe = boxOf('whole').expandByScalar(0.1)
+  for (const id of IDS) {
+    it(`${id} stays inside the whole mark's panel-safe box (on screen; depth only within the sway's reach)`, () => {
+      const box = boxOf(id)
+      expect(box.min.x).toBeGreaterThanOrEqual(safe.min.x); expect(box.max.x).toBeLessThanOrEqual(safe.max.x)
+      expect(box.min.y).toBeGreaterThanOrEqual(safe.min.y); expect(box.max.y).toBeLessThanOrEqual(safe.max.y)
+      expect(Math.max(-box.min.z, box.max.z)).toBeLessThanOrEqual(1)
+    })
+    it(`${id} puts no two parts in the same pose`, () => {
+      const q = LAYOUTS[id]
+      for (let i = 0; i < q.length; i++) for (let j = i + 1; j < q.length; j++) {
+        const same = dist(q[i].p, q[j].p) < 1e-3 && dist(q[i].r, q[j].r) < 1e-3 && dist(q[i].s, q[j].s) < 1e-3
+        expect(same, `${id}: parts ${i} and ${j}`).toBe(false)
+      }
+    })
+  }
+  it('tome and anvil are their own shapes, not the mark', () => {
+    for (const id of ['tome', 'anvil'] as const) expect(LAYOUTS[id].slice(1).filter((q, k) => dist(q.p, LAYOUTS.whole[k + 1].p) > 0.2).length).toBeGreaterThan(18)
+  })
+  it('tome is a book lying open (wider than tall), anvil is wider at the face than at the waist', () => {
+    const t = boxOf('tome').getSize(new Vector3())
+    expect(t.x).toBeGreaterThan(t.y)
+    const a = LAYOUTS.anvil.slice(1), xs = (lo: number, hi: number) => a.filter((q) => q.p[1] > lo && q.p[1] < hi).map((q) => Math.abs(q.p[0] - LAYOUTS.anvil[0].p[0]))
+    expect(Math.max(...xs(0.6, 1.2))).toBeGreaterThan(Math.max(...xs(-0.4, 0.4)) + 0.5)
+  })
+  it('no part turns more than a quarter turn in z between neighbouring stops', () => {
+    for (let i = 1; i < FORM_OF.length; i++) LAYOUTS[FORM_OF[i]].forEach((q, k) => expect(Math.abs(q.r[2] - LAYOUTS[FORM_OF[i - 1]][k].r[2])).toBeLessThanOrEqual(Math.PI / 2 + 1e-9))
+  })
 })
 
 describe('form morph', () => {
@@ -49,6 +88,11 @@ describe('form morph', () => {
     expect(off(0.5)).toBeGreaterThan(off(0.25))
     expect(off(0.5)).toBeGreaterThan(off(0.75))
     expect(off(0.5)).toBeGreaterThan(0.5)
+  })
+  it('blendInto writes the same pose as blend into the given object', () => {
+    const out = newPose()
+    expect(blendInto(out, a, b, 0.3, 2, 5)).toBe(out)
+    expect(out).toEqual(blend(a, b, 0.3, 2, 5))
   })
   it('scatter is deterministic per part and zero at zero amount', () => {
     expect(scatter(7, 1.5)).toEqual(scatter(7, 1.5))

@@ -1,8 +1,6 @@
 import { ExtrudeGeometry, Shape, Vector2, type BufferGeometry } from 'three'
 import { LETTER_HALF, SIGIL_PATH, SIGIL_SEGMENTS } from '../sigilData'
 
-export { SIGIL_LETTERS, SIGIL_PATH, sigilSvgPath } from '../sigilData'
-
 type Pt = readonly [number, number]
 
 // shortcut: no bevel (the brief asked bevelSegments: 1), since a bevel triples side triangles and the sigil must stay under 400; add it back only if letters get fewer segments.

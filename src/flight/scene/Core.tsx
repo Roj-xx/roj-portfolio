@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { Color, DoubleSide, MathUtils, MeshPhysicalMaterial, Vector3, type Group, type Mesh, type MeshBasicMaterial, type PointLight, type Points, type PointsMaterial, type Sprite, type SpriteMaterial } from 'three'
 import { content } from '../../content'
 import { FORM_OF, type FormId } from '../formLayouts'
-import { blend, poseAt } from '../formMorph'
+import { blendInto, newPose, poseAt } from '../formMorph'
 import type { WorldPalette } from '../palette'
 import { reducedMotion } from '../reveal'
 import { coreSpot, frameUp, heroFit, LAST, right } from '../route'
@@ -27,8 +27,8 @@ const SHARDS = Math.min(content.experience.length, 6)
 const stopNow = () => Math.round(clamp(shared.c, 0, LAST))
 /** Sigil units (the mark spans about ±2) to the Core's size. */
 const SCALE = 0.65
-/** How far, in sigil units, a part flies out at the middle of a form change. */
-const SCATTER = 1.4
+/** How far, in sigil units, a part flies out at the middle of a form change: reads as breaking apart, stays clear of the rail and panel. */
+const SCATTER = 0.8
 
 /** The Core: the sigil's 24 parts, breaking apart and re-forming into each stop's form as you scroll; embers at the forge stop, role shards at the experience stop. */
 export default function Core({ pal }: { pal: WorldPalette }) {
@@ -39,6 +39,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
   const facet = useMemo(() => makeFacet().scale(3, 3, 3), []) // ~octahedron-sized
   const body = useRef<Group>(null)
   const partRefs = useRef<(Mesh | null)[]>([])
+  const poses = useMemo(() => parts.map(newPose), [parts])
   const lastForm = useRef<FormId>(FORM_OF[0])
   const light = useRef<PointLight>(null)
   const glow = useRef<Sprite>(null)
@@ -72,8 +73,8 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     const fa = FORM_OF[i], fb = FORM_OF[i + 1], m = still ? (raw < 0.5 ? 0 : 1) : smoother(raw)
     partRefs.current.forEach((p, k) => {
       if (!p) return
-      const q = blend(poseAt(fa, k), poseAt(fb, k), m, still ? 0 : SCATTER, k)
-      p.position.set(...q.p); p.rotation.set(...q.r); p.scale.set(...q.s)
+      const q = blendInto(poses[k], poseAt(fa, k), poseAt(fb, k), m, still ? 0 : SCATTER, k)
+      p.position.set(q.p[0], q.p[1], q.p[2]); p.rotation.set(q.r[0], q.r[1], q.r[2]); p.scale.set(q.s[0], q.s[1], q.s[2])
     })
     const weight = (f: FormId) => (fa === f ? 1 - m : 0) + (fb === f ? m : 0)
     const form = FORM_OF[stopNow()]
@@ -113,22 +114,25 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     }
     ring(shock.current, fx.flash, 4.5)
     ring(goldShock.current, fx.gold, 5.5)
-    // Forge embers: sparks rising and orbiting the sigil.
+    // Forge embers: sparks rising behind the anvil (never in front of it, so they don't cover it), swinging side to side.
+    const rr = right(shared.fwd), uu = frameUp(shared.fwd)
     const em = embers.current
     if (em) {
-      const forge = weight(FORM_OF[2])
+      const forge = weight('anvil')
       em.visible = forge > 0.05
       if (em.visible) {
         emberData.ph.forEach((ph, k) => {
           const life = (t * 0.35 + ph[2]) % 1, a = ph[0] + t * 0.8
-          emberData.a.set([corePos.x + Math.cos(a) * ph[1], corePos.y - 1.2 + life * 3.4, corePos.z + Math.sin(a) * ph[1]], k * 3)
+          const x = Math.cos(a) * ph[1], y = life * 3.4 - 1.2, back = 0.9 + Math.abs(Math.sin(a)) * ph[1] * 0.6
+          emberData.a[k * 3] = corePos.x + rr.x * x + uu.x * y + shared.fwd.x * back
+          emberData.a[k * 3 + 1] = corePos.y + rr.y * x + uu.y * y + shared.fwd.y * back
+          emberData.a[k * 3 + 2] = corePos.z + rr.z * x + uu.z * y + shared.fwd.z * back
         })
         em.geometry.attributes.position.needsUpdate = true
         ;(em.material as PointsMaterial).opacity = forge
       }
     }
     // Experience stop: one orbiting shard per role.
-    const rr = right(shared.fwd), uu = frameUp(shared.fwd)
     shards.current.forEach((s, k) => {
       if (!s) return
       s.visible = split.current > 0.02

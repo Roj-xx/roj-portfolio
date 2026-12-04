@@ -5,18 +5,29 @@ const hash = (i: number, k: number) => { const s = Math.sin(i * 12.9898 + k * 78
 
 export const poseAt = (form: FormId, k: number): PartPose => LAYOUTS[form][k]
 
-/** Part k's break-apart offset: outward from its home in the mark, jittered per part, with some depth. Same every call. */
-export function scatter(k: number, amount: number): [number, number, number] {
+/** Each part's break-apart direction at unit amount: outward from its home in the mark, jittered per part, with some depth. Fixed once. */
+const DIRS = LAYOUTS.whole.map((_, k) => {
   const [hx, hy] = LAYOUTS.whole[k].p, r = Math.hypot(hx, hy) || 1
   const x = hx / r + (hash(k, 1) - 0.5) * 0.8, y = hy / r + (hash(k, 2) - 0.5) * 0.8, z = (hash(k, 3) - 0.5) * 1.2
-  const m = (amount * (0.6 + 0.4 * hash(k, 4))) / (Math.hypot(x, y, z) || 1)
-  return [x * m, y * m, z * m]
+  const m = (0.6 + 0.4 * hash(k, 4)) / (Math.hypot(x, y, z) || 1)
+  return [x * m, y * m, z * m] as const
+})
+
+/** Part k's break-apart offset at this amount. Same every call. */
+export const scatter = (k: number, amount: number): [number, number, number] => [DIRS[k][0] * amount, DIRS[k][1] * amount, DIRS[k][2] * amount]
+
+/** a → b at u in 0..1 written into out (no allocation: the Core calls this 24 times a frame), part k pushed out by its scatter, peaking at u = 0.5 and exactly zero at both ends. */
+export function blendInto(out: PartPose, a: PartPose, b: PartPose, u: number, scatterAmt: number, k: number): PartPose {
+  const off = scatterAmt * 4 * u * (1 - u)
+  for (let i = 0; i < 3; i++) {
+    out.p[i] = a.p[i] * (1 - u) + b.p[i] * u + DIRS[k][i] * off
+    out.r[i] = a.r[i] * (1 - u) + b.r[i] * u
+    out.s[i] = a.s[i] * (1 - u) + b.s[i] * u
+  }
+  return out
 }
 
-const mix = (a: readonly number[], b: readonly number[], u: number) => a.map((v, i) => v * (1 - u) + b[i] * u) as [number, number, number]
+export const newPose = (): PartPose => ({ p: [0, 0, 0], r: [0, 0, 0], s: [1, 1, 1] })
 
-/** a → b at u in 0..1, part k pushed out by its scatter, peaking at u = 0.5 and exactly zero at both ends. */
-export function blend(a: PartPose, b: PartPose, u: number, scatterAmt: number, k: number): PartPose {
-  const p = mix(a.p, b.p, u), off = scatter(k, scatterAmt * 4 * u * (1 - u))
-  return { p: [p[0] + off[0], p[1] + off[1], p[2] + off[2]], r: mix(a.r, b.r, u), s: mix(a.s, b.s, u) }
-}
+/** blendInto a fresh pose. */
+export const blend = (a: PartPose, b: PartPose, u: number, scatterAmt: number, k: number): PartPose => blendInto(newPose(), a, b, u, scatterAmt, k)
