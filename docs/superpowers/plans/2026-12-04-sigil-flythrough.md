@@ -204,6 +204,24 @@
 
 ---
 
+### Task 10: Flat-page Core and loading silhouette become the sigil (added mid-run; run it BEFORE Task 9)
+
+Why (controller ruling): Roj asked for every 3D object in every scene to fit the page. The flat fallback page (`src/core/CoreScene.tsx`, the 3D Core on the flat page) and the static loading silhouette (`src/core/Silhouette.tsx`, also shown by flight while the 3D chunk loads) still draw the old purple crystal Core.
+
+**Files:**
+- Modify: `src/core/Silhouette.tsx` (entry chunk: NO three import; may import `src/flight/sigilData.ts`), `src/core/CoreScene.tsx` (lazy chunk; may import `src/flight/scene/sigil.ts`), `src/easterEggs.ts` (console colour only), tests that reference the changed exports.
+- Test: `tests/unit/static-hero.test.ts` and any existing silhouette/core tests; add `tests/unit/core-sigil.test.ts` if there is a pure function to test.
+
+**Interfaces:**
+- Consumes: `sigilCrossD()`, `sigilLettersD()`, `LETTER_HALF` from `sigilData.ts`; `makeSigil(depth)` from `scene/sigil.ts`; `corePlacement(w, h)` and `POSE` stay as they are.
+- Produces: `Silhouette` keeps its props and `corePlacement` signature; it draws the sigil (cross outline filled in copper `var(--accent)` or the existing core colour variable, letters stroked) instead of the icosahedron. `CoreScene` keeps its chapter-driven animation (`coreStateAt`), click Easter egg and props, but renders `mergeGeometries(makeSigil(depth))` per chapter stage instead of rough stone / crystal forms, in the ink-and-copper palette (replace every violet-tinted hex such as `#ece6ff`, `#b3a0f0`, `#a796e8`, `#c9bbff`, `#d2c6ff`, `#0e0c15`, `#9a9cb8` with warm ink/paper/copper equivalents; copper accent `#d9772b` dark / `#b4561a` light).
+
+- [ ] **Step 1:** grep every consumer of `ICO_FACES`, `ROUGH_CORNERS`, `POSE` and `Silhouette`; list them in the report; remove exports that become unused.
+- [ ] **Step 2: Write failing tests** for whatever is pure (e.g. a `sigilSilhouette` helper or the `Silhouette` render: renders an `svg` with one `path` that contains the cross outline and the four letter subpaths, and no `<polygon>` icosahedron faces).
+- [ ] **Step 3: Implement** the Silhouette and CoreScene changes; keep the entry chunk free of three (`npm run test:bundle` must pass) and keep the quiet-gate / mount behaviour untouched.
+- [ ] **Step 4: Verify** `npx vitest run`, `npx tsc -b`, `npm run test:bundle`, and in the browser the flat page (`?mode=flat`) at the hero and each chapter plus the flight loading state; screenshots viewed; no console errors.
+- [ ] **Step 5: Commit** `feat: flat-page Core and loading silhouette are the sigil`.
+
 ## Self-review notes
 
 - Spec coverage: sigil (T2), hero (T2), Core stages (T3), debris/nav/relics/gates/stars (T4), palette (T1), ink route (T7), panel text/cards/underlines (T5), wipe and loader (T6), signature and sign-off (T8), flat-page sigil (T8), reduced motion/lite (T5-T7), cleanup (T9).
