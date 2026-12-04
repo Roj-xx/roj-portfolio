@@ -6,6 +6,7 @@ import type { WorldPalette } from '../palette'
 import { coreSpot, frameUp, heroFit, LAST, right } from '../route'
 import { goToStop } from '../scrollDriver'
 import { fx, getUI, relicArrived, setUI } from '../store'
+import { makeFacet } from './sigil'
 import { hover } from './Debris'
 import { blendOf, glowTexture, spawnSparks } from './Effects'
 import { FORM_OF, makeForms } from './forms'
@@ -25,6 +26,7 @@ const stopNow = () => Math.round(clamp(shared.c, 0, LAST))
 /** The Core: one shape per stop (same material), edge light, embers at the forge stop, role shards at the experience stop. */
 export default function Core({ pal }: { pal: WorldPalette }) {
   const forms = useMemo(makeForms, [])
+  const facet = useMemo(() => makeFacet().scale(3, 3, 3), []) // ~octahedron-sized
   const body = useRef<Group>(null)
   const formRefs = useRef<(Group | null)[]>([])
   const mats = useRef<(MeshPhysicalMaterial | null)[]>([])
@@ -72,7 +74,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
       g.scale.setScalar(base * pr * (k === 0 ? 1 - hero : 1) * (k === 2 ? 1 - split.current * 0.4 : 1))
     })
     // Face the camera, then a bounded sway (never past 0.45 rad), so the sigil's letters never turn edge-on.
-    sway.current += dt * (0.3 + shared.speed * 0.02 + fx.pulse * 3)
+    sway.current += dt * (0.3 + shared.speed * 0.02)
     b.lookAt(state.camera.position)
     b.rotateY(0.45 * Math.sin(sway.current)); b.rotateX(0.12 * Math.sin(t * 0.4))
     // Light: seams breathe on the stone, edges run hot in the Forge.
@@ -177,13 +179,13 @@ export default function Core({ pal }: { pal: WorldPalette }) {
       </points>
       {Array.from({ length: SHARDS }, (_, k) => (
         <mesh key={k} ref={(el) => { shards.current[k] = el }} visible={false} {...hover} onClick={(e) => { e.stopPropagation(); setUI({ role: k }); fx.pulse = 0.5 }}>
-          <octahedronGeometry args={[1, 0]} />
+          <primitive object={facet} attach="geometry" />
           <meshPhysicalMaterial color={pal.shard.color} flatShading roughness={0.15} clearcoat={1} emissive={pal.shard.emissive} emissiveIntensity={0.6} />
         </mesh>
       ))}
       {[0, 1, 2, 3].map((k) => (
         <mesh key={k} ref={(el) => { sats.current[k] = el }} visible={false}>
-          <octahedronGeometry args={[1, 0]} />
+          <primitive object={facet} attach="geometry" />
           <meshBasicMaterial color={pal.gold} fog={false} />
         </mesh>
       ))}

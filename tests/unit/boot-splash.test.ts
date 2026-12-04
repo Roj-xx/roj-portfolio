@@ -24,17 +24,26 @@ describe('dismissBoot', () => {
   })
   afterEach(() => vi.restoreAllMocks())
 
-  it('fades then removes a splash that had become visible', () => {
-    vi.spyOn(performance, 'now').mockReturnValue(2000)
+  const opacity = (o: string) => vi.spyOn(window, 'getComputedStyle').mockReturnValue({ opacity: o } as CSSStyleDeclaration)
+
+  it('pins the current opacity, fades, then removes a splash that had become visible', () => {
+    opacity('0.6')
     dismissBoot()
     dismissBoot()
-    expect(document.getElementById('boot')?.classList.contains('boot-out')).toBe(true)
+    const el = document.getElementById('boot')!
+    expect(el.classList.contains('boot-out')).toBe(true)
+    expect(el.style.opacity).toBe('0.6')
     vi.advanceTimersByTime(300)
     expect(document.getElementById('boot')).toBeNull()
   })
-  it('removes immediately on a fast load', () => {
-    vi.spyOn(performance, 'now').mockReturnValue(100)
+  it('removes immediately while the splash is still (nearly) invisible', () => {
+    opacity('0.02')
     dismissBoot()
+    expect(document.getElementById('boot')).toBeNull()
+  })
+  it('index.html fail-safe removes a stuck splash after 10s', () => {
+    new Function(/<script>(setTimeout\(function\(\)\{var b=.*?)<\/script>/.exec(html)![1])()
+    vi.advanceTimersByTime(10000)
     expect(document.getElementById('boot')).toBeNull()
   })
   it('is a no-op when missing', () => {

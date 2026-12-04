@@ -27,7 +27,7 @@
 .flight .panel .rv:nth-child(2) { --i: 1 } .flight .panel .rv:nth-child(3) { --i: 2 } .flight .panel .rv:nth-child(4) { --i: 3 }
 .flight .panel .rv:nth-child(5) { --i: 4 } .flight .panel .rv:nth-child(6) { --i: 5 }
 .flight .panel .kicker.rv, .flight .panel h1.rv, .flight .panel h2.rv, .flight .panel .cards.rv { opacity: 1; translate: none; }
-.flight .cards button.card { --t: clamp(0, calc(var(--rv, 1) * 1.8 - var(--i, 0) * 0.12), 1); --s: 1;
+.flight .cards button.card { --i: 0; --t: clamp(0, calc(var(--rv, 1) * 1.8 - var(--i, 0) * 0.12), 1); --s: 1;
   opacity: var(--t); rotate: calc((1 - var(--t)) * 12deg * var(--s)); translate: 0 calc((1 - var(--t)) * 40px * var(--s)); }
 .flight .cards button.card:nth-child(even) { --s: -1; }
 .flight .cards button.card:nth-child(2) { --i: 1 } .flight .cards button.card:nth-child(3) { --i: 2 } .flight .cards button.card:nth-child(4) { --i: 3 }
