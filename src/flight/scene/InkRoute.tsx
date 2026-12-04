@@ -10,10 +10,13 @@ const N = 240 // route samples
 const SIDES = 6 // tube cross-section
 const R0 = 0.02, R1 = 0.12 // radius at the hero, at the last stop
 const AHEAD = 0.7 // the ink runs this far (in stops) in front of the camera
-const DROP = 1.6 // the camera rides the route itself, so the line runs this far below it, never around the lens
+const DROP = 3 // the camera rides the route itself, so the line runs this far below it: clear of the lens, the parked panels and the Core
+/** Index count to draw for m inked points: whole segments (SIDES*6 indices each) only. */
+export const segIndices = (m: number, sides: number) => Math.max(0, m - 1) * sides * 6
 
 /** A tube whose radius grows along the route: one ring of SIDES vertices per route point. */
-function taperedTube(pts: Vector3[]) {
+export function taperedTube(pts: Vector3[]) {
+  const N = pts.length
   const pos: number[] = [], idx: number[] = []
   const t = new Vector3(), a = new Vector3(), b = new Vector3()
   pts.forEach((p, k) => {
@@ -28,7 +31,7 @@ function taperedTube(pts: Vector3[]) {
     if (k < N - 1)
       for (let s = 0; s < SIDES; s++) {
         const i = k * SIDES + s, j = k * SIDES + ((s + 1) % SIDES)
-        idx.push(i, i + SIDES, j, j, i + SIDES, j + SIDES)
+        idx.push(i, j, i + SIDES, j, j + SIDES, i + SIDES)
       }
   })
   return new BufferGeometry().setAttribute('position', new Float32BufferAttribute(pos, 3)).setIndex(idx)
@@ -38,12 +41,12 @@ function taperedTube(pts: Vector3[]) {
 export default function InkRoute({ pal, lite }: { pal: WorldPalette; lite: boolean }) {
   const obj = useMemo(() => {
     const pts = routePoints(N).map((p) => p.setY(p.y - DROP))
-    if (lite) return new Line(new BufferGeometry().setFromPoints(pts), new LineBasicMaterial({ color: pal.ink }))
-    return new Mesh(taperedTube(pts), new MeshBasicMaterial({ color: pal.ink, toneMapped: false }))
+    const o = lite ? new Line(new BufferGeometry().setFromPoints(pts), new LineBasicMaterial({ color: pal.ink })) : new Mesh(taperedTube(pts), new MeshBasicMaterial({ color: pal.ink, toneMapped: false }))
+    o.raycast = () => {} // never hides or steals a panel click
+    o.frustumCulled = false
+    return o
     // eslint-disable-next-line react-hooks/exhaustive-deps -- colour is applied in the effect below
   }, [lite])
-  obj.raycast = () => {} // never hides or steals a panel click
-  obj.frustumCulled = false
   const shown = useRef(-1)
   useEffect(() => {
     shown.current = -1 // new object (tier switch) needs its draw range set again
@@ -56,7 +59,7 @@ export default function InkRoute({ pal, lite }: { pal: WorldPalette; lite: boole
     if (m === shown.current) return
     shown.current = m
     // Lite: vertices. Full: whole segments only (a segment is SIDES*6 indices), so a partial one never shows.
-    obj.geometry.setDrawRange(0, lite ? m : Math.max(0, m - 1) * SIDES * 6)
+    obj.geometry.setDrawRange(0, lite ? m : segIndices(m, SIDES))
   })
   return <primitive object={obj} />
 }
