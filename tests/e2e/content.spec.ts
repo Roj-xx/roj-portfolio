@@ -3,7 +3,7 @@ import { content } from '../../src/content'
 
 test('hero: Touch the mark. visible within 1000ms of domcontentloaded; name is the Origin h1', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' })
-  await expect(page.getByText('Touch the Core.')).toBeVisible({ timeout: 1000 })
+  await expect(page.getByText('Touch the mark.')).toBeVisible({ timeout: 1000 })
   await expect(page.locator('h1')).toHaveText('Roj')
   await expect(page.getByText('Genroj Louise Laguna').first()).toBeAttached()
 })
