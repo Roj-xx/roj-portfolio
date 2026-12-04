@@ -170,3 +170,23 @@ test('before the scene is ready: a silhouette Core and a skip link that lands fo
   await expect(page.locator('[data-testid=core-silhouette]')).toBeHidden()
   await expect.poll(() => page.evaluate(() => document.activeElement?.id), { timeout: 15000, message: 'the arrived panel takes focus' }).toBe('origin')
 })
+
+for (const [width, height] of [[1440, 900], [1280, 720], [390, 844], [360, 740]] as const) {
+  test(`hero nav labels stay on screen and clear of the sigil at ${width}×${height}`, async ({ page }) => {
+    test.setTimeout(60000)
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await ready(page)
+    const labels = page.locator('.flight .navlabel')
+    await expect.poll(() => labels.evaluateAll((els) => els.every((e) => Number((e as HTMLElement).style.opacity) > 0.99)), { timeout: 15000 }).toBe(true)
+    await page.waitForTimeout(1500) // let the corner drift cover its range
+    const boxes = await labels.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom } }))
+    // The sigil sits at the screen centre; ~0.2 of the short side is a slightly generous half-extent.
+    const hx = Math.min(width, height) * 0.2, cx = width / 2, cy = height / 2
+    for (const b of boxes) {
+      expect(b.l).toBeGreaterThanOrEqual(0); expect(b.t).toBeGreaterThanOrEqual(0)
+      expect(b.r).toBeLessThanOrEqual(width); expect(b.b).toBeLessThanOrEqual(height)
+      expect(b.r < cx - hx || b.l > cx + hx || b.b < cy - hx || b.t > cy + hx).toBe(true)
+    }
+  })
+}

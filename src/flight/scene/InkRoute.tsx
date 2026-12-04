@@ -6,7 +6,15 @@ import { inkDraw, routePoints } from '../route'
 import { reducedMotion } from '../reveal'
 import { shared } from './Rig'
 
-const INPUTS = ['keydown', 'wheel', 'touchmove', 'pointerdown', 'scroll'] as const
+// No 'scroll': hash and deep-link scroll restoration fires it at load without any visitor input.
+const INPUTS = ['keydown', 'wheel', 'touchmove', 'pointerdown'] as const
+/** Calls cb once on the first visitor input; returns the unsubscribe. */
+export function onFirstInput(cb: () => void, target: Window = window) {
+  const go = () => { cb(); off() }
+  const off = () => INPUTS.forEach((e) => target.removeEventListener(e, go, { capture: true }))
+  INPUTS.forEach((e) => target.addEventListener(e, go, { capture: true, passive: true }))
+  return off
+}
 const N = 240 // route samples
 const SIDES = 6 // tube cross-section
 const R0 = 0.02, R1 = 0.12 // radius at the hero, at the last stop
@@ -60,11 +68,7 @@ export default function InkRoute({ pal, lite }: { pal: WorldPalette; lite: boole
   const still = useRef(reducedMotion())
   // The line stays hidden at load and grows in after the visitor's first scroll, key or tap.
   const since = useRef(-1)
-  useEffect(() => {
-    const go = () => { if (since.current < 0) since.current = performance.now() }
-    INPUTS.forEach((e) => window.addEventListener(e, go, { capture: true, passive: true }))
-    return () => INPUTS.forEach((e) => window.removeEventListener(e, go, { capture: true }))
-  }, [])
+  useEffect(() => onFirstInput(() => { since.current = performance.now() }), [])
   useFrame(() => {
     const k = inkGate(since.current, performance.now(), still.current)
     const m = Math.round((still.current ? N : inkDraw(shared.c + AHEAD, N)) * k)

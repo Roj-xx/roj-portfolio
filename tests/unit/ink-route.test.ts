@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { Vector3 } from 'three'
-import { navCorner } from '../../src/flight/route'
-import { inkGate, segIndices, taperedTube } from '../../src/flight/scene/InkRoute'
+import { navCorner, navSpan } from '../../src/flight/route'
+import { inkGate, onFirstInput, segIndices, taperedTube } from '../../src/flight/scene/InkRoute'
 
 describe('ink tube', () => {
   it('faces outward: every triangle normal points away from its ring centre', () => {
@@ -35,6 +35,24 @@ describe('ink gate', () => {
 describe('nav corners', () => {
   it('puts the four markers in four distinct screen corners', () => {
     expect(new Set([0, 1, 2, 3].map((k) => navCorner(k).join())).size).toBe(4)
-    expect(navCorner(0)).toEqual([-1, 1]); expect(navCorner(2)).toEqual([1, -1])
+    expect(navCorner(0)).toEqual([-1, 1]); expect(navCorner(2)).toEqual([1, -1]) // screen placement is checked in flight.spec
+  })
+})
+
+describe('ink first input', () => {
+  it('ignores scroll (deep-link restoration) and fires once on the first real input', () => {
+    let n = 0
+    const off = onFirstInput(() => { n++ })
+    window.dispatchEvent(new Event('scroll'))
+    expect(n).toBe(0)
+    window.dispatchEvent(new Event('wheel')); window.dispatchEvent(new Event('keydown'))
+    expect(n).toBe(1)
+    off()
+  })
+})
+
+describe('nav span', () => {
+  it('shrinks with a narrow aspect and keeps the landscape value', () => {
+    expect(navSpan(1.6)[0]).toBe(5.4); expect(navSpan(0.46)[0]).toBeLessThan(navSpan(0.6)[0]); expect(navSpan(0.46)[0]).toBeLessThan(5.4)
   })
 })

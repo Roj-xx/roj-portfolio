@@ -67,3 +67,6 @@ export const inkDraw = (c: number, n: number) => Math.round(clamp(c / LAST) * n)
 
 /** Screen-corner sign of nav marker k: [x, y], y > 0 is up. Order: top-left, top-right, bottom-right, bottom-left. */
 export const navCorner = (k: number): [number, number] => [k === 0 || k === 3 ? -1 : 1, k < 2 ? 1 : -1]
+
+/** World half-extent [x, y] of the nav-marker corners: x shrinks with a narrow aspect so the cones keep clear of the screen edge. */
+export const navSpan = (aspect: number): [number, number] => [Math.min(5.4, 8.5 * aspect), 3.3]
