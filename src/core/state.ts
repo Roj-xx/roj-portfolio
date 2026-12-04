@@ -1,12 +1,13 @@
 import { CHAPTERS, type ChapterId } from '../chapters'
 
-export type CoreParams = { detail: number; roughness: number; transmission: number; light: number; spread: number }
+/** depth: the sigil's extrusion, thin to full, the same stages as the flight Core. */
+export type CoreParams = { depth: number; roughness: number; transmission: number; light: number; spread: number }
 
 export const CORE_KEYFRAMES: Record<ChapterId, CoreParams> = {
-  origin: { detail: 0, roughness: 0.8, transmission: 0, light: 0.4, spread: 0 },
-  projects: { detail: 1, roughness: 0.15, transmission: 0.6, light: 1, spread: 0 },
-  experience: { detail: 1, roughness: 0.2, transmission: 0.6, light: 0.9, spread: 1 },
-  contact: { detail: 1, roughness: 0.05, transmission: 0.9, light: 1.2, spread: 0 },
+  origin: { depth: 0.15, roughness: 0.8, transmission: 0, light: 0.4, spread: 0 },
+  projects: { depth: 0.5, roughness: 0.15, transmission: 0.6, light: 1, spread: 0 },
+  experience: { depth: 0.8, roughness: 0.2, transmission: 0.6, light: 0.9, spread: 1 },
+  contact: { depth: 1.1, roughness: 0.05, transmission: 0.9, light: 1.2, spread: 0 },
 }
 
 const smooth = (x: number) => x * x * (3 - 2 * x)

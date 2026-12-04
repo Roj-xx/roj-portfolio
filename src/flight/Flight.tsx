@@ -66,7 +66,8 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
     <div className="flight" data-flight={ready ? 'ready' : 'loading'} data-flight-theme={theme}>
       {/* The world is decorative for assistive tech: rail, nav labels and panels carry every action. */}
       <div id="stage" aria-hidden="true">
-        <Silhouette hidden={ready} at={heroCore} />
+        {/* The flight hero sigil faces the viewer: unposed, sized to its 3D span. */}
+        <Silhouette hidden={ready} at={heroCore} transform="scale(0.58)" />
         <Fallback onError={onFail}>
           <Suspense fallback={null}>
             {afterPaint && <FlightScene tier={tier} theme={theme} onReady={sceneReady} onLost={onFail} />}
