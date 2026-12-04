@@ -31,7 +31,7 @@ export type WorldPalette = {
   sun: string
   ambient: number
   comet: { head: string; trail: string }
-  /** Route line and signature colour. */
+  /** Route line and signature colour: the copper accent. */
   ink: string
 }
 
@@ -57,7 +57,7 @@ const DARK: WorldPalette = {
   sun: '#fff0dc',
   ambient: 0.35,
   comet: { head: '#fff6e8', trail: '#e8a468' },
-  ink: '#efe7da', // route line and signature: paper-light on the dark world
+  ink: '#d9772b', // route line and signature: copper in both worlds
 }
 
 // Daylight: paper sky, ink-brown world, one copper accent, glass Core, no stars, normal blending.
@@ -83,7 +83,7 @@ const LIGHT: WorldPalette = {
   sun: '#fff4e2',
   ambient: 0.9,
   comet: { head: '#2a1f17', trail: '#b4561a' },
-  ink: '#2a1f17',
+  ink: '#b4561a',
 }
 
 export const palette = (theme: Theme): WorldPalette => (theme === 'light' ? LIGHT : DARK)

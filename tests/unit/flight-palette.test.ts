@@ -27,7 +27,7 @@ describe('world palette', () => {
   it('light is paper with ink-brown and copper, glass Core, no stars', () => {
     const l = palette('light')
     expect(l.bg).toBe('#efe8dc')
-    expect(l.ink).toBe('#2a1f17')
+    expect(l.ink).toBe('#b4561a')
     expect(l.edge).toBe('#b4561a')
     expect(l.starOpacity).toBe(0)
     expect(l.core.transmission).toBeCloseTo(0.9)
@@ -54,11 +54,13 @@ describe('mixPalette', () => {
     expect(m.core.transmission).toBeCloseTo(l.core.transmission / 2)
   })
   it('ink mixes to a valid hex between the two', () => {
-    const n = (c: string) => parseInt(c.slice(1), 16)
+    const ch = (c: string, s: number) => (parseInt(c.slice(1), 16) >> s) & 255
     const m = mixPalette(d, l, 0.5).ink
     expect(m).toMatch(/^#[0-9a-f]{6}$/)
-    expect(n(m)).toBeGreaterThanOrEqual(Math.min(n(d.ink), n(l.ink)))
-    expect(n(m)).toBeLessThanOrEqual(Math.max(n(d.ink), n(l.ink)))
+    for (const s of [16, 8, 0]) {
+      expect(ch(m, s)).toBeGreaterThanOrEqual(Math.min(ch(d.ink, s), ch(l.ink, s)))
+      expect(ch(m, s)).toBeLessThanOrEqual(Math.max(ch(d.ink, s), ch(l.ink, s)))
+    }
   })
   it('booleans switch to the target at once', () => {
     expect(mixPalette(d, l, 0.01).additive).toBe(false)

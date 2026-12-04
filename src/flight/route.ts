@@ -56,3 +56,11 @@ export const panelSpot = (chapter: number, portrait: boolean) => {
   return local(chapter + 1, portrait ? 0 : s.panel[0], portrait ? -0.9 : s.panel[1], CAM_GAP)
 }
 export const heroFit = (portrait: boolean) => (portrait ? 0.42 : 1)
+
+/** `n` evenly spaced (in c) points along the route from the hero (c = 0) to the last stop. */
+export function routePoints(n: number): Vector3[] {
+  const f = new Vector3()
+  return Array.from({ length: n }, (_, k) => { const p = new Vector3(); pathAt((k / (n - 1)) * LAST, p, f); return p })
+}
+/** How many of the `n` route points are inked at path parameter c: 0 at the hero, n at the last stop. */
+export const inkDraw = (c: number, n: number) => Math.round(clamp(c / LAST) * n)

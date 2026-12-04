@@ -9,6 +9,7 @@ import Debris from './Debris'
 import { Comet, Sparks } from './Effects'
 import Hero3D from './Hero3D'
 import HeroShards from './HeroShards'
+import InkRoute from './InkRoute'
 import PanelDriver from './PanelDriver'
 import Relics from './Relics'
 import Rig from './Rig'
@@ -56,6 +57,7 @@ function Themed({ theme, lite }: { theme: Theme; lite: boolean }) {
       <HeroShards pal={pal} />
       <Hero3D belt={lite ? 45 : 80} pal={pal} />
       <Relics pal={pal} />
+      <InkRoute pal={pal} lite={lite} />
     </>
   )
 }
