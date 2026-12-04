@@ -54,5 +54,9 @@
 - [ ] Dialog (`role="dialog"`, `aria-modal`, labelled), five cards revealed with the existing reveal style, focus trap, Escape, focus return, scroll lock; opens from clicking the Core at the Contact stop, typing `roj`, and the flat page header sigil. Unit test for open/close/focus; e2e for the `roj` path.
 - [ ] Hint: sigil pulse at Contact plus the 4 s whisper line (`sessionStorage` once per visit; skip under reduced motion: static line only).
 
-### Task 6: Cleanup and whole-branch verification
+### Task 6: Phone Core placement
+**Files:** `src/flight/route.ts` (`coreSpot`, portrait branch), `src/flight/scene/Core.tsx`, tests, e2e as needed.
+- [ ] At 390x844 and 360x740 every form (tome, anvil, xp, trophy, seal, whole) currently sits behind the chapter panel (portrait Core ~110px below the panel's top, clear band above the panel only ~70px). Make the portrait Core smaller and higher for stops 1+ so each form is fully visible in the band above the panel (or otherwise clear of panel text), scaling shard/satellite/ember orbit radii to match. Verify all six stops, both themes, scrub both ways; add a unit test pinning the portrait placement constants.
+
+### Task 7: Cleanup and whole-branch verification
 - [ ] Update e2e, contrast and copy (story list in `content.story` gets a sixth beat for Honours; HUD log lines match the new forms); lint, `tsc -b`, vitest, `test:bundle`, flight e2e with `--workers=1`, a browser pass at all stops both themes and phone, screenshots. Fix what you find.
