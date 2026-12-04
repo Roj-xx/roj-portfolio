@@ -31,6 +31,8 @@ export type WorldPalette = {
   sun: string
   ambient: number
   comet: { head: string; trail: string }
+  /** Route line and signature colour. */
+  ink: string
 }
 
 const DARK: WorldPalette = {

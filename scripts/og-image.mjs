@@ -7,7 +7,7 @@ const html = `<!doctype html><meta charset="utf-8"><style>
   body{width:1200px;height:630px;background:linear-gradient(#1d1812,#14110e 50%,#1a140f);color:#efe7da;font-family:Georgia,serif;position:relative;overflow:hidden}
   .t{position:absolute;left:80px;top:150px;width:620px}
   h1{font-size:176px;line-height:1;font-weight:400}
-  .n{margin-top:24px;font:28px/1 'Courier New',monospace;color:#a9a2c0;letter-spacing:.04em}
+  .n{margin-top:24px;font:28px/1 'Courier New',monospace;color:#b3a793;letter-spacing:.04em}
   .h{margin-top:40px;font-size:38px;line-height:1.25}
   svg{position:absolute;right:90px;top:110px}
 </style>
