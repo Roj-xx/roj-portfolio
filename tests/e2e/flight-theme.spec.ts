@@ -117,7 +117,7 @@ for (const [width, height] of [[390, 844], [360, 640]] as const) {
     await page.setViewportSize({ width, height })
     await page.goto('/')
     await ready(page)
-    for (const k of [0, 1, 2, 3, 4]) {
+    for (const k of [0, 1, 2, 3, 4, 5]) {
       await settle(page, k)
       const [row] = await boxes(page, '.flight .rail')
       expect(row.b, 'pinned to the bottom').toBeGreaterThan(height - 24)
