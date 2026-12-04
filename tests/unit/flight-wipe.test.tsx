@@ -9,15 +9,23 @@ beforeEach(() => { vi.useFakeTimers(); reduce(false); resetFlightUI() })
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals() })
 
 describe('wipe', () => {
+  it('a stop set after mount with no visitor input (deep link) never plays', () => {
+    const { container } = render(<Wipe />)
+    act(() => setUI({ stop: 2 }))
+    act(() => setUI({ stop: 3 }))
+    expect(container.querySelector('[data-wipe]')).toBeNull()
+    act(() => { window.dispatchEvent(new Event('keydown')); setUI({ stop: 1 }) })
+    expect(container.querySelectorAll('[data-wipe="play"]')).toHaveLength(1)
+  })
   it('is absent on first render and plays on a stop change', () => {
     const { container } = render(<Wipe />)
     expect(container.querySelector('[data-wipe]')).toBeNull()
-    act(() => setUI({ stop: 2 }))
+    act(() => { window.dispatchEvent(new Event('keydown')); setUI({ stop: 2 }) })
     expect(container.querySelectorAll('[data-wipe="play"]')).toHaveLength(1)
   })
   it('restarts, never stacks, and is gone after 700 ms', () => {
     const { container } = render(<Wipe />)
-    act(() => setUI({ stop: 2 }))
+    act(() => { window.dispatchEvent(new Event('keydown')); setUI({ stop: 2 }) })
     act(() => { vi.advanceTimersByTime(200) })
     act(() => setUI({ stop: 3 }))
     expect(container.querySelectorAll('[data-wipe]')).toHaveLength(1)
@@ -29,12 +37,12 @@ describe('wipe', () => {
   it('never plays under reduced motion', () => {
     reduce(true)
     const { container } = render(<Wipe />)
-    act(() => setUI({ stop: 2 }))
+    act(() => { window.dispatchEvent(new Event('keydown')); setUI({ stop: 2 }) })
     expect(container.querySelector('[data-wipe]')).toBeNull()
   })
   it('never intercepts the pointer', () => {
     const { container } = render(<Wipe />)
-    act(() => setUI({ stop: 1 }))
+    act(() => { window.dispatchEvent(new Event('keydown')); setUI({ stop: 1 }) })
     expect(container.querySelector<HTMLElement>('[data-wipe]')!.style.pointerEvents).toBe('none')
   })
 })

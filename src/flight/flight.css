@@ -210,7 +210,7 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
 }
 
 /* Stop wipe: an angular copper shard crosses once in 700 ms and is gone (never covers text mid-read). */
-.flight .wipe { position: fixed; inset: 0; z-index: 50; pointer-events: none; background: var(--accent);
+.flight .wipe { position: fixed; inset: 0; z-index: 5; /* behind hero, nav, panels, HUD, rail, sheet */ pointer-events: none; background: var(--accent);
   clip-path: polygon(0 0, 38% 0, 62% 100%, 0 100%); animation: wipe-sweep .7s cubic-bezier(.65,0,.35,1) forwards; }
 @keyframes wipe-sweep { from { transform: translateX(-62%); } to { transform: translateX(162%); } }
 @media (prefers-reduced-motion: reduce) { .flight .wipe { display: none; } }
