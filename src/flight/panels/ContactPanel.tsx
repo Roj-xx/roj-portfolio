@@ -2,6 +2,7 @@ import { content } from '../../content'
 import { fx } from '../store'
 import Panel from './Panel'
 import Underline from '../Underline'
+import Signature from '../Signature'
 
 export default function ContactPanel() {
   const c = content.contact
@@ -16,6 +17,7 @@ export default function ContactPanel() {
         <a className="btn" href={c.github} target="_blank" rel="noreferrer">GitHub</a>
         <a className="btn" href={c.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
       </div>
+      <Signature />
     </Panel>
   )
 }

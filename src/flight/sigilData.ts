@@ -28,7 +28,14 @@ export const SIGIL_LETTERS: Record<'R' | 'O' | 'J' | 'X', ReadonlyArray<Pt>> = {
 const n = (v: number) => +v.toFixed(3)
 const sub = (pts: ReadonlyArray<Pt>) => 'M' + pts.map(([x, y]) => `${n(x)} ${n(-y)}`).join(' L')
 
-/** SVG `d` tracing the cross outline then R, O, J, X. y is flipped for SVG: use viewBox="-2 -2 4 4". */
-export function sigilSvgPath(): string {
-  return [sub(SIGIL_PATH) + ' Z', ...(['R', 'O', 'J', 'X'] as const).map((k) => sub(SIGIL_LETTERS[k]))].join(' ')
-}
+/** Cross outline only: one closed subpath (fill or stroke it). y is flipped for SVG: use viewBox="-2.2 -2.2 4.4 4.4". */
+export const sigilCrossD = (): string => sub(SIGIL_PATH) + ' Z'
+
+/** One letter's open centreline subpath. Stroke it (round caps, width 2 * LETTER_HALF); never fill. */
+export const sigilLetterD = (k: 'R' | 'O' | 'J' | 'X'): string => sub(SIGIL_LETTERS[k])
+
+/** Letters only: four open subpaths R, O, J, X. */
+export const sigilLettersD = (): string => (['R', 'O', 'J', 'X'] as const).map(sigilLetterD).join(' ')
+
+/** Cross outline then R, O, J, X in one `d`. */
+export const sigilSvgPath = (): string => sigilCrossD() + ' ' + sigilLettersD()

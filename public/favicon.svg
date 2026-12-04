@@ -1,13 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- The Core with its gold halo: back of the ring behind the crystal, front arc over it. -->
+  <!-- The sigil cross: four bars with faceted spear tips. Letters are too small to read at 32px. -->
   <style>
-    .bg{fill:#14110e}.core{fill:#d9772b}.lit{fill:#f2c898}.facet{stroke:#14110e;stroke-opacity:.35}.halo{stroke:#f0c27a}
-    @media (prefers-color-scheme:light){.bg{fill:#efe8dc}.core{fill:#b4561a}.lit{fill:#d9904f}.facet{stroke:#efe8dc;stroke-opacity:.45}.halo{stroke:#a8641a}}
+    .bg{fill:#14110e}.cross{fill:#d9772b}
+    @media (prefers-color-scheme:light){.bg{fill:#efe8dc}.cross{fill:#b4561a}}
   </style>
   <rect class="bg" width="32" height="32" rx="7"/>
-  <ellipse class="halo" cx="16" cy="16.5" rx="13" ry="4.2" fill="none" stroke-width="1.3" opacity=".55" transform="rotate(-16 16 16.5)"/>
-  <path class="core" d="M16 5 23.5 10.5 21.5 22 16 26.5 10.5 22 8.5 10.5Z"/>
-  <path class="lit" d="M16 5 23.5 10.5 16 13.5Z"/>
-  <path class="facet" d="M8.5 10.5 16 13.5 23.5 10.5M16 13.5V26.5M10.5 22 16 13.5 21.5 22" fill="none" stroke-width=".7"/>
-  <path class="halo" d="M3 16.5A13 4.2 0 0 0 29 16.5" fill="none" stroke-width="1.3" transform="rotate(-16 16 16.5)"/>
+  <path class="cross" transform="translate(16 16) scale(7.2)" d="M0.24 -0.24 L1.4 -0.24 L1.68 -0.46 L1.95 0 L1.68 0.46 L1.4 0.24 L0.24 0.24 L0.24 1.4 L0.46 1.68 L0 1.95 L-0.46 1.68 L-0.24 1.4 L-0.24 0.24 L-1.4 0.24 L-1.68 0.46 L-1.95 0 L-1.68 -0.46 L-1.4 -0.24 L-0.24 -0.24 L-0.24 -1.4 L-0.46 -1.68 L0 -1.95 L0.46 -1.68 L0.24 -1.4Z"/>
 </svg>

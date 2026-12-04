@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { content } from '../../src/content'
 
-test('hero: Touch the Core. visible within 1000ms of domcontentloaded; name is the Origin h1', async ({ page }) => {
+test('hero: Touch the mark. visible within 1000ms of domcontentloaded; name is the Origin h1', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   await expect(page.getByText('Touch the Core.')).toBeVisible({ timeout: 1000 })
   await expect(page.locator('h1')).toHaveText('Roj')
