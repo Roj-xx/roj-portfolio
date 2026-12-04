@@ -124,8 +124,6 @@
 .flight .navlabel span { color: var(--accent); }
 .flight .navlabel.on, .flight .navlabel:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
 .flight .navlabel:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-/* Far side of the Core (Hero3D): the cone is already hidden, so only the border dims; the plate and text stay AA (it is focusable). */
-.flight .navlabel.far { border-color: color-mix(in srgb, var(--line) 35%, transparent); }
 
 /* HUD + rail */
 .flight .hud { position: fixed; z-index: 30; pointer-events: none; font-size: 12px; }

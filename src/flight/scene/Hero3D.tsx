@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { Euler, MathUtils, Matrix4, Quaternion, Vector3, type InstancedMesh, type LineBasicMaterial, type LineSegments, type Mesh, type Sprite, type SpriteMaterial } from 'three'
 import type { WorldPalette } from '../palette'
-import { frameUp, heroFit, right, STOPS } from '../route'
+import { frameUp, heroFit, navCorner, right, STOPS } from '../route'
 import { goToStop } from '../scrollDriver'
 import { getUI, navLabelEls, setUI } from '../store'
 import { corePos } from './Core'
@@ -35,7 +35,7 @@ export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPa
   // Tilted orbit plane: seen at an angle, so the ring reads as an ellipse with depth.
   const basis = useMemo(() => {
     const f = STOPS[0].dir, A = right(f), B = frameUp(f).multiplyScalar(0.38).addScaledVector(f, 0.92).normalize()
-    return { A, B, N: new Vector3().crossVectors(A, B).normalize() }
+    return { A, B, U: frameUp(f), N: new Vector3().crossVectors(A, B).normalize() }
   }, [])
   useEffect(() => {
     const ro = new ResizeObserver((es) => es.forEach((e) => { labelHalf[navLabelEls.indexOf(e.target as HTMLButtonElement)] = 0 }))
@@ -66,8 +66,9 @@ export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPa
     navs.current.forEach((s, k) => {
       if (!s) return
       s.visible = amt > 0.01
-      const a = t * 0.14 + (k * Math.PI) / 2 + 0.6
-      s.position.copy(corePos).addScaledVector(basis.A, Math.cos(a) * 4.6 * fit).addScaledVector(basis.B, Math.sin(a) * 4.6 * fit)
+      // Docked in the four corners beyond the sigil's span, drifting a little, so no marker or label ever crosses the mark.
+      const [sx, sy] = navCorner(k)
+      s.position.copy(corePos).addScaledVector(basis.A, (sx * 5.4 + Math.sin(t * 0.37 + k * 1.7) * 0.3) * fit).addScaledVector(basis.U, (sy * 3.3 + Math.sin(t * 0.43 + k * 2.3) * 0.25) * fit)
       const pulse = 1 + Math.sin(t * 2 + k * 1.3) * 0.06
       s.scale.set(0.37, 0.68, 0.37).multiplyScalar(amt * pulse * (nav === k ? 1.3 : 1))
       const gl = navGlows.current[k]
@@ -75,20 +76,17 @@ export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPa
         gl.visible = s.visible; gl.position.copy(s.position); gl.scale.setScalar(amt * (nav === k ? 3.6 : 2.6) * pulse)
         ;(gl.material as SpriteMaterial).opacity = (nav === k ? 0.85 : 0.55) * amt * pal.glowOpacity
       }
-      tetherPos.set([corePos.x, corePos.y, corePos.z, s.position.x, s.position.y, s.position.z], k * 6)
-      s.rotation.y += 0.02
+      tmp.v.copy(corePos).lerp(s.position, 0.4) // the line leaves from the sigil's edge, not through its middle
+      tetherPos.set([tmp.v.x, tmp.v.y, tmp.v.z, s.position.x, s.position.y, s.position.z], k * 6)
+      s.rotation.y = Math.sin(t * 0.8 + k) * 0.7
       const el = navLabelEls[k]
       if (!el) return
       tmp.v.copy(s.position).project(state.camera)
       const half = (labelHalf[k] ||= el.offsetWidth / 2 + 8) // keep the whole label on screen
-      el.style.transform = `translate3d(${clamp((tmp.v.x * 0.5 + 0.5) * W, half, W - half).toFixed(1)}px,${((-tmp.v.y * 0.5 + 0.5) * H + 52).toFixed(1)}px,0) translate(-50%,0)`
-      // Far side of the Core: plate and border dimmed (the text stays AA) and not clickable, but still keyboard-reachable.
-      const focused = document.activeElement === el
-      const behind = tmp.p.copy(s.position).sub(corePos).dot(STOPS[0].dir) > 0.4 && !focused
-      const live = amt > 0.5 || focused // never hide the focused label: the arrived panel takes focus from it (scrollDriver)
+      el.style.transform = `translate3d(${clamp((tmp.v.x * 0.5 + 0.5) * W, half, W - half).toFixed(1)}px,${((-tmp.v.y * 0.5 + 0.5) * H + (sy > 0 ? -18 : 18)).toFixed(1)}px,0) translate(-50%,${sy > 0 ? '-100%' : '0'})`
+      const live = amt > 0.5 || document.activeElement === el // never hide the focused label: the arrived panel takes focus from it (scrollDriver)
       el.style.opacity = amt.toFixed(3)
-      el.classList.toggle('far', behind)
-      el.style.pointerEvents = amt > 0.5 && !behind ? 'auto' : 'none'
+      el.style.pointerEvents = amt > 0.5 ? 'auto' : 'none'
       el.tabIndex = live ? 0 : -1
       if (live) el.removeAttribute('aria-hidden')
       else el.setAttribute('aria-hidden', 'true')

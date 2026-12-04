@@ -64,3 +64,6 @@ export function routePoints(n: number): Vector3[] {
 }
 /** How many of the `n` route points are inked at path parameter c: 0 at the hero, n at the last stop. */
 export const inkDraw = (c: number, n: number) => Math.round(clamp(c / LAST) * n)
+
+/** Screen-corner sign of nav marker k: [x, y], y > 0 is up. Order: top-left, top-right, bottom-right, bottom-left. */
+export const navCorner = (k: number): [number, number] => [k === 0 || k === 3 ? -1 : 1, k < 2 ? 1 : -1]

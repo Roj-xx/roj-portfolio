@@ -30,7 +30,7 @@ export function makeSigil(depth = 0.5): BufferGeometry[] {
   return parts
 }
 
-/** A small triangular prism in the sigil's facet style, for debris, nav markers and relics. */
+/** A small spearhead prism, the same flared tip as the sigil's arms, for debris, nav markers and relics. */
 export function makeFacet(): BufferGeometry {
-  return extrude([[0, 0.2], [-0.17, -0.1], [0.17, -0.1]], 0.12)
+  return extrude([[0, 0.3], [0.11, 0.06], [0.05, 0.02], [0.05, -0.22], [-0.05, -0.22], [-0.05, 0.02], [-0.11, 0.06]], 0.1)
 }

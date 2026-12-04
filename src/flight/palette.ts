@@ -8,7 +8,6 @@ export type WorldPalette = {
   /** 0 hides the stars (daylight). */
   starOpacity: number
   gate: string
-  wire: string
   debris: string[]
   /** transmission > 0 makes the Core glass (daylight); thickness only matters then. */
   core: { color: string; emissive: string; transmission: number; thickness: number }
@@ -41,7 +40,6 @@ const DARK: WorldPalette = {
   star: '#d8c9ae',
   starOpacity: 0.6,
   gate: '#8a6a4a',
-  wire: '#4a3b2e',
   debris: ['#a8743f', '#e9dcc4', '#3a2e24', '#d9772b'],
   core: { color: '#e8d6bc', emissive: '#5a2a0e', transmission: 0, thickness: 1.2 },
   edge: '#d9772b',
@@ -67,7 +65,6 @@ const LIGHT: WorldPalette = {
   star: '#a89880',
   starOpacity: 0,
   gate: '#5a4636',
-  wire: '#6e5a48',
   debris: ['#2a1f17', '#5a4636', '#8a7660', '#b4561a'],
   core: { color: '#f3ebdd', emissive: '#c9772f', transmission: 0.9, thickness: 1.2 },
   edge: '#b4561a',

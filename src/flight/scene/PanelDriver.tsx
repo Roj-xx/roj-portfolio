@@ -37,7 +37,7 @@ export default function PanelDriver() {
       w3.copy(panelSpot(i, portrait))
       const dz = v.copy(w3).sub(cam.position).dot(camF)
       const o = Math.min(clamp((36 - dz) / 18), clamp((dz - 1.2) / 4))
-      if (o <= 0.001 || dz < 0.5) { el.style.visibility = 'hidden'; el.classList.remove('in'); return }
+      if (o <= 0.001 || dz < 0.5) { el.style.visibility = 'hidden'; return }
       v.copy(w3).project(cam)
       if (Math.abs(v.x) > 1.6 || Math.abs(v.y) > 1.6) { el.style.visibility = 'hidden'; return }
       const w = (widths[i] ||= el.offsetWidth), h = (heights[i] ||= el.offsetHeight)
@@ -54,7 +54,6 @@ export default function PanelDriver() {
       el.style.opacity = o.toFixed(3)
       el.style.pointerEvents = o > 0.5 ? 'auto' : 'none'
       el.style.transform = `translate3d(${(v.x * 0.5 * W).toFixed(1)}px,${(-v.y * 0.5 * H + dy).toFixed(1)}px,0) translate(-50%,-50%) scale(${scale.toFixed(4)})`
-      el.classList.toggle('in', dz < 22 && dz > 1.5)
       el.style.setProperty('--rv', (still ? 1 : panelReveal(dz, CAM_GAP)).toFixed(3))
     })
   })
