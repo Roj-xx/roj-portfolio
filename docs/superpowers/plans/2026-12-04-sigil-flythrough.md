@@ -222,6 +222,24 @@ Why (controller ruling): Roj asked for every 3D object in every scene to fit the
 - [ ] **Step 4: Verify** `npx vitest run`, `npx tsc -b`, `npm run test:bundle`, and in the browser the flat page (`?mode=flat`) at the hero and each chapter plus the flight loading state; screenshots viewed; no console errors.
 - [ ] **Step 5: Commit** `feat: flat-page Core and loading silhouette are the sigil`.
 
+### Task 11: Sigil favicon and a boot splash for slow devices (added at Roj's request; run after Task 10, BEFORE Task 9)
+
+Roj's words: "change the favicon to the sigil, then add a loading animation before the hero in case some devices load too slow".
+
+**Files:**
+- Modify: `public/favicon.svg` (Task 8 already redrew it as the copper cross alone; make it the full sigil if the letters stay legible at 16-32 px, otherwise keep the cross and say why), `index.html` (inline critical CSS and markup for the splash, plus a tiny inline script), `src/main.tsx` or the place that mounts the app (to dismiss the splash), `src/flight/flight.css` or `src/index.css` only if needed.
+- Test: `tests/unit/boot-splash.test.ts` (new), `tests/unit/static-hero.test.ts` must keep passing.
+
+**Interfaces:**
+- Produces: a `#boot` element in `index.html`: fixed, full-screen, charcoal/paper background (follows the theme the page already resolves before paint; check how `index.html` sets the theme to avoid a flash), the sigil (inline SVG using the SAME paths as `sigilCrossD()` and `sigilLettersD()` from `src/flight/sigilData.ts`, pasted as static strings and guarded by a unit test that the HTML contains exactly those strings) drawing itself in a loop with CSS `stroke-dashoffset` (use `pathLength="1"`, no `vector-effect`), plus a small "Loading" label. It must be CSS-only and appear only if the page is slow: `opacity: 0` with a ~400 ms `animation-delay` fade-in, so fast devices never see it. It is removed (class toggled, then the node deleted after its fade) as soon as the app has mounted its hero (the React hero copy is in the DOM), via a small exported `dismissBoot()` called from the app entry. `aria-hidden="true"`, `pointer-events: none` once dismissing, never blocks keyboard focus or the skip link; under `prefers-reduced-motion` the sigil is static (fully drawn, no loop); with JS disabled the splash must not appear (use `<noscript><style>#boot{display:none}</style></noscript>`) so the static content stays readable. It must NOT delay LCP: the static hero text stays in the HTML and paints first (the splash sits visually over it only after the 400 ms delay, and the hero title remains the LCP element), and no new network request is added (all inline). If the app mount fails or takes more than 10 s, the splash must still go away (a fail-safe timeout in the inline script) so the page is never stuck behind it.
+- Consumes: `dismissBoot()` is exported from a new `src/boot.ts` (no three import), called once from the app entry after the first render commits.
+
+- [ ] **Step 1: Write failing tests** (`tests/unit/boot-splash.test.ts`): `index.html` contains `id="boot"`, `aria-hidden="true"`, the exact `sigilCrossD()` and `sigilLettersD()` strings, a `prefers-reduced-motion` rule, and a `<noscript>` rule hiding it; `dismissBoot()` removes `#boot` from a jsdom document (use fake timers for the fade) and is a no-op when the element is missing; calling it twice is safe.
+- [ ] **Step 2: Run** `npx vitest run tests/unit/boot-splash.test.ts` → FAIL.
+- [ ] **Step 3: Implement** the splash, `src/boot.ts`, the call from the entry, the fail-safe timeout, and the favicon.
+- [ ] **Step 4: Verify** `npx vitest run`, `npx tsc -b`, `npm run test:bundle`; in the browser throttle the network/CPU (Playwright or devtools protocol: Slow 3G + 6x CPU if available) and confirm the splash appears after ~400 ms, loops, and disappears when the hero is in; confirm a fast load never shows it; confirm `/favicon.svg` looks right at 16, 32 and 64 px (render it on a blank page at those sizes and LOOK); no console errors.
+- [ ] **Step 5: Commit** `feat: sigil favicon and slow-device boot splash`.
+
 ## Self-review notes
 
 - Spec coverage: sigil (T2), hero (T2), Core stages (T3), debris/nav/relics/gates/stars (T4), palette (T1), ink route (T7), panel text/cards/underlines (T5), wipe and loader (T6), signature and sign-off (T8), flat-page sigil (T8), reduced motion/lite (T5-T7), cleanup (T9).
