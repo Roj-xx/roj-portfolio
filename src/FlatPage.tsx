@@ -10,6 +10,7 @@ import Contact from './chapters/Contact'
 import CoreStage from './core/CoreStage'
 import HeroCopy from './flight/HeroCopy'
 import { useQualityTier } from './quality'
+import BeyondLayer from './components/BeyondLayer'
 
 const bodies: Record<ChapterId, ReactNode> = {
   origin: <Origin />,
@@ -44,6 +45,7 @@ export default function FlatPage() {
         Skip to content
       </a>
       <Nav />
+      <BeyondLayer />
       <main>
         <HeroCopy />
         {CHAPTERS.map((c) => (

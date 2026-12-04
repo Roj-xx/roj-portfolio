@@ -1,9 +1,10 @@
 import Lenis from 'lenis'
+import { getBeyond } from '../beyond'
 import { CHAPTERS, chapterForKey } from '../chapters'
 import { getUI, panelEls, setUI } from './store'
 
 // Mirrors route.ts LAST; kept local so this DOM layer never pulls three.js into the entry chunk.
-const LAST = 5
+export const LAST = 5
 let lenis: Lenis | null = null
 /** A stop flight's destination progress until it lands or the user scrolls; a resize keeps it. */
 let goal: number | null = null
@@ -43,7 +44,7 @@ function focusArrived() {
 }
 
 export function goToStop(k: number) {
-  if (getUI().inspect != null) return // docked: rail, nav labels and the Core must not fly the camera away
+  if (getUI().inspect != null || getBeyond().open) return // docked: rail, nav labels and the Core must not fly the camera away
   arrive = k > 0 ? k : null
   if (lenis) {
     goal = k / LAST
@@ -61,7 +62,7 @@ export function lockScroll(on: boolean) {
 
 /** 0-5 jump to a stop; returns the stop it went to, or null when ignored. */
 export function onFlightKey(e: KeyboardEvent): number | null {
-  if (getUI().inspect != null || !/^[0-5]$/.test(e.key)) return null
+  if (getUI().inspect != null || getBeyond().open || !/^[0-5]$/.test(e.key)) return null
   // chapterForKey owns the modifier and input-target rules; it only knows 1-5, so ask it about "1".
   if (!chapterForKey({ key: '1', ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, target: e.target })) return null
   const k = Number(e.key)

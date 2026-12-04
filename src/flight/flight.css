@@ -226,3 +226,14 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
 .flight .loader { position: fixed; left: 50%; bottom: 12vh; transform: translateX(-50%); z-index: 11; pointer-events: none;
   font-family: var(--font-mono, ui-monospace, monospace); font-size: 13px; letter-spacing: .2em; color: var(--accent); opacity: 1; transition: opacity .4s; }
 .flight .loader[data-ready="true"] { opacity: 0; }
+
+/* Contact whisper: the scene places it under the Core (translate); it never covers panel text. */
+.flight .beyond-hint { all: unset; box-sizing: border-box; position: fixed; left: 0; top: 0; z-index: 25; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px;
+  cursor: pointer; font-size: 12px; letter-spacing: .06em; color: var(--muted); white-space: nowrap; border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent); border: 1px dashed var(--line); animation: beyond-whisper 1.6s ease both; }
+.flight .beyond-hint:hover { color: var(--accent); border-color: var(--accent); }
+.flight .beyond-hint:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@keyframes beyond-whisper { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .flight .beyond-hint { animation: none; } }
+/* Portrait: the Core sits behind or above the panel, so the whisper is pinned to the free top-right corner (the HUD relics are on the left). */
+@media (max-aspect-ratio: 4/5) { .flight .beyond-hint { left: auto; right: 8px; top: 3px; } }

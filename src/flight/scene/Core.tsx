@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { Color, DoubleSide, MathUtils, MeshPhysicalMaterial, Vector3, type Group, type Mesh, type MeshBasicMaterial, type PointLight, type Points, type PointsMaterial, type Sprite, type SpriteMaterial } from 'three'
+import { getBeyond, openBeyond } from '../../beyond'
 import { content } from '../../content'
 import { FORM_OF, XP_CELLS, type FormId } from '../formLayouts'
 import { blendInto, litCells, newPose, poseAt, xpFill } from '../formMorph'
@@ -8,7 +9,7 @@ import type { WorldPalette } from '../palette'
 import { reducedMotion } from '../reveal'
 import { coreSpot, frameUp, heroFit, LAST, right } from '../route'
 import { goToStop } from '../scrollDriver'
-import { fx, getUI, relicArrived, setUI } from '../store'
+import { beyondHint, fx, getUI, relicArrived, setUI } from '../store'
 import { makeFacet } from './sigil'
 import { hover } from './Debris'
 import { blendOf, glowTexture, spawnSparks } from './Effects'
@@ -19,6 +20,7 @@ const { damp } = MathUtils
 const clamp = (v: number, a = 0, b = 1) => MathUtils.clamp(v, a, b)
 const smoother = (u: number) => u * u * u * (u * (u * 6 - 15) + 10)
 const UP = new Vector3(0, 1, 0)
+const hv = new Vector3()
 
 /** Where the Core is right now (world space). Relics and the comet read it. */
 export const corePos = new Vector3()
@@ -75,6 +77,19 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     corePos.copy(b.position)
     // Forms: every part travels from this stop's layout to the next one's, flying apart mid-way. Scroll-driven, so it scrubs both ways; reduced motion swaps at the midpoint with no travel.
     const still = reducedMotion()
+    // Contact, layer not opened yet: a slow pulse invites a click (reduced motion: the whisper line alone).
+    if (!still && stopNow() === LAST && !getBeyond().used) fx.pulse = Math.max(fx.pulse, 0.4 * (0.5 + 0.5 * Math.sin(t * 1.4)))
+    // The whisper line sits just under the Core, centred on it.
+    const hint = beyondHint.el
+    if (hint) {
+      const { width, height } = state.size
+      hv.copy(corePos).project(state.camera)
+      const x = (hv.x * 0.5 + 0.5) * width, y = (-hv.y * 0.5 + 0.5) * height
+      hv.copy(corePos).addScaledVector(frameUp(shared.fwd), 2.1).project(state.camera)
+      const r = Math.abs((-hv.y * 0.5 + 0.5) * height - y)
+      hint.dataset.cx = String(Math.round(x)); hint.dataset.cy = String(Math.round(y)) // where the Core is on screen (e2e clicks it)
+      hint.style.transform = portrait ? '' : `translate(${Math.round(x - hint.offsetWidth / 2)}px, ${Math.round(y + r + 10)}px)` // portrait: pinned by CSS
+    }
     const fa = FORM_OF[i], fb = FORM_OF[i + 1], m = still ? (raw < 0.5 ? 0 : 1) : smoother(raw)
     const weight = (f: FormId) => (fa === f ? 1 - m : 0) + (fb === f ? m : 0)
     // XP bar: its cells sit empty (dark) and fill gold, left to right, as you scroll on from Experience; reduced motion shows it full.
@@ -168,7 +183,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     fx.pulse = 1
     if (stop === 0) { fx.flash = 0.7; spawnSparks(corePos, pal.glow, 1.4); goToStop(1) }
     else if (stop === 3 && SHARDS > 1) setUI({ split: !getUI().split })
-    else spawnSparks(corePos, pal.glow, 0.7)
+    else { spawnSparks(corePos, pal.glow, 0.7); if (stop === LAST) openBeyond() }
   }
   const blending = blendOf(pal)
   return (

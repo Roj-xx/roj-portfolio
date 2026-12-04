@@ -22,6 +22,8 @@ export const useFlightUI = () => useSyncExternalStore((f) => { subs.add(f); retu
 export const fx = { pulse: 0, flash: 0, gold: 0, comet: -1 }
 export const relicArrived = [false, false, false, false]
 export const panelEls: (HTMLElement | null)[] = []
+/** The Contact whisper button, when shown: the scene writes its position each frame. */
+export const beyondHint: { el: HTMLElement | null } = { el: null }
 export const navLabelEls: (HTMLButtonElement | null)[] = []
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined

@@ -13,6 +13,7 @@ export type Project = {
 }
 export type ExperienceItem = { role: string; org: string; dates: string; summary: string }
 export type Honour = { title: string; issuer: string; year: string; note: string }
+export type BeyondCategory = { heading: string; items: string[] }
 export type Content = {
   name: 'Roj'
   fullName: 'Genroj Louise Laguna'
@@ -23,6 +24,7 @@ export type Content = {
   projects: Project[]
   experience: ExperienceItem[]
   honours: Honour[]
+  beyond: Record<'volunteering' | 'music' | 'games' | 'sports' | 'stories', BeyondCategory>
   story: { name: string; log: string }[]
   relics: [string, string, string, string]
   contact: { blurb: string; email: string; github: string; linkedin: string; resume: string }
@@ -57,6 +59,14 @@ export const content: Content = {
   projects: [1, 2, 3, 4, 5].map(placeholderProject),
   experience: [{ role: 'TBD role', org: 'TBD organisation', dates: 'TBD dates', summary: 'TBD summary' }],
   honours: [1, 2, 3].map((n) => ({ title: `TBD honour ${n} title`, issuer: 'TBD issuer', year: 'TBD year', note: 'TBD note' })),
+  // Category names are structure; every item is a placeholder until Roj supplies details.
+  beyond: {
+    volunteering: { heading: 'Volunteering', items: ['TBD volunteering story'] },
+    music: { heading: 'Music', items: ['TBD music'] },
+    games: { heading: 'Games', items: ['TBD games'] },
+    sports: { heading: 'Sports', items: ['TBD sports'] },
+    stories: { heading: 'Stories', items: ['TBD movies, genres and medieval favourites'] },
+  },
   story: [
     { name: 'The Core', log: 'Something is waiting at the centre.' },
     { name: 'The Spark', log: 'Every build starts as a rough stone.' },

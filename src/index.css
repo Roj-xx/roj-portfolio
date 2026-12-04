@@ -82,3 +82,23 @@ h2,
 h3 {
   text-wrap: balance;
 }
+
+/* "Beyond the office" layer (flight and flat page). Cards rise in one after another; reduced motion shows them at rest. */
+.beyond-layer { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(6px); }
+.beyond { width: min(980px, 100%); max-height: 100%; display: flex; flex-direction: column; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); }
+.beyond header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px 14px; border-bottom: 1px solid var(--line); }
+.beyond h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(26px, 5vw, 38px); line-height: 1.1; }
+.beyond header button { min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--muted); font-size: 12px; cursor: pointer; }
+.beyond header button:hover { color: var(--fg); border-color: var(--accent); }
+.beyond button:focus-visible, .beyond-grid:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.beyond-grid { overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; padding: 20px 22px 22px; }
+.beyond-card { --i: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--accent) 6%, transparent);
+  animation: beyond-in .6s calc(var(--i) * 90ms) cubic-bezier(.22, 1, .36, 1) both; }
+.beyond-card:nth-child(even) { --tilt: -5deg; }
+.beyond-card h3 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 400; font-size: 22px; color: var(--accent); }
+.beyond-card ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.5; color: var(--fg); }
+@keyframes beyond-in { from { opacity: 0; translate: 0 36px; rotate: var(--tilt, 5deg); } }
+@media (prefers-reduced-motion: reduce) { .beyond-card { animation: none; } }
+@media (max-width: 600px) { .beyond-layer { padding: 10px; } .beyond header { padding: 14px 16px 10px; } .beyond-grid { padding: 14px 16px 18px; grid-template-columns: 1fr; } }

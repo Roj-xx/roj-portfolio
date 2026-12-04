@@ -11,6 +11,8 @@ import InspectSheet from './InspectSheet'
 import NavLabels from './NavLabels'
 import Rail from './Rail'
 import Wipe from './Wipe'
+import BeyondHint from './BeyondHint'
+import BeyondLayer from '../components/BeyondLayer'
 import ContactPanel from './panels/ContactPanel'
 import ExperiencePanel from './panels/ExperiencePanel'
 import HonoursPanel from './panels/HonoursPanel'
@@ -90,6 +92,7 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
           <HeroCopy />
         </header>
         <NavLabels />
+        <BeyondHint />
         <Rail />
         <main id="panels">
           <OriginPanel />
@@ -101,6 +104,7 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
         <Hud />
       </div>
       <InspectSheet />
+      <BeyondLayer />
       <Loader ready={ready} />
       <Wipe />
       <div id="cursor" aria-hidden="true"><span className="cursor-frame"><i /></span><span className="cursor-tip"><i /></span></div>
