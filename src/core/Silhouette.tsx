@@ -4,7 +4,7 @@ import { LETTER_HALF, sigilCrossD, sigilLettersD } from '../flight/sigilData'
 // Shared with CoreScene (no three.js here: this file is in the entry chunk).
 
 /** Resting pose: tilt (x, z), turn (y) and vertical stretch, shared by the scene and the silhouette. */
-export const POSE = { tiltX: 0.32, tiltZ: 0.1, turnY: 0.6, stretch: 1.2 }
+export const POSE = { tiltX: 0.2, tiltZ: 0.05, turnY: 0.25, stretch: 1 }
 
 /** The sigil spans about ±2; this brings it to the old radius-1 Core's footprint (1 unit = corePlacement r). */
 export const SIGIL_SCALE = 0.55

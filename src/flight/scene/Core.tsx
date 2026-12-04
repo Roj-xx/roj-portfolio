@@ -38,6 +38,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
   const embers = useRef<Points>(null)
   const emberData = useMemo(() => ({ a: new Float32Array(48 * 3), ph: Array.from({ length: 48 }, () => [Math.random() * 6.28, 1.2 + Math.random() * 1.2, Math.random()]) }), [])
   const split = useRef(0)
+  const sway = useRef(0)
   const goldShock = useRef<Mesh>(null)
   const halo = useRef<Mesh>(null)
   const sats = useRef<(Mesh | null)[]>([])
@@ -70,8 +71,10 @@ export default function Core({ pal }: { pal: WorldPalette }) {
       g.visible = pr > 0.01
       g.scale.setScalar(base * pr * (k === 0 ? 1 - hero : 1) * (k === 2 ? 1 - split.current * 0.4 : 1))
     })
-    b.rotation.y += dt * (0.3 + shared.speed * 0.02 + fx.pulse * 3)
-    b.rotation.x += dt * 0.1
+    // Face the camera, then a bounded sway (never past 0.45 rad), so the sigil's letters never turn edge-on.
+    sway.current += dt * (0.3 + shared.speed * 0.02 + fx.pulse * 3)
+    b.lookAt(state.camera.position)
+    b.rotateY(0.45 * Math.sin(sway.current)); b.rotateX(0.12 * Math.sin(t * 0.4))
     // Light: seams breathe on the stone, edges run hot in the Forge.
     const breathe = 0.5 + 0.5 * Math.sin(t * 2.2)
     edgeMats.current.forEach((m, k) => {

@@ -21,6 +21,8 @@ import { getUI, panelEls, setUI, useFlightUI } from './store'
 
 /** Where the 3D Core sits at the hero (centred), so the loading silhouette hands over without a jump. */
 const heroCore = (w: number, h: number) => ({ x: w / 2, y: h * 0.51, r: Math.min(h * 0.2, w * 0.18) })
+/** The flight hero sigil faces the viewer: the silhouette is unposed, scaled to its 3D span. */
+const HERO_SIGIL = 'scale(0.58)'
 
 // Lazy: three.js and the world stay out of the entry chunk.
 const FlightScene = lazy(() => import('./scene/FlightScene'))
@@ -66,8 +68,7 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
     <div className="flight" data-flight={ready ? 'ready' : 'loading'} data-flight-theme={theme}>
       {/* The world is decorative for assistive tech: rail, nav labels and panels carry every action. */}
       <div id="stage" aria-hidden="true">
-        {/* The flight hero sigil faces the viewer: unposed, sized to its 3D span. */}
-        <Silhouette hidden={ready} at={heroCore} transform="scale(0.58)" />
+        <Silhouette hidden={ready} at={heroCore} transform={HERO_SIGIL} />
         <Fallback onError={onFail}>
           <Suspense fallback={null}>
             {afterPaint && <FlightScene tier={tier} theme={theme} onReady={sceneReady} onLost={onFail} />}

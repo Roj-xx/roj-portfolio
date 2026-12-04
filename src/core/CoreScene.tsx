@@ -384,8 +384,9 @@ function Sigil({ tier, theme, t, chapter }: Pick<Props, 'tier' | 'theme' | 't'> 
     // Scene-wide: the renderer uses scene.environmentIntensity for scene.environment (material.envMapIntensity is ignored).
     state.scene.environmentIntensity = look.env * p.light
 
-    // Motion: slow turn, pointer tilt, pieces orbit the cross and always come home at spread 0.
-    spin.current.rotation.y = POSE.turnY + L.time * (0.12 + 0.18 * p.spread)
+    // Motion: slow sway, pointer tilt, pieces orbit the cross and always come home at spread 0.
+    // A bounded sway, never a spin: at most turnY + 0.25 = 0.5 rad from frontal, so the letters never turn edge-on.
+    spin.current.rotation.y = POSE.turnY + 0.25 * Math.sin(L.time * 0.3)
     if (tier === 'full') {
       L.tx = damp(L.tx, pointer.current.y * 0.12, 2.5, dt)
       L.ty = damp(L.ty, pointer.current.x * 0.18, 2.5, dt)
