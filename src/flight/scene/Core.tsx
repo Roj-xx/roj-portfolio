@@ -84,9 +84,9 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     // At the hero the hero sigil (HeroShards) stands in, so the Core grows in as the hero fades.
     const size = SCALE * (1 + fx.pulse * 0.22) * (1 + hero * 0.55) * (1 - hero * (1 - heroFit(portrait))) * (1 - hero) * (1 - split.current * 0.4)
     b.scale.setScalar(size); b.visible = size > 0.001
-    // Face the camera, then a bounded sway (never past 0.45 rad), so the sigil's letters never turn edge-on.
+    // Square to the screen (the camera's own turn, not a look at it: off-centre, a look-at keystones the forms and tips the anvil's face), then a bounded sway (never past 0.45 rad), so the sigil's letters never turn edge-on.
     sway.current += dt * (0.3 + shared.speed * 0.02)
-    b.lookAt(state.camera.position)
+    b.quaternion.copy(state.camera.quaternion)
     b.rotateY(0.45 * Math.sin(sway.current)); b.rotateX(0.12 * Math.sin(t * 0.4))
     const breathe = 0.5 + 0.5 * Math.sin(t * 2.2)
     mat.color.set(pal.core.color); mat.transmission = pal.core.transmission; mat.thickness = pal.core.thickness

@@ -66,21 +66,24 @@ const tome: PartPose[] = [
   ...deal([...rightPage, ...rightPage.map(mirror), { a: [0.08, -1.1], b: [0.08, -1.66] }]), // last: the bookmark ribbon
 ]
 
-/** Anvil: a thick face with a horn tapering left, the cross edge-on as the waist, and a flared base on two feet. Squat and high in its box: at Projects the Core sits just above the panel, so the base stays above about -0.5. */
+/** How low the anvil reaches, in sigil units. At Projects the Core sits just above the panel (route STOPS[2].core), so the feet rest on this line and nothing goes below it. */
+export const ANVIL_FLOOR = -0.45
+const FOOT = ANVIL_FLOOR + 0.15 // a stroke is 0.2 thick: feet bottom out 0.05 above the floor
+
+/** Anvil: a thick face with a long horn tapering left, the cross edge-on as a narrow waist with flared fillets, and a wide base on two feet. */
 const anvil: PartPose[] = [
-  pose([0.45, 0.45, 0], [0, Math.PI / 2, 0], [0.3, 0.22, 2]),
+  pose([0.6, 0.78, 0], [0, Math.PI / 2, 0], [0.3, 0.27, 1.4]),
   ...deal([
-    { a: [-0.9, 1.44], b: [1.8, 1.44], d: 2 }, { a: [-0.9, 1.24], b: [1.8, 1.24], d: 2 }, { a: [-0.6, 1.04], b: [1.8, 1.04], d: 2 }, // face
-    { a: [1.2, 0.86], b: [1.8, 0.86], d: 2 }, // heel
-    { a: [-0.85, 1.44], b: [-1.85, 1.44], d: 1.6 }, { a: [-0.85, 1.26], b: [-1.55, 1.32], d: 1.3 }, { a: [-0.55, 1.08], b: [-1.15, 1.2] }, // horn, tapering
-    { a: [-0.05, 0.7], b: [-0.05, 0.2], d: 2 }, { a: [0.95, 0.7], b: [0.95, 0.2], d: 2 }, // waist sides
-    { a: [-0.1, 0.74], b: [-0.3, 0.94], d: 1.6 }, { a: [1.0, 0.74], b: [1.2, 0.94], d: 1.6 }, // waist flaring into the face
-    { a: [-0.1, 0.16], b: [-0.3, -0.04], d: 1.6 }, { a: [1.0, 0.16], b: [1.2, -0.04], d: 1.6 }, // and into the base
-    { a: [-0.5, 0.0], b: [1.4, 0.0], d: 2 }, { a: [-0.85, -0.2], b: [1.75, -0.2], d: 2 }, // base
-    { a: [-0.85, -0.4], b: [-0.15, -0.4], d: 2 }, { a: [1.05, -0.4], b: [1.75, -0.4], d: 2 }, // feet
-    { a: [-0.6, 1.34], b: [0.2, 1.34], z: -0.4 }, { a: [0.9, 1.34], b: [1.7, 1.34], z: -0.4 }, { a: [0.1, 1.14], b: [0.9, 1.14], z: -0.4 }, // face, back
-    { a: [1.0, 1.14], b: [1.7, 1.14], z: -0.4 },
-    { a: [-0.5, -0.1], b: [0.3, -0.1], z: -0.4 }, { a: [0.6, -0.1], b: [1.4, -0.1], z: -0.4 }, // base, back
+    { a: [-0.55, 1.78], b: [1.8, 1.78], d: 2 }, { a: [-0.55, 1.58], b: [1.8, 1.58], d: 2 }, { a: [-0.4, 1.38], b: [1.8, 1.38], d: 2 }, // face
+    { a: [1.2, 1.2], b: [1.8, 1.2], d: 2 }, // heel
+    { a: [-0.55, 1.78], b: [-1.95, 1.78], d: 1.6 }, { a: [-0.5, 1.58], b: [-1.6, 1.7], d: 1.3 }, { a: [-0.3, 1.34], b: [-1.85, 1.72], d: 1 }, { a: [-0.3, 1.46], b: [-1.0, 1.56], d: 1.2 }, // horn: flat top, underside sloping up to the point
+    { a: [0.25, 1.12], b: [-0.05, 1.3], d: 1.4 }, { a: [0.95, 1.12], b: [1.25, 1.3], d: 1.4 }, // waist flaring into the face
+    { a: [0.25, 0.42], b: [-0.1, 0.18], d: 1.4 }, { a: [0.95, 0.42], b: [1.3, 0.18], d: 1.4 }, // and into the base
+    { a: [-0.3, 0.12], b: [1.5, 0.12], d: 2 }, { a: [-0.7, -0.08], b: [1.85, -0.08], d: 2 }, // base
+    { a: [-1.0, FOOT], b: [-0.3, FOOT], d: 2 }, { a: [1.2, FOOT], b: [1.9, FOOT], d: 2 }, // feet
+    { a: [-0.4, 1.68], b: [0.4, 1.68], z: -0.4 }, { a: [0.6, 1.68], b: [1.4, 1.68], z: -0.4 }, { a: [0.0, 1.48], b: [0.8, 1.48], z: -0.4 }, { a: [1.0, 1.48], b: [1.7, 1.48], z: -0.4 }, // face, back
+    { a: [-0.6, 1.7], b: [-1.4, 1.7], z: -0.3 }, // horn, back
+    { a: [-0.4, 0.02], b: [0.4, 0.02], z: -0.4 }, { a: [0.6, 0.02], b: [1.4, 0.02], z: -0.4 }, // base, back
   ]),
 ]
 

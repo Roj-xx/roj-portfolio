@@ -1,6 +1,6 @@
 import { Box3, Euler, Matrix4, Quaternion, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
-import { FORM_OF, LAYOUTS, type FormId } from '../../src/flight/formLayouts'
+import { ANVIL_FLOOR, FORM_OF, LAYOUTS, type FormId } from '../../src/flight/formLayouts'
 import { blend, blendInto, newPose, poseAt, scatter } from '../../src/flight/formMorph'
 import { STOPS } from '../../src/flight/route'
 import { makeSigil } from '../../src/flight/scene/sigil'
@@ -66,11 +66,22 @@ describe('form layouts', () => {
   it('tome and anvil are their own shapes, not the mark', () => {
     for (const id of ['tome', 'anvil'] as const) expect(LAYOUTS[id].slice(1).filter((q, k) => dist(q.p, LAYOUTS.whole[k + 1].p) > 0.2).length).toBeGreaterThan(18)
   })
-  it('tome is a book lying open (wider than tall), anvil is wider at the face than at the waist', () => {
+  it('tome is a book lying open (wider than tall)', () => {
     const t = boxOf('tome').getSize(new Vector3())
     expect(t.x).toBeGreaterThan(t.y)
-    const a = LAYOUTS.anvil.slice(1), xs = (lo: number, hi: number) => a.filter((q) => q.p[1] > lo && q.p[1] < hi).map((q) => Math.abs(q.p[0] - LAYOUTS.anvil[0].p[0]))
-    expect(Math.max(...xs(0.6, 1.2))).toBeGreaterThan(Math.max(...xs(-0.4, 0.4)) + 0.5)
+  })
+  it('anvil: a long horn to the left, a face and a base both wider than the waist', () => {
+    const a = LAYOUTS.anvil, cx = a[0].p[0], reach = (lo: number, hi: number) => Math.max(...a.filter((q) => q.p[1] > lo && q.p[1] < hi).map((q) => Math.abs(q.p[0] - cx)))
+    const waist = reach(0.45, 1.1)
+    expect(reach(1.35, 1.9)).toBeGreaterThan(waist + 0.8) // face
+    expect(reach(-0.5, 0.2)).toBeGreaterThan(waist + 0.6) // base and feet
+    expect(boxOf('anvil').min.x).toBeLessThan(-1.9) // the horn's point
+  })
+  // Projects panel's top edge in the Core's depth plane, measured at 1440x900 and 1280x720 (about 2.15 in both), and Core.tsx's SCALE.
+  const PROJECTS_PANEL_TOP = 2.15, CORE_SCALE = 0.65
+  it('anvil stays above its floor, and at Projects the floor clears the panel top with margin (bob and tilt included)', () => {
+    expect(boxOf('anvil').min.y).toBeGreaterThanOrEqual(ANVIL_FLOOR)
+    expect(STOPS[2].core[1] + ANVIL_FLOOR * CORE_SCALE).toBeGreaterThan(PROJECTS_PANEL_TOP + 0.3)
   })
   it('no part turns more than a quarter turn in z between neighbouring stops', () => {
     for (let i = 1; i < FORM_OF.length; i++) LAYOUTS[FORM_OF[i]].forEach((q, k) => expect(Math.abs(q.r[2] - LAYOUTS[FORM_OF[i - 1]][k].r[2])).toBeLessThanOrEqual(Math.PI / 2 + 1e-9))
