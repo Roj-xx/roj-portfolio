@@ -9,15 +9,15 @@ Roj wants the sigil to feel alive across the journey: on every panel it should c
 
 ## 2. Decisions (Roj's)
 
-- Forms are **panel-themed objects**, built from the sigil's own pieces (cross, R, O, J, X). Roj approved this list:
+- Forms are **panel-themed objects**, built from the sigil's own pieces (cross, R, O, J, X). Final list, each chosen by Roj on 2026-12-04:
   | Panel | Form |
   |---|---|
   | Hero | the whole mark |
-  | Origin | a seed sprouting a sapling |
-  | Projects | a workbench of tiles / a forge anvil |
-  | Experience | an XP bar / a climbing staircase of blocks |
-  | Honours (new) | a trophy or medal |
-  | Contact | a sealed letter or wax seal carrying the mark, then the full sigil signs off |
+  | Origin | an open tome (the cross as the spine, the letters as pages; the seed was dropped as too random) |
+  | Projects | an anvil |
+  | Experience | an XP bar that fills as you move through the roles |
+  | Honours (new) | a trophy cup |
+  | Contact | a wax seal stamped with the mark, then the full sigil signs off |
 - The transition between forms is the sigil **breaking apart and re-forming**, driven by scroll like every other reveal (scrubs both ways).
 - **Honours** is a new stop for awards and certifications. Content is **placeholder** (clearly marked TBD, gated like the rest of the site's placeholder content) until Roj supplies real entries. Nothing is invented.
 - **"Beyond the office"** is a **hidden easter egg**, not a stop in the route or nav. It must be noticeable enough that visitors click it. Hint (Roj chose): at Contact the sigil gives a slow copper pulse and, after a few seconds idle, a faint line ("there's more of me") appears near it. Clicking the sigil (or typing `roj`) opens the layer.
