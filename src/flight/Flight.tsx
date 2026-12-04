@@ -6,9 +6,11 @@ import './flight.css'
 import { initCursor } from './cursor'
 import HeroCopy from './HeroCopy'
 import Hud from './Hud'
+import Loader from './Loader'
 import InspectSheet from './InspectSheet'
 import NavLabels from './NavLabels'
 import Rail from './Rail'
+import Wipe from './Wipe'
 import ContactPanel from './panels/ContactPanel'
 import ExperiencePanel from './panels/ExperiencePanel'
 import OriginPanel from './panels/OriginPanel'
@@ -95,6 +97,8 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
         <Hud />
       </div>
       <InspectSheet />
+      <Loader ready={ready} />
+      <Wipe />
       <div id="cursor" aria-hidden="true"><span className="cursor-frame"><i /></span><span className="cursor-tip"><i /></span></div>
       <div id="spacer" aria-hidden="true" style={{ height: '880vh' }} />
     </div>

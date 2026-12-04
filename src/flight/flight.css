@@ -208,3 +208,14 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
   [data-theme="light"] .flight .panel { background: color-mix(in srgb, var(--bg) 94%, transparent); }
   .flight #log, .flight #relics, .flight .rail, .flight .navlabel, .flight #hero [data-hero="kicker"], .flight #hero [data-hero="hint"] { background: color-mix(in srgb, var(--bg) 92%, transparent); }
 }
+
+/* Stop wipe: an angular copper shard crosses once in 700 ms and is gone (never covers text mid-read). */
+.flight .wipe { position: fixed; inset: 0; z-index: 50; pointer-events: none; background: var(--accent);
+  clip-path: polygon(0 0, 38% 0, 62% 100%, 0 100%); animation: wipe-sweep .7s cubic-bezier(.65,0,.35,1) forwards; }
+@keyframes wipe-sweep { from { transform: translateX(-62%); } to { transform: translateX(162%); } }
+@media (prefers-reduced-motion: reduce) { .flight .wipe { display: none; } }
+
+/* Loader: sits over the loading silhouette, below nav/skip link (z 60), above the canvas. */
+.flight .loader { position: fixed; left: 50%; bottom: 12vh; transform: translateX(-50%); z-index: 11; pointer-events: none;
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: 13px; letter-spacing: .2em; color: var(--accent); opacity: 1; transition: opacity .4s; }
+.flight .loader[data-ready="true"] { opacity: 0; }
