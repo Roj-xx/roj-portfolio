@@ -3,8 +3,8 @@ import { getBeyond } from '../beyond'
 import { CHAPTERS, chapterForKey } from '../chapters'
 import { getUI, panelEls, setUI } from './store'
 
-// Mirrors route.ts LAST; kept local so this DOM layer never pulls three.js into the entry chunk.
-export const LAST = 5
+// Mirrors route.ts LAST (stop 0 plus one per chapter); kept local so this DOM layer never pulls three.js into the entry chunk. A unit test pins it to STOPS.
+export const LAST = CHAPTERS.length
 let lenis: Lenis | null = null
 /** A stop flight's destination progress until it lands or the user scrolls; a resize keeps it. */
 let goal: number | null = null

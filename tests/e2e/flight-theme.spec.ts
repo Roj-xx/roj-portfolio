@@ -36,7 +36,7 @@ async function settle(page: Page, k: number) {
 
 const UI = '.panel, .hud, .toast, .rail, .navlabel, #hero [data-hero]'
 const check = async (page: Page, label: string, scope = UI, atLeast = 3) => {
-  // Freeze the world (rAF + clocks) so the orbiting labels sit still between reading their boxes and the screenshot.
+  // Freeze the world (rAF + clocks) so the corner labels sit still between reading their boxes and the screenshot.
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
   const worst = await textContrast(page, { scope, minOpacity: 0.5 })
   await page.clock.resume()
@@ -64,9 +64,9 @@ for (const theme of ['dark', 'light'] as const) {
         // The large title has only a faint halo: it must still clear 3:1 against the real backdrop.
         const title = (await check(page, `${theme} hero title`, '#hero [data-hero=title]', 1)).find((w) => w.text.startsWith('Touch'))
         expect(title?.need).toBe(3)
-        // All five nav labels are focusable, so all five clear AA where they orbit, behind the Core too (only their plate dims).
+        // All five nav labels are focusable, so all five clear AA in their hero corners.
         await check(page, `${theme} nav labels`, '.navlabel', 10)
-        // A focused nav label also clears 4.5:1 wherever it orbits.
+        // A focused nav label also clears 4.5:1 in its corner.
         for (const n of [0, 1, 2, 3, 4]) {
           const label = page.locator('.flight .navlabel').nth(n)
           await label.focus()

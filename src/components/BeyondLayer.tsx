@@ -21,7 +21,7 @@ function Dialog() {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.preventDefault(); closeBeyond(); return }
       if (e.key !== 'Tab') return
-      const f = [...box.current!.querySelectorAll<HTMLElement>('button, [tabindex="0"]')]
+      const f = [...box.current!.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])')]
       const a = document.activeElement
       const [first, last] = [f[0], f[f.length - 1]]
       if (!box.current!.contains(a) || (e.shiftKey ? a === first : a === last)) {

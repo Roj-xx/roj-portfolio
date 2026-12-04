@@ -64,11 +64,11 @@ describe('BeyondLayer', () => {
     expect(scroller).toHaveFocus()
   })
 
-  it('with no focusable opener (Core click, typed roj) focus lands on the Contact section', () => {
+  it('with no focusable opener (Core click, typed roj) focus is not thrown to the end of the page', () => {
     render(<Page />)
     act(() => openBeyond())
     act(() => closeBeyond())
-    expect(document.getElementById('contact')).toHaveFocus()
+    expect(document.body).toHaveFocus()
   })
 
   it('every item is a TBD placeholder the build gate catches', () => {

@@ -83,5 +83,5 @@ export const navCorner = (k: number, aspect = 1.6): [number, number] => {
   return k === 4 ? [0, narrow ? -1.4 : -1] : [k === 0 || k === 3 ? -1 : 1, k < 2 ? (narrow ? 0.8 : 1) : -1]
 }
 
-/** World half-extent [x, y] of the nav-marker corners: x shrinks with a narrow aspect so the cones keep clear of the screen edge. */
+/** World half-extent [x, y] of the nav-marker corners: x shrinks with a narrow aspect so the markers keep clear of the screen edge. */
 export const navSpan = (aspect: number): [number, number] => [Math.min(5.4, 8.5 * aspect), 3.3]

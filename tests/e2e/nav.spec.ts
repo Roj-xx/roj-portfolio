@@ -73,8 +73,11 @@ for (const width of [390, 375, 360, 320]) {
 test('reduced motion: key navigation still works', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  await page.keyboard.press('3')
-  await expect(current(page)).toContainText('Experience')
+  // The flat page's key handler attaches after mount (no Lenis under reduced motion to wait for): press until it is there.
+  await expect(async () => {
+    await page.keyboard.press('3')
+    await expect(current(page)).toContainText('Experience', { timeout: 500 })
+  }).toPass({ timeout: 10000 })
   await expect
     .poll(() => page.evaluate(() => Math.abs(document.getElementById('experience')!.getBoundingClientRect().top - 64)))
     .toBeLessThan(5)

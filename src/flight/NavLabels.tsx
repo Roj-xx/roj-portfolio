@@ -2,7 +2,7 @@ import { CHAPTERS } from '../chapters'
 import { goToStop } from './scrollDriver'
 import { navLabelEls, setUI, useFlightUI } from './store'
 
-/** The hero's five chapter links: DOM buttons the 3D hero positions over each nav relic cone. */
+/** The hero's five chapter links: DOM buttons the 3D hero positions at its corner marker. */
 export default function NavLabels() {
   const { nav } = useFlightUI()
   return (

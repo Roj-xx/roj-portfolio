@@ -116,7 +116,7 @@
 .flight .chip:focus-visible, .flight .card:focus-visible, .flight .role:focus-visible, .flight .btn:focus-visible,
 .flight .rail button:focus-visible, .flight .rail a:focus-visible, .flight summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* Hero nav labels: the scene positions each one over its relic cone. */
+/* Hero nav labels: the scene positions each one into its corner of the hero. */
 .flight .navlabels { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
 .flight .navlabel { all: unset; box-sizing: border-box; position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; padding: 0 14px;
   cursor: pointer; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; letter-spacing: .08em; color: var(--fg); white-space: nowrap;
@@ -146,7 +146,7 @@
 
 /* Reticle: replaces the system cursor on fine pointers (cursor.ts adds html.cursor-on only once it's running,
    so a JS failure never leaves the page without a cursor). A precise diamond tip + a lagging diamond frame that
-   locks on (turns square and grows) over anything clickable, including the sigil, relic cones and debris. */
+   locks on (turns square and grows) over anything clickable, including the sigil, nav markers and debris. */
 html.cursor-on, html.cursor-on * { cursor: none !important; }
 .flight #cursor { display: none; }
 html.cursor-on .flight #cursor { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 2147483001; opacity: 0; transition: opacity .2s; }
@@ -192,7 +192,8 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
 /* Daylight: dark shards behind a pale plate darken it fast, so the plates are more solid. */
 [data-theme="light"] .flight .panel { background: color-mix(in srgb, var(--bg) 93%, transparent); }
 [data-theme="light"] .flight #log, [data-theme="light"] .flight #relics, [data-theme="light"] .flight .rail,
-[data-theme="light"] .flight .navlabel, [data-theme="light"] .flight .toast { background: color-mix(in srgb, var(--bg) 96%, transparent); }
+[data-theme="light"] .flight .navlabel, [data-theme="light"] .flight .toast { background: var(--bg); }
+[data-theme="light"] .flight .navlabel.on, [data-theme="light"] .flight .navlabel:hover { background: var(--bg); }
 /* Hero kicker and hint are small text over the open world: same plate, nearly invisible on open sky. */
 .flight #hero [data-hero="kicker"], .flight #hero [data-hero="hint"] { padding: 2px 10px; border-radius: 6px;
   background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(4px); }
@@ -237,3 +238,4 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .flight .beyond-hint { animation: none; } }
 /* Portrait: the Core sits in the strip above the panel, left of centre, so the whisper is pinned to the free top-right corner beside it (the HUD relics are top-left). */
 @media (max-aspect-ratio: 4/5) { .flight .beyond-hint { left: auto; right: 8px; top: 3px; } }
+.flight .beyond-hint.still { animation: none; }

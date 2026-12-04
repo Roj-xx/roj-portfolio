@@ -7,7 +7,7 @@ import { FORM_OF, XP_CELLS, type FormId } from '../formLayouts'
 import { blendInto, litCells, newPose, poseAt, xpFill } from '../formMorph'
 import type { WorldPalette } from '../palette'
 import { reducedMotion } from '../reveal'
-import { coreFit, coreSpot, frameUp, heroFit, LAST, portraitCore, right } from '../route'
+import { coreFit, coreSpot, heroFit, LAST, portraitCore } from '../route'
 import { goToStop } from '../scrollDriver'
 import { beyondHint, fx, getUI, relicArrived, setUI } from '../store'
 import { makeFacet } from './sigil'
@@ -21,6 +21,10 @@ const clamp = (v: number, a = 0, b = 1) => MathUtils.clamp(v, a, b)
 const smoother = (u: number) => u * u * u * (u * (u * 6 - 15) + 10)
 const UP = new Vector3(0, 1, 0)
 const hv = new Vector3()
+/** The camera's right and up (scratch, refreshed once per frame). */
+const RR = new Vector3(), UU = new Vector3()
+/** How much of form f is showing while stop form `fa` blends into `fb` by m. */
+const weightOf = (fa: FormId, fb: FormId, m: number, f: FormId) => (fa === f ? 1 - m : 0) + (fb === f ? m : 0)
 
 /** Where the Core is right now (world space). Relics and the comet read it. */
 export const corePos = new Vector3()
@@ -63,6 +67,16 @@ export default function Core({ pal }: { pal: WorldPalette }) {
   const gold = useMemo(() => new Color(pal.gold), [pal.gold])
   const pos = useMemo(() => coreSpot(0, false).add(new Vector3(0, 0, 30)), [])
   const tgt = useMemo(() => new Vector3(), [])
+  // Per-stop Core spots never change: build them once instead of every frame.
+  const spots = useMemo(() => ({ land: Array.from({ length: LAST + 1 }, (_, k) => coreSpot(k, false)), hero: coreSpot(0, true) }), [])
+  // The whisper's width, read once per element (and again after a resize), not every frame.
+  const hintFor = useRef<HTMLElement | null>(null)
+  const hintW = useRef(0)
+  useEffect(() => {
+    const reset = () => { hintFor.current = null }
+    addEventListener('resize', reset)
+    return () => removeEventListener('resize', reset)
+  }, [])
   useFrame((state, dt) => {
     const u = getUI(), t = state.clock.elapsedTime
     const portrait = state.size.width / state.size.height < 0.8
@@ -72,12 +86,13 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     if (portrait) {
       // Phone: pinned to the strip above the panel (camera-relative, so mid-flight it never leaves the screen or drops behind the panel); grows in from the hero spot.
       portraitCore(state.camera.position, shared.fwd, tgt)
-      if (c < 1) tgt.lerp(coreSpot(0, true), 1 - smoother(raw))
+      if (c < 1) tgt.lerp(spots.hero, 1 - smoother(raw))
       pos.copy(tgt)
     } else {
-      tgt.lerpVectors(coreSpot(i, portrait), coreSpot(i + 1, portrait), smoother(raw)).addScaledVector(UP, Math.sin(raw * Math.PI) * 3)
+      tgt.lerpVectors(spots.land[i], spots.land[i + 1], smoother(raw)).addScaledVector(UP, Math.sin(raw * Math.PI) * 3)
       pos.set(damp(pos.x, tgt.x, 2.4, dt), damp(pos.y, tgt.y, 2.4, dt), damp(pos.z, tgt.z, 2.4, dt))
     }
+    RR.crossVectors(shared.fwd, UP).normalize(); UU.crossVectors(RR, shared.fwd).normalize()
     const b = body.current
     if (!b) return
     fx.pulse = damp(fx.pulse, 0, 4, dt); fx.flash = damp(fx.flash, 0, 2, dt); fx.gold = damp(fx.gold, 0, 1.6, dt)
@@ -90,18 +105,18 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     // The whisper line sits just under the Core, centred on it.
     const hint = beyondHint.el
     if (hint) {
+      if (hintFor.current !== hint) { hintFor.current = hint; hintW.current = hint.offsetWidth }
       const { width, height } = state.size
       hv.copy(corePos).project(state.camera)
       const x = (hv.x * 0.5 + 0.5) * width, y = (-hv.y * 0.5 + 0.5) * height
-      hv.copy(corePos).addScaledVector(frameUp(shared.fwd), 2.1).project(state.camera)
+      hv.copy(corePos).addScaledVector(UU, 2.1).project(state.camera)
       const r = Math.abs((-hv.y * 0.5 + 0.5) * height - y)
       hint.dataset.cx = String(Math.round(x)); hint.dataset.cy = String(Math.round(y)) // where the Core is on screen (e2e clicks it)
-      hint.style.transform = portrait ? '' : `translate(${Math.round(x - hint.offsetWidth / 2)}px, ${Math.round(y + r + 10)}px)` // portrait: pinned by CSS
+      hint.style.transform = portrait ? '' : `translate(${Math.round(x - hintW.current / 2)}px, ${Math.round(y + r + 10)}px)` // portrait: pinned by CSS
     }
     const fa = FORM_OF[i], fb = FORM_OF[i + 1], m = still ? (raw < 0.5 ? 0 : 1) : smoother(raw)
-    const weight = (f: FormId) => (fa === f ? 1 - m : 0) + (fb === f ? m : 0)
     // XP bar: its cells sit empty (dark) and fill gold, left to right, as you scroll on from Experience; reduced motion shows it full.
-    const xpOn = weight('xp') > 0.5, lit = litCells(still ? 1 : xpFill(c), XP_CELLS.length)
+    const xpOn = weightOf(fa, fb, m, 'xp') > 0.5, lit = litCells(still ? 1 : xpFill(c), XP_CELLS.length)
     partRefs.current.forEach((p, k) => {
       if (!p) return
       const q = blendInto(poses[k], poseAt(fa, k), poseAt(fb, k), m, still ? 0 : SCATTER, k)
@@ -130,7 +145,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     const gl = glow.current
     if (gl) {
       gl.position.copy(corePos).addScaledVector(shared.fwd, 0.5)
-      gl.scale.setScalar(fit * (5 + hero * 6 + fx.flash * 6 + fx.gold * 7 + breathe * hero) * (weight('seal') * 0.25 + 1))
+      gl.scale.setScalar(fit * (5 + hero * 6 + fx.flash * 6 + fx.gold * 7 + breathe * hero) * (weightOf(fa, fb, m, 'seal') * 0.25 + 1))
       const gm = gl.material as SpriteMaterial
       gm.color.set(pal.edge).lerp(gold, Math.max(fx.gold, u.whole ? 0.7 : 0))
       gm.opacity = (0.25 + hero * 0.25 + fx.pulse * 0.2 + fx.gold * 0.4) * pal.glowOpacity
@@ -150,10 +165,10 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     ring(shock.current, fx.flash, 4.5)
     ring(goldShock.current, fx.gold, 5.5)
     // Forge embers: sparks rising behind the anvil (never in front of it, so they don't cover it), swinging side to side.
-    const rr = right(shared.fwd), uu = frameUp(shared.fwd)
+    const rr = RR, uu = UU
     const em = embers.current
     if (em) {
-      const forge = weight('anvil')
+      const forge = weightOf(fa, fb, m, 'anvil')
       em.visible = forge > 0.05
       if (em.visible) {
         emberData.ph.forEach((ph, k) => {

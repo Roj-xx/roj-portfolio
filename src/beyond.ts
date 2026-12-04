@@ -22,8 +22,8 @@ export function openBeyond() {
 }
 export const closeBeyond = () => { if (state.open) set({ open: false }) }
 
-/** The opener if it is still on the page (the Contact hint retires on open), else the Contact section. */
-export const beyondReturnTarget = () => (opener?.isConnected ? opener : document.getElementById('contact'))
+/** The element focused before opening, if it is still on the page; else nothing (typed `roj` from the page body: focus stays at the top, not a jump to the end). */
+export const beyondReturnTarget = () => (opener?.isConnected ? opener : null)
 
 /** Tests only. */
 export const resetBeyond = () => { opener = null; state = { open: false, used: false }; subs.forEach((f) => f()) }

@@ -99,20 +99,20 @@ test('losing the WebGL context switches to the flat page at the same chapter', a
 })
 
 test.describe('hero navigation', () => {
-  test('five nav labels are buttons of at least 44x44; Tab reaches all five (also behind the Core) and Enter flies to stop 1', async ({ page }) => {
+  test('five nav labels are buttons of at least 44x44; Tab reaches all five and Enter flies to stop 1', async ({ page }) => {
     test.setTimeout(90000)
     await page.goto('/')
     await ready(page)
     const labels = page.locator('.flight .navlabel')
     await expect(labels).toHaveCount(5)
-    // At the hero every label stays keyboard-reachable and in the accessibility tree; behind the Core only the pointer is off.
+    // At the hero every label stays keyboard-reachable and in the accessibility tree; each stays in its corner.
     await expect.poll(() => labels.evaluateAll((els) => els.every((e) => e.tagName === 'BUTTON' && (e as HTMLElement).tabIndex === 0 && !e.hasAttribute('aria-hidden'))), { timeout: 15000 }).toBe(true)
     for (const el of await labels.all()) {
       const box = (await el.boundingBox())!
       expect(Math.round(box.width)).toBeGreaterThanOrEqual(44) // float noise from the per-frame transform (43.99997)
       expect(Math.round(box.height)).toBeGreaterThanOrEqual(44)
     }
-    // Tab through the page: each label gets focus, and a focused label is drawn in full wherever it orbits.
+    // Tab through the page: each label gets focus, and a focused label is drawn in full.
     const reached = new Set<string>()
     for (let n = 0; n < 24 && reached.size < 5; n++) {
       await page.keyboard.press('Tab')

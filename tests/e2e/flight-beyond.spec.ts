@@ -39,7 +39,7 @@ test('at Contact: the whisper appears after 4 s idle and opens the layer; clicki
   await expect(layer(page)).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(layer(page)).toHaveCount(0)
-  await expect(hint).toHaveCount(0) // retired once opened
+  await expect(hint).toBeVisible() // stays: it is the keyboard opener on every visit
   // The Core click (spark plus layer).
   await page.mouse.click(cx, cy)
   await expect(layer(page)).toBeVisible()
