@@ -57,7 +57,7 @@ export function goToStop(k: number) {
 export function lockScroll(on: boolean) {
   document.body.style.overflow = on ? 'hidden' : ''
   if (on) lenis?.stop()
-  else lenis?.start()
+  else { goal = null; lenis?.start() } // a flight interrupted by the lock never reached onComplete: its stale goal would hijack the next resize
 }
 
 /** 0-5 jump to a stop; returns the stop it went to, or null when ignored. */

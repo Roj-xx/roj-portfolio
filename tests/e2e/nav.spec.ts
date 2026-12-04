@@ -49,15 +49,21 @@ test('nav link click navigates, marks current, moves focus into the chapter', as
   await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe('experience')
 })
 
-for (const width of [375, 320]) {
-  test(`${width}px: nav usable, Projects title visible, tap targets 44px, no horizontal overflow`, async ({ page }) => {
+for (const width of [390, 375, 360, 320]) {
+  test(`${width}px: nav fits, every control is a 44x44 target, no horizontal overflow`, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 })
     await page.goto('/')
     await page.locator('html.lenis').waitFor({ state: 'attached' })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-    await expect(page.locator('nav a', { hasText: 'Projects' }).getByText('Projects')).toBeVisible()
-    for (const l of await page.locator('nav a, nav button').all()) {
-      expect((await l.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    expect(await page.evaluate(() => { const n = document.querySelector('nav')!; return n.scrollWidth <= n.clientWidth })).toBe(true)
+    await expect(page.getByRole('link', { name: /Projects/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Beyond the office' })).toBeVisible()
+    for (const l of await page.locator('nav a:visible, nav button:visible').all()) {
+      const box = (await l.boundingBox())!
+      expect(box.height).toBeGreaterThanOrEqual(44)
+      expect(box.width).toBeGreaterThanOrEqual(44)
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(width)
     }
     await page.getByRole('link', { name: /Projects/ }).click()
     await expect(current(page)).toContainText('Projects')
