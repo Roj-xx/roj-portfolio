@@ -16,7 +16,7 @@ const clamp = (v: number, a: number, b: number) => MathUtils.clamp(v, a, b)
 const labelHalf: number[] = []
 const smoother = (u: number) => u * u * u * (u * (u * 6 - 15) + 10)
 
-/** The hero: a belt of clickable debris orbiting the Core and four nav crystals with DOM labels. */
+/** The hero: a belt of clickable debris orbiting the Core and four nav relic cones with DOM labels. */
 export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPalette }) {
   const facet = useMemo(() => makeFacet().scale(5, 5, 5), [])
   const beltRef = useRef<InstancedMesh>(null)
@@ -69,7 +69,7 @@ export default function Hero3D({ belt: BELT, pal }: { belt: number; pal: WorldPa
       const a = t * 0.14 + (k * Math.PI) / 2 + 0.6
       s.position.copy(corePos).addScaledVector(basis.A, Math.cos(a) * 4.6 * fit).addScaledVector(basis.B, Math.sin(a) * 4.6 * fit)
       const pulse = 1 + Math.sin(t * 2 + k * 1.3) * 0.06
-      s.scale.set(0.46, 0.85, 0.46).multiplyScalar(amt * pulse * (nav === k ? 1.3 : 1))
+      s.scale.set(0.37, 0.68, 0.37).multiplyScalar(amt * pulse * (nav === k ? 1.3 : 1))
       const gl = navGlows.current[k]
       if (gl) {
         gl.visible = s.visible; gl.position.copy(s.position); gl.scale.setScalar(amt * (nav === k ? 3.6 : 2.6) * pulse)

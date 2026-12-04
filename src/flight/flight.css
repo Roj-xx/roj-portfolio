@@ -116,7 +116,7 @@
 .flight .chip:focus-visible, .flight .card:focus-visible, .flight .role:focus-visible, .flight .btn:focus-visible,
 .flight .rail button:focus-visible, .flight .rail a:focus-visible, .flight summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* Hero nav labels: the scene positions each one over its crystal. */
+/* Hero nav labels: the scene positions each one over its relic cone. */
 .flight .navlabels { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
 .flight .navlabel { all: unset; box-sizing: border-box; position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; padding: 0 14px;
   cursor: pointer; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; letter-spacing: .08em; color: var(--fg); white-space: nowrap;
@@ -124,7 +124,7 @@
 .flight .navlabel span { color: var(--accent); }
 .flight .navlabel.on, .flight .navlabel:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
 .flight .navlabel:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-/* Far side of the Core (Hero3D): the crystal is already hidden, so only the border dims; the plate and text stay AA (it is focusable). */
+/* Far side of the Core (Hero3D): the cone is already hidden, so only the border dims; the plate and text stay AA (it is focusable). */
 .flight .navlabel.far { border-color: color-mix(in srgb, var(--line) 35%, transparent); }
 
 /* HUD + rail */
@@ -146,9 +146,9 @@
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 8px); } }
 @keyframes pop { 0% { transform: rotate(45deg) scale(2.6); } 100% { transform: rotate(45deg) scale(1); } }
 
-/* Crystal reticle: replaces the system cursor on fine pointers (cursor.ts adds html.cursor-on only once it's running,
+/* Reticle: replaces the system cursor on fine pointers (cursor.ts adds html.cursor-on only once it's running,
    so a JS failure never leaves the page without a cursor). A precise diamond tip + a lagging diamond frame that
-   locks on (turns square and grows) over anything clickable, including the Core, crystals and debris. */
+   locks on (turns square and grows) over anything clickable, including the sigil, relic cones and debris. */
 html.cursor-on, html.cursor-on * { cursor: none !important; }
 .flight #cursor { display: none; }
 html.cursor-on .flight #cursor { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 2147483001; opacity: 0; transition: opacity .2s; }

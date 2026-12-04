@@ -24,7 +24,7 @@ export type WorldPalette = {
   forge: { edge: string; ember: string }
   /** Hero belt debris. */
   belt: string
-  /** Nav crystals and Guild role shards. */
+  /** Nav relic cones and role shards. */
   nav: { color: string; emissive: string }
   shard: { color: string; emissive: string }
   /** Directional light colour and ambient intensity. */

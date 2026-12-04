@@ -22,7 +22,7 @@ export const corePos = new Vector3()
 const SHARDS = Math.min(content.experience.length, 6)
 const stopNow = () => Math.round(clamp(shared.c, 0, LAST))
 
-/** The Core: one shape per stop (same material), edge light, embers in the Forge, role shards in the Guild. */
+/** The Core: one shape per stop (same material), edge light, embers at the forge stop, role shards at the experience stop. */
 export default function Core({ pal }: { pal: WorldPalette }) {
   const forms = useMemo(makeForms, [])
   const body = useRef<Group>(null)
@@ -109,7 +109,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     }
     ring(shock.current, fx.flash, 4.5)
     ring(goldShock.current, fx.gold, 5.5)
-    // Forge embers: sparks rising and orbiting the crystal.
+    // Forge embers: sparks rising and orbiting the sigil.
     const em = embers.current
     if (em) {
       em.visible = pres.current[1] > 0.05
@@ -122,7 +122,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
         ;(em.material as PointsMaterial).opacity = pres.current[1]
       }
     }
-    // Guild: one orbiting shard per role.
+    // Experience stop: one orbiting shard per role.
     const rr = right(shared.fwd), uu = frameUp(shared.fwd)
     shards.current.forEach((s, k) => {
       if (!s) return

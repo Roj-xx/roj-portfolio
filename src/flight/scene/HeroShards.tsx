@@ -41,7 +41,7 @@ export default function HeroShards({ pal }: { pal: WorldPalette }) {
     }
     const portrait = state.size.width / state.size.height < 0.8
     g.position.copy(corePos)
-    g.scale.setScalar(1.25 * (1 - shared.hero * (1 - heroFit(portrait))))
+    g.scale.setScalar(1.0 * (1 - shared.hero * (1 - heroFit(portrait))))
     g.lookAt(state.camera.position) // front (+z) toward the viewer, then a slow sway
     g.rotateX(-0.25); g.rotateY(Math.sin(state.clock.elapsedTime * 0.35) * 0.5)
   })

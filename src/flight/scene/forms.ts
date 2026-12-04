@@ -7,7 +7,7 @@ export const FORM_OF = [0, 0, 1, 2, 3]
 
 /** Sigil extrusion depth per stage. */
 const DEPTHS = [0.15, 0.5, 0.8, 1.1]
-/** Sigil spans about ±2; the old Core was radius ~1.25, so shrink to keep the same visual size. */
+/** Sigil spans about ±2; scaled down to sit where the old Core did. */
 const SCALE = 0.65
 
 /** The four Core shapes (the sigil, thin to full) and their edge lines. */

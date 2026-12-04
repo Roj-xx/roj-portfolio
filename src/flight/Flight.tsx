@@ -22,7 +22,7 @@ import { getUI, panelEls, setUI, useFlightUI } from './store'
 /** Where the 3D Core sits at the hero (centred), so the loading silhouette hands over without a jump. */
 const heroCore = (w: number, h: number) => ({ x: w / 2, y: h * 0.51, r: Math.min(h * 0.2, w * 0.18) })
 /** The flight hero sigil faces the viewer: the silhouette is unposed, scaled to its 3D span. */
-const HERO_SIGIL = 'scale(0.58)'
+const HERO_SIGIL = 'scale(0.47)'
 
 // Lazy: three.js and the world stay out of the entry chunk.
 const FlightScene = lazy(() => import('./scene/FlightScene'))
