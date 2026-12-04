@@ -8,17 +8,18 @@ import { fx } from '../store'
 import { corePos } from './Core'
 import { hover } from './Debris'
 import { spawnSparks } from './Effects'
-import { makeGamepad, makeShards, writeShards } from './gamepad'
 import { shared } from './Rig'
+import { makeShards, writeShards } from './shards'
+import { makeSigil } from './sigil'
 
 const INTRO = 2.6 // seconds the shards take to fly in on load
 const DELAY = 0.5
 
-/** The hero object: triangles that fly in and assemble into a gamepad, and scatter again when you leave the hero. */
+/** The hero object: triangles that fly in and forge the sigil, and scatter again when you leave the hero. */
 export default function HeroShards({ pal }: { pal: WorldPalette }) {
   const group = useRef<Group>(null)
   const { shards, geo } = useMemo(() => {
-    const shards = makeShards(makeGamepad())
+    const shards = makeShards(makeSigil())
     const geo = new BufferGeometry()
     geo.setAttribute('position', new BufferAttribute(new Float32Array(shards.n * 9), 3))
     return { shards, geo }
