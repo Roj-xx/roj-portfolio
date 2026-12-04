@@ -15,4 +15,8 @@ describe('hero sigil shards', () => {
     expect(out.every(Number.isFinite)).toBe(true)
     expect(Math.hypot(out[0], out[1], out[2])).toBeGreaterThan(5)
   })
+  it('writes unit normals for smooth shading', () => {
+    const n = new Float32Array(s.n * 9); writeShards(s, out, 1, n)
+    expect(Math.hypot(n[0], n[1], n[2])).toBeCloseTo(1, 4)
+  })
 })
