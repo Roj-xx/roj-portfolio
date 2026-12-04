@@ -62,13 +62,13 @@
 ### Task 2: The sigil and the hero shards
 
 **Files:**
-- Create: `src/flight/scene/sigil.ts`
+- Create: `src/flight/sigilData.ts` (2D data only, NO three import, so DOM code can use it without pulling three into the initial chunk), `src/flight/scene/sigil.ts` (geometry, imports the data)
 - Rename: `src/flight/scene/gamepad.ts` → `src/flight/scene/shards.ts`; update `HeroShards.tsx` import
 - Rename test: `tests/unit/flight-gamepad.test.ts` → `tests/unit/flight-shards.test.ts`
 - Test: `tests/unit/flight-sigil.test.ts`
 
 **Interfaces:**
-- Produces in `sigil.ts`:
+- Produces in `sigilData.ts`: `SIGIL_PATH`, `SIGIL_LETTERS` (below) and `sigilSvgPath(): string` (an SVG `d` string tracing the cross then the letters R, O, J, X, for Signature and the flat-page header). `sigil.ts` imports and re-uses them and produces:
   - `SIGIL_PATH: ReadonlyArray<readonly [number, number]>`: ordered polyline of the cross outline (flared faceted arm ends of our own, not a band's shapes), centred on the origin, within ±2 on both axes; plus `SIGIL_LETTERS: Record<'R'|'O'|'J'|'X', ReadonlyArray<readonly [number, number]>>`, four chunky letter outlines placed one per quadrant (R top-left, O top-right, J bottom-left, X bottom-right), in our own faceted letterforms, never a band's font.
   - `makeSigil(depth = 0.5): BufferGeometry[]`: non-indexed extruded, faceted parts (several parts so shards read as pieces), centred, front facing +z, under 400 triangles in total.
   - `makeFacet(): BufferGeometry`: one small non-indexed triangular prism (cut from the sigil's facet style) for debris/nav/relics.
@@ -100,7 +100,7 @@
 ### Task 4: Every other object is a sigil facet
 
 **Files:**
-- Modify: `Debris.tsx`, `Hero3D.tsx` (belt and nav crystals), `Relics.tsx`, `World.tsx`
+- Modify: `Debris.tsx`, `Hero3D.tsx` (belt and nav crystals), `Relics.tsx`, `World.tsx`, `FlightScene.tsx` (pass `lite` to `World`)
 - Test: `tests/unit/flight-world.test.ts` (new)
 
 **Interfaces:**
@@ -123,13 +123,13 @@
 **Interfaces:**
 - Produces in `reveal.ts` (pure, no three import):
   - `windowT(v: number, from: number, to: number): number`: clamp((v-from)/(to-from), 0, 1); `to <= from` returns `v >= from ? 1 : 0`.
-  - `panelReveal(dz: number): number`: 0 when the panel is ≥ 22 units ahead, 1 when parked (`dz ≤ CAM_GAP + 1`), smoothstep between.
+  - `panelReveal(dz: number, gap: number): number`: 0 when the panel is ≥ 22 units ahead, 1 when parked (`dz ≤ gap + 1`), smoothstep between. `reveal.ts` must not import `route.ts` or three; `PanelDriver` passes `CAM_GAP` as `gap`.
   - `reducedMotion(): boolean`: `matchMedia('(prefers-reduced-motion: reduce)').matches`.
 - `Underline`: `<Underline>word</Underline>` renders the word with an inline SVG hand-drawn stroke under it, `pathLength="1"`, `stroke-dasharray: 1`, `stroke-dashoffset: calc(1 - var(--rv, 1))`.
 - `PanelDriver` sets `el.style.setProperty('--rv', panelReveal(dz).toFixed(3))` each frame (always `1` under reduced motion).
 - CSS: each `.rv` child rises by `calc(var(--i, 0) * 70ms equivalent)` as a function of `--rv` (use `clamp()` math on `--rv` and `--i`, not transitions); `.card` starts at `rotate(12deg) translateY(40px)` and reaches 0 at `--rv: 1`, alternating sign by `:nth-child(even)`; the heading stays at full opacity (pinned) while cards come in.
 
-- [ ] **Step 1: Write failing tests**: `windowT(5,0,10) === 0.5`, `windowT(-1,0,10) === 0`, `windowT(11,0,10) === 1`, `windowT(3,5,5) === 0`; `panelReveal(30) === 0`, `panelReveal(CAM_GAP) === 1`, monotonic non-increasing in `dz` over 0..40 samples; under a mocked reduced-motion `matchMedia`, `reducedMotion()` is true. (Review Focus: backwards scroll is the same pure function.)
+- [ ] **Step 1: Write failing tests**: `windowT(5,0,10) === 0.5`, `windowT(-1,0,10) === 0`, `windowT(11,0,10) === 1`, `windowT(3,5,5) === 0`; `panelReveal(30, CAM_GAP) === 0`, `panelReveal(CAM_GAP, CAM_GAP) === 1`, monotonic non-increasing in `dz` over 0..40 samples; under a mocked reduced-motion `matchMedia`, `reducedMotion()` is true. (Review Focus: backwards scroll is the same pure function.)
 - [ ] **Step 2: Run** `npx vitest run tests/unit/flight-reveal.test.ts` → FAIL.
 - [ ] **Step 3: Implement** the helpers, `Underline`, the `--rv` write and the CSS; add one `<Underline>` on a key word in each panel heading or kicker (author's choice of word, content-neutral).
 - [ ] **Step 4: Run** `npx vitest run` → PASS. In the browser: scroll to Projects, confirm cards straighten as the camera arrives and the underline draws; scroll back and confirm they un-reveal; enable reduced motion in devtools and confirm everything is fully shown.
@@ -180,9 +180,9 @@
 
 **Interfaces:**
 - Consumes: `SIGIL_PATH`, `panelReveal`, the panel's `--rv`.
-- Produces: `<Signature />`: inline SVG that draws the sigil stroke from `--rv` (stroke-dashoffset), `aria-hidden`, drawing the cross then the four letters in order R, O, J, X, plus the text "Roj" in the display font beneath it; rendered at the end of the Contact panel. Hero copy (my call, Roj may change): kicker `One stroke`, title `Touch the mark.`, hint unchanged. `HERO_TEXT` and the static markup in `index.html` must stay identical (the existing test asserts this).
+- Produces: `<Signature />` (imports only `sigilData.ts`, never `scene/sigil.ts`): inline SVG that draws the sigil stroke from `--rv` (stroke-dashoffset), `aria-hidden`, drawing the cross then the four letters in order R, O, J, X, plus the text "Roj" in the display font beneath it; rendered at the end of the Contact panel. Hero copy (my call, Roj may change): kicker `One stroke`, title `Touch the mark.`, hint unchanged. `HERO_TEXT` and the static markup in `index.html` must stay identical (the existing test asserts this).
 
-- [ ] **Step 1: Write failing tests**: `Signature` renders an `svg[aria-hidden="true"]` with a `path` whose `d` starts with `M` and a text node `Roj`; `static-hero.test.ts` keeps asserting `index.html` contains `HERO_TEXT.title` and `HERO_TEXT.kicker` (update expected values only through `HERO_TEXT`).
+- [ ] **Step 1: Write failing tests**: `Signature` and the flat-page header sigil import only `sigilData.ts` (`npm run test:bundle` must still pass); `Signature` renders an `svg[aria-hidden="true"]` with a `path` whose `d` starts with `M` and a text node `Roj`; `static-hero.test.ts` keeps asserting `index.html` contains `HERO_TEXT.title` and `HERO_TEXT.kicker` (update expected values only through `HERO_TEXT`).
 - [ ] **Step 2: Run** `npx vitest run tests/unit/flight-signature.test.tsx tests/unit/static-hero.test.ts` → FAIL.
 - [ ] **Step 3: Implement**: `Signature`, header sigil in the flat page, new copy in both places, favicon redrawn as the monogram.
 - [ ] **Step 4: Run** `npx vitest run` → PASS.
