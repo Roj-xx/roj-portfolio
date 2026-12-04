@@ -162,10 +162,10 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
 .flight #cursor.press .cursor-frame > i { transform: rotate(45deg) scale(.8); }
 .flight #cursor.hover.press .cursor-frame > i { transform: rotate(0deg) scale(1.2); }
 @media (prefers-reduced-motion: reduce) { .flight .cursor-tip > i, .flight .cursor-frame > i { transition: none; } }
-/* Portrait: the panel is parked at 1:1 (PanelDriver) in the band between the relic HUD (50 px) and the log + rail (120 px);
-   whatever is taller scrolls inside it. Projects become compact rows (title + role): the inspect sheet holds the rest. */
+/* Portrait: the panel is parked at 1:1 (PanelDriver) in the band between the Core's strip (top 15%, route PORTRAIT_BAND_TOP)
+   and the log + rail (120 px); whatever is taller scrolls inside it. Projects become compact rows (title + role): the inspect sheet holds the rest. */
 @media (max-aspect-ratio: 4/5) {
-  .flight .panel, .flight .panel.wide { width: calc(100vw - 32px); max-height: calc(100dvh - 170px); box-sizing: border-box; padding: 22px 20px; overflow-y: auto; overscroll-behavior: contain; }
+  .flight .panel, .flight .panel.wide { width: calc(100vw - 32px); max-height: calc(85dvh - 120px); box-sizing: border-box; padding: 22px 20px; overflow-y: auto; overscroll-behavior: contain; }
   /* Scroll hint: a sticky fade at the foot of the panel; it sits below the content once scrolled to the end. */
   .flight .panel::after { content: ''; display: block; position: sticky; bottom: 0; height: 24px; pointer-events: none; background: linear-gradient(transparent, var(--bg)); }
   .flight .cards { grid-template-columns: 1fr; gap: 8px; }
@@ -235,5 +235,5 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
 .flight .beyond-hint:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @keyframes beyond-whisper { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .flight .beyond-hint { animation: none; } }
-/* Portrait: the Core sits behind or above the panel, so the whisper is pinned to the free top-right corner (the HUD relics are on the left). */
+/* Portrait: the Core sits in the strip above the panel, left of centre, so the whisper is pinned to the free top-right corner beside it (the HUD relics are top-left). */
 @media (max-aspect-ratio: 4/5) { .flight .beyond-hint { left: auto; right: 8px; top: 3px; } }

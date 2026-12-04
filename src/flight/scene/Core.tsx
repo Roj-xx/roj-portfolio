@@ -7,7 +7,7 @@ import { FORM_OF, XP_CELLS, type FormId } from '../formLayouts'
 import { blendInto, litCells, newPose, poseAt, xpFill } from '../formMorph'
 import type { WorldPalette } from '../palette'
 import { reducedMotion } from '../reveal'
-import { coreSpot, frameUp, heroFit, LAST, right } from '../route'
+import { coreFit, coreSpot, frameUp, heroFit, LAST, portraitCore, right } from '../route'
 import { goToStop } from '../scrollDriver'
 import { beyondHint, fx, getUI, relicArrived, setUI } from '../store'
 import { makeFacet } from './sigil'
@@ -66,10 +66,18 @@ export default function Core({ pal }: { pal: WorldPalette }) {
   useFrame((state, dt) => {
     const u = getUI(), t = state.clock.elapsedTime
     const portrait = state.size.width / state.size.height < 0.8
+    const fit = coreFit(portrait) // phone: a smaller Core in the strip above the panel; everything around it shrinks with it
     const c = Math.max(shared.c, 0)
     const i = Math.min(Math.floor(c), LAST - 1), raw = clamp(c - i)
-    tgt.lerpVectors(coreSpot(i, portrait), coreSpot(i + 1, portrait), smoother(raw)).addScaledVector(UP, Math.sin(raw * Math.PI) * 3)
-    pos.set(damp(pos.x, tgt.x, 2.4, dt), damp(pos.y, tgt.y, 2.4, dt), damp(pos.z, tgt.z, 2.4, dt))
+    if (portrait) {
+      // Phone: pinned to the strip above the panel (camera-relative, so mid-flight it never leaves the screen or drops behind the panel); grows in from the hero spot.
+      portraitCore(state.camera.position, shared.fwd, tgt)
+      if (c < 1) tgt.lerp(coreSpot(0, true), 1 - smoother(raw))
+      pos.copy(tgt)
+    } else {
+      tgt.lerpVectors(coreSpot(i, portrait), coreSpot(i + 1, portrait), smoother(raw)).addScaledVector(UP, Math.sin(raw * Math.PI) * 3)
+      pos.set(damp(pos.x, tgt.x, 2.4, dt), damp(pos.y, tgt.y, 2.4, dt), damp(pos.z, tgt.z, 2.4, dt))
+    }
     const b = body.current
     if (!b) return
     fx.pulse = damp(fx.pulse, 0, 4, dt); fx.flash = damp(fx.flash, 0, 2, dt); fx.gold = damp(fx.gold, 0, 1.6, dt)
@@ -105,11 +113,13 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     split.current = damp(split.current, u.split && SHARDS > 1 && Math.abs(shared.c - 3) < 0.5 ? 1 : 0, 4, dt)
     const hero = shared.hero
     // At the hero the hero sigil (HeroShards) stands in, so the Core grows in as the hero fades.
-    const size = SCALE * (1 + fx.pulse * 0.22) * (1 + hero * 0.55) * (1 - hero * (1 - heroFit(portrait))) * (1 - hero) * (1 - split.current * 0.4)
+    const size = SCALE * fit * (1 + fx.pulse * 0.22) * (1 + hero * 0.55) * (1 - hero * (1 - heroFit(portrait))) * (1 - hero) * (1 - split.current * 0.4)
     b.scale.setScalar(size); b.visible = size > 0.001
     // Square to the screen (the camera's own turn, not a look at it: off-centre, a look-at keystones the forms and tips the anvil's face), then a bounded sway (never past 0.45 rad), so the sigil's letters never turn edge-on.
     sway.current += dt * (0.3 + shared.speed * 0.02)
     b.quaternion.copy(state.camera.quaternion)
+    // Phone: the Core sits near the top edge, ~24° off the view axis, so it would show its underside (the anvil reads as slabs). Turn it to face the camera.
+    if (portrait) { state.camera.updateMatrixWorld(); state.camera.worldToLocal(hv.copy(corePos)); b.rotateY(-Math.atan2(hv.x, -hv.z)); b.rotateX(Math.atan2(hv.y, -hv.z)) }
     b.rotateY(0.45 * Math.sin(sway.current)); b.rotateX(0.12 * Math.sin(t * 0.4))
     const breathe = 0.5 + 0.5 * Math.sin(t * 2.2)
     mat.color.set(pal.core.color); mat.transmission = pal.core.transmission; mat.thickness = pal.core.thickness
@@ -120,7 +130,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     const gl = glow.current
     if (gl) {
       gl.position.copy(corePos).addScaledVector(shared.fwd, 0.5)
-      gl.scale.setScalar((5 + hero * 6 + fx.flash * 6 + fx.gold * 7 + breathe * hero) * (weight('seal') * 0.25 + 1))
+      gl.scale.setScalar(fit * (5 + hero * 6 + fx.flash * 6 + fx.gold * 7 + breathe * hero) * (weight('seal') * 0.25 + 1))
       const gm = gl.material as SpriteMaterial
       gm.color.set(pal.edge).lerp(gold, Math.max(fx.gold, u.whole ? 0.7 : 0))
       gm.opacity = (0.25 + hero * 0.25 + fx.pulse * 0.2 + fx.gold * 0.4) * pal.glowOpacity
@@ -135,7 +145,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
       mesh.visible = a > 0.03
       if (!mesh.visible) return
       mesh.position.copy(corePos); mesh.lookAt(state.camera.position)
-      mesh.scale.setScalar(1 + (1 - a) * grow); (mesh.material as MeshBasicMaterial).opacity = a
+      mesh.scale.setScalar(fit * (1 + (1 - a) * grow)); (mesh.material as MeshBasicMaterial).opacity = a
     }
     ring(shock.current, fx.flash, 4.5)
     ring(goldShock.current, fx.gold, 5.5)
@@ -148,7 +158,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
       if (em.visible) {
         emberData.ph.forEach((ph, k) => {
           const life = (t * 0.35 + ph[2]) % 1, a = ph[0] + t * 0.8
-          const x = Math.cos(a) * ph[1], y = life * 3.4 - 1.2, back = 0.9 + Math.abs(Math.sin(a)) * ph[1] * 0.6
+          const x = Math.cos(a) * ph[1] * fit, y = (life * 3.4 - 1.2) * fit, back = (0.9 + Math.abs(Math.sin(a)) * ph[1] * 0.6) * fit
           emberData.a[k * 3] = corePos.x + rr.x * x + uu.x * y + shared.fwd.x * back
           emberData.a[k * 3 + 1] = corePos.y + rr.y * x + uu.y * y + shared.fwd.y * back
           emberData.a[k * 3 + 2] = corePos.z + rr.z * x + uu.z * y + shared.fwd.z * back
@@ -161,9 +171,9 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     shards.current.forEach((s, k) => {
       if (!s) return
       s.visible = split.current > 0.02
-      const a = t * 0.5 + (k * Math.PI * 2) / SHARDS, r = 2.3 * split.current
+      const a = t * 0.5 + (k * Math.PI * 2) / SHARDS, r = 2.3 * fit * split.current
       s.position.copy(corePos).addScaledVector(rr, Math.cos(a) * r).addScaledVector(uu, Math.sin(a) * r * 0.75)
-      s.scale.setScalar(split.current * (u.role === k ? 0.62 : 0.4))
+      s.scale.setScalar(fit * split.current * (u.role === k ? 0.62 : 0.4))
       s.rotation.y += dt * 1.2
     })
     // Absorbed shards orbit the Core as gold satellites until all four merge in.
@@ -171,12 +181,12 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     sats.current.forEach((s, k) => {
       if (!s) return
       s.visible = relicArrived[k] && satR.current > 0.02
-      const a = t * 1.1 + (k * Math.PI) / 2, r = 1.9 * (1 + hero * 0.5) * satR.current
+      const a = t * 1.1 + (k * Math.PI) / 2, r = 1.9 * fit * (1 + hero * 0.5) * satR.current
       s.position.copy(corePos).addScaledVector(rr, Math.cos(a) * r).addScaledVector(shared.fwd, Math.sin(a) * r).addScaledVector(uu, Math.sin(a * 2) * 0.3)
-      s.scale.setScalar(0.16 * satR.current); s.rotation.y += dt * 3
+      s.scale.setScalar(0.16 * fit * satR.current); s.rotation.y += dt * 3
     })
     const h = halo.current
-    if (h) { h.visible = u.whole; h.position.copy(corePos); h.rotation.x = t * 0.4; h.rotation.y = t * 0.3 }
+    if (h) { h.visible = u.whole; h.position.copy(corePos); h.scale.setScalar(fit); h.rotation.x = t * 0.4; h.rotation.y = t * 0.3 }
   })
   const onCore = () => {
     const stop = stopNow()

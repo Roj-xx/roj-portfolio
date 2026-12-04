@@ -1,14 +1,15 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
-import { CAM_GAP, panelSpot, STOPS } from '../route'
+import { CAM_GAP, panelSpot, PORTRAIT_BAND_TOP, STOPS } from '../route'
 import { fits, scales, UNITS_PER_PX } from '../dock'
 import { panelEls } from '../store'
 import { panelReveal, reducedMotion } from '../reveal'
 
 const clamp = (v: number) => MathUtils.clamp(v, 0, 1)
-/** Portrait band the parked panel fills: below the relic HUD, above the log and rail row (px; flight.css max-height matches). */
-const BAND_TOP = 50, BAND_BOTTOM = 120
+/** Portrait band the parked panel fills: below the Core's strip (PORTRAIT_BAND_TOP of the height), above the log and rail
+ *  row (BAND_BOTTOM px); flight.css max-height matches. */
+const BAND_BOTTOM = 120
 /** Panel sizes, cached: reading offsetWidth/Height every frame would force layout. */
 const widths: number[] = [], heights: number[] = []
 
@@ -49,7 +50,7 @@ export default function PanelDriver() {
       let scale = (UNITS_PER_PX * pxPerUnitAt1 * fit) / dz
       if (portrait && Math.abs(scale - 1) < 0.02) scale = 1 // parked: whole pixels, crisp text, full 44 px targets
       scales[i] = scale
-      const dy = portrait ? (BAND_TOP - BAND_BOTTOM) / 2 - offY : 0
+      const dy = portrait ? (PORTRAIT_BAND_TOP * H - BAND_BOTTOM) / 2 - offY : 0
       el.style.visibility = 'visible'
       el.style.opacity = o.toFixed(3)
       el.style.pointerEvents = o > 0.5 ? 'auto' : 'none'

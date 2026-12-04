@@ -46,10 +46,20 @@ export function pathAt(c: number, pos: Vector3, fwd: Vector3) {
 export const targetC = (p: number) => { const f = clamp(p) * LAST; const i = Math.min(Math.floor(f), LAST - 1); return i + smoother(f - i) }
 export const stopForProgress = (p: number) => Math.round(clamp(p) * LAST)
 
+/** Portrait (phone): the chapter panel fills the screen below this fraction of its height (PanelDriver, flight.css). */
+export const PORTRAIT_BAND_TOP = 0.15
+/** Portrait Core for stops 1-5: shrunk by `fit` and parked in the strip above the panel, a little left of centre
+ *  (between the relic HUD on the left and the Contact whisper pinned top-right). x, y in the stop's frame at CAM_GAP + 1.5. */
+export const PORTRAIT_CORE = { x: -0.55, y: 4.63, fit: 0.48 }
+/** Size factor for the Core and everything orbiting it. */
+export const coreFit = (portrait: boolean) => (portrait ? PORTRAIT_CORE.fit : 1)
+/** The portrait Core's spot for a camera at `cam` looking along `fwd`: fixed on screen, so it stays in its strip mid-flight too. */
+export const portraitCore = (cam: Vector3, fwd: Vector3, out = new Vector3()) =>
+  out.copy(cam).addScaledVector(right(fwd), PORTRAIT_CORE.x).addScaledVector(frameUp(fwd), PORTRAIT_CORE.y).addScaledVector(fwd, CAM_GAP + 1.5)
 export const coreSpot = (i: number, portrait: boolean) => {
   if (i === 0) return local(0, 0, 0.2, CAM_GAP + 1.5)
   const c = STOPS[i].core
-  return local(i, portrait ? c[0] * 0.3 : c[0], portrait ? c[1] * 0.3 + 3.4 : c[1], CAM_GAP + 1.5)
+  return portrait ? portraitCore(STOPS[i].at, STOPS[i].dir) : local(i, c[0], c[1], CAM_GAP + 1.5)
 }
 /** Where chapter panel `chapter` (0-based, i.e. stop chapter+1) sits. */
 export const panelSpot = (chapter: number, portrait: boolean) => {

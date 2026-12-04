@@ -1,8 +1,8 @@
-import { Box3, Euler, Matrix4, Quaternion, Vector3 } from 'three'
+import { Box3, Euler, MathUtils, Matrix4, Quaternion, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import { ANVIL_FLOOR, FORM_OF, LAYOUTS, XP_CELLS, type FormId } from '../../src/flight/formLayouts'
 import { blend, blendInto, litCells, newPose, poseAt, scatter, XP_SCROLL, xpFill } from '../../src/flight/formMorph'
-import { STOPS } from '../../src/flight/route'
+import { CAM_GAP, PORTRAIT_BAND_TOP, PORTRAIT_CORE, STOPS } from '../../src/flight/route'
 import { makeSigil } from '../../src/flight/scene/sigil'
 
 const IDS: FormId[] = ['whole', 'tome', 'anvil', 'xp', 'trophy', 'seal']
@@ -80,6 +80,21 @@ describe('form layouts', () => {
   it('anvil stays above its floor, and at Projects the floor clears the panel top with margin (bob and tilt included)', () => {
     expect(boxOf('anvil').min.y).toBeGreaterThanOrEqual(ANVIL_FLOOR)
     expect(STOPS[2].core[1] + ANVIL_FLOOR * CORE_SCALE).toBeGreaterThan(PROJECTS_PANEL_TOP + 0.3)
+  })
+  // Phone (390x844, 360x740): the Core is pinned in the strip above the panel, which starts PORTRAIT_BAND_TOP down the screen.
+  it('portrait: every form fits on screen in the strip above the panel (bob and tilt included)', () => {
+    expect(PORTRAIT_CORE).toEqual({ x: -0.55, y: 4.63, fit: 0.48 }); expect(PORTRAIT_BAND_TOP).toBe(0.15)
+    const half = (CAM_GAP + 1.5) * Math.tan(MathUtils.degToRad(55 / 2)), s = CORE_SCALE * PORTRAIT_CORE.fit, BOB = 0.12
+    const bandTop = half * (1 - 2 * PORTRAIT_BAND_TOP) // world y of the panel band's top edge at the Core's depth
+    for (const id of IDS) {
+      const b = boxOf(id), z = Math.max(-b.min.z, b.max.z) * 0.12 // rotateX tilt
+      expect(PORTRAIT_CORE.y + b.max.y * s + z + BOB, `${id} top`).toBeLessThan(half)
+      expect(PORTRAIT_CORE.y + b.min.y * s - z - BOB, `${id} bottom`).toBeGreaterThan(bandTop)
+      for (const aspect of [390 / 844, 360 / 740]) {
+        const reach = (Math.max(-b.min.x, b.max.x) + Math.max(-b.min.z, b.max.z) * Math.sin(0.45)) * s // sway turns depth into width
+        expect(Math.abs(PORTRAIT_CORE.x) + reach, `${id} sides`).toBeLessThan(half * aspect)
+      }
+    }
   })
   it('xp: ten equal, upright cells in a row, left to right in fill order, inside a bar far wider than tall', () => {
     expect(XP_CELLS).toHaveLength(10)

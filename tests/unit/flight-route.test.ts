@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Vector3 } from 'three'
-import { LAST, STOPS, coreSpot, heroFit, inkDraw, panelSpot, pathAt, routePoints, stopForProgress, targetC } from '../../src/flight/route'
+import { CAM_GAP, LAST, PORTRAIT_CORE, STOPS, coreFit, coreSpot, heroFit, inkDraw, local, panelSpot, pathAt, routePoints, stopForProgress, targetC } from '../../src/flight/route'
 
 describe('route', () => {
   it('path passes through every stop facing its heading', () => {
@@ -29,6 +29,10 @@ describe('route', () => {
     expect(panelSpot(0, true).distanceTo(panelSpot(0, false))).toBeGreaterThan(0)
     expect(coreSpot(2, true).distanceTo(coreSpot(2, false))).toBeGreaterThan(0)
     expect(coreSpot(0, true).distanceTo(coreSpot(0, false))).toBe(0)
+  })
+  it('portrait Core: the same spot on screen at every chapter stop, shrunk by coreFit', () => {
+    expect(coreFit(true)).toBe(PORTRAIT_CORE.fit); expect(coreFit(false)).toBe(1)
+    for (let i = 1; i <= LAST; i++) expect(coreSpot(i, true).distanceTo(local(i, PORTRAIT_CORE.x, PORTRAIT_CORE.y, CAM_GAP + 1.5))).toBeLessThan(1e-9)
   })
   it('routePoints spans the whole route', () => {
     const pts = routePoints(50), p = new Vector3(), f = new Vector3()
