@@ -21,15 +21,15 @@ const SEG = SIGIL_SEGMENTS.map(([[ax, ay], [bx, by]]) => {
 })
 const CAP = 0.2 // a stroke's two end caps (twice LETTER_HALF)
 
-/** A stroke slot: centreline a → b in the front plane, then turned ry about the vertical through x = 0 (an open book's page), at depth z, depth scaled by d. */
-type Slot = { a: P2; b: P2; ry?: number; z?: number; d?: number }
+/** A stroke slot: centreline a → b in the front plane, then turned ry about the vertical through x = 0 (an open book's page), at depth z, depth scaled by d; an axis-aligned stroke's width scaled by w. */
+type Slot = { a: P2; b: P2; ry?: number; z?: number; d?: number; w?: number }
 const slotLen = (s: Slot) => Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1])
 
 /** Stroke k laid in slot s. Axis-aligned strokes stretch to the slot's length; diagonals keep theirs, centred on it. */
-function lay(k: number, { a, b, ry = 0, z = 0, d = 1 }: Slot): PartPose {
+function lay(k: number, { a, b, ry = 0, z = 0, d = 1, w = 1 }: Slot): PartPose {
   const g = SEG[k], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2
   const s: PartPose['s'] = [1, 1, d]
-  if (g.along >= 0) s[g.along] = (slotLen({ a, b }) + CAP) / (g.len + CAP)
+  if (g.along >= 0) { s[g.along] = (slotLen({ a, b }) + CAP) / (g.len + CAP); s[1 - g.along] = w }
   return pose([mx * Math.cos(ry), my, z - mx * Math.sin(ry)], [0, ry, wrap(Math.atan2(b[1] - a[1], b[0] - a[0]) - g.ang)], s)
 }
 
@@ -102,8 +102,44 @@ const seal: PartPose[] = (() => {
   return out
 })()
 
-// shortcut: xp and trophy alias the whole mark until their layouts are authored (plan task 4).
-const RAW: Record<FormId, PartPose[]> = { whole, tome, anvil, xp: whole, trophy: whole, seal }
+/** XP bar: the cross small above as the level badge; the 10 axis-aligned strokes as equal cells left to right (they stretch, so all match); the diagonals laid flat end to end as the frame. */
+const XP_Y = -0.45, XP_END = 1.7
+const AX = SEG.map((_, k) => k).filter((k) => SEG[k].along >= 0).sort((i, j) => SEG[i].c[0] - SEG[j].c[0])
+/** Part indices of the bar's cells, in fill order (left to right). */
+export const XP_CELLS = AX.map((k) => k + 1)
+const xp: PartPose[] = (() => {
+  const out: PartPose[] = [pose([0, 0.75, 0.05], [0, 0, 0], [0.3, 0.3, 0.6])]
+  AX.forEach((k, j) => { out[k + 1] = lay(k, { a: [-1.44 + 0.32 * j, XP_Y - 0.15], b: [-1.44 + 0.32 * j, XP_Y + 0.15], w: 1.2 }) })
+  const [l, r, ...rest] = SEG.map((_, k) => k).filter((k) => SEG[k].along < 0).sort((i, j) => SEG[j].len - SEG[i].len)
+  for (const [k, x] of [[l, -XP_END], [r, XP_END]]) out[k + 1] = lay(k, { a: [x, XP_Y - 0.32], b: [x, XP_Y + 0.32] }) // end caps
+  // Top and bottom edges: the rest split evenly by length, each row overlapping evenly to span exactly ±1.75 (tucked into the end caps).
+  const rows: number[][] = [[], []], tot = [0, 0]
+  for (const k of rest) { const i = tot[0] <= tot[1] ? 0 : 1; rows[i].push(k); tot[i] += SEG[k].len + CAP }
+  rows.forEach((row, i) => {
+    const y = XP_Y + (i ? -0.42 : 0.42), o = (tot[i] - 3.5) / (row.length - 1)
+    let x = -1.75
+    for (const k of row.sort((a, b) => SEG[a].c[0] - SEG[b].c[0])) { out[k + 1] = lay(k, { a: [x + CAP / 2, y], b: [x + CAP / 2 + SEG[k].len, y] }); x += SEG[k].len + CAP - o }
+  })
+  return out
+})()
+
+/** Trophy cup: a wide rim, the bowl's sides narrowing to a short stem with a knot and collar, a stepped base, an ear handle each side; the cross face-on as the emblem on the bowl. */
+const trophySide: Slot[] = [
+  { a: [1.1, 1.55], b: [1.0, 0.92] }, { a: [1.0, 0.92], b: [0.7, 0.58] }, { a: [0.7, 0.58], b: [0.3, 0.36] }, // bowl side
+  { a: [1.08, 1.42], b: [1.36, 1.42] }, { a: [1.5, 1.45], b: [1.5, 0.8] }, { a: [1.45, 0.8], b: [1.2, 0.6] }, // handle: arm out, down, back in
+]
+const trophy: PartPose[] = [
+  pose([0, 0.92, 0.05], [0, 0, 0], [0.24, 0.24, 0.6]),
+  ...deal([
+    ...trophySide, ...trophySide.map(mirror),
+    { a: [-1.1, 1.55], b: [1.1, 1.55] }, { a: [-0.32, 0.3], b: [0.32, 0.3] }, // rim, bowl bottom
+    { a: [0, 0.25], b: [0, -0.45], w: 1.3 }, { a: [-0.25, -0.1], b: [0.25, -0.1] }, { a: [-0.35, -0.4], b: [0.35, -0.4] }, // stem, knot, collar
+    { a: [-0.6, -0.6], b: [0.6, -0.6] }, { a: [-0.9, -0.85], b: [0.9, -0.85] }, { a: [-1.1, -1.1], b: [1.1, -1.1] }, // stepped base
+    { a: [-0.98, 1.6], b: [-0.34, 1.6], z: -0.35 }, { a: [0.34, 1.6], b: [0.98, 1.6], z: -0.35 }, { a: [-0.33, -1.1], b: [0.33, -1.1], z: -0.35 }, // rim and base, back
+  ]),
+]
+
+const RAW: Record<FormId, PartPose[]> = { whole, tome, anvil, xp, trophy, seal }
 
 /** Per form, in route order. Each part's z turn is moved by half turns (the prism looks the same) to the nearest of the previous stop's, so no part spins past a quarter turn between stops. */
 export const LAYOUTS = {} as Record<FormId, PartPose[]>

@@ -2,8 +2,8 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { Color, DoubleSide, MathUtils, MeshPhysicalMaterial, Vector3, type Group, type Mesh, type MeshBasicMaterial, type PointLight, type Points, type PointsMaterial, type Sprite, type SpriteMaterial } from 'three'
 import { content } from '../../content'
-import { FORM_OF, type FormId } from '../formLayouts'
-import { blendInto, newPose, poseAt } from '../formMorph'
+import { FORM_OF, XP_CELLS, type FormId } from '../formLayouts'
+import { blendInto, litCells, newPose, poseAt, xpFill } from '../formMorph'
 import type { WorldPalette } from '../palette'
 import { reducedMotion } from '../reveal'
 import { coreSpot, frameUp, heroFit, LAST, right } from '../route'
@@ -29,13 +29,18 @@ const stopNow = () => Math.round(clamp(shared.c, 0, LAST))
 const SCALE = 0.65
 /** How far, in sigil units, a part flies out at the middle of a form change: reads as breaking apart, stays clear of the rail and panel. */
 const SCATTER = 0.8
+/** Each part's place in the XP bar's fill order, or -1. */
+const CELL_RANK = Array.from({ length: 24 }, (_, k) => XP_CELLS.indexOf(k))
 
 /** The Core: the sigil's 24 parts, breaking apart and re-forming into each stop's form as you scroll; embers at the forge stop, role shards at the experience stop. */
 export default function Core({ pal }: { pal: WorldPalette }) {
   const parts = useMemo(makeParts, [])
   // One material for all 24 parts: only the arrangement changes between chapters.
   const mat = useMemo(() => new MeshPhysicalMaterial({ roughness: 0.1, metalness: 0.15, clearcoat: 1 }), [])
-  useEffect(() => () => mat.dispose(), [mat])
+  // ...except the XP bar's cells: dark while empty, opaque gold once filled.
+  const goldMat = useMemo(() => new MeshPhysicalMaterial({ roughness: 0.2, metalness: 0.6, clearcoat: 1 }), [])
+  const emptyMat = useMemo(() => new MeshPhysicalMaterial({ roughness: 0.4, metalness: 0.15, clearcoat: 1 }), [])
+  useEffect(() => () => { mat.dispose(); goldMat.dispose(); emptyMat.dispose() }, [mat, goldMat, emptyMat])
   const facet = useMemo(() => makeFacet().scale(3, 3, 3), []) // ~octahedron-sized
   const body = useRef<Group>(null)
   const partRefs = useRef<(Mesh | null)[]>([])
@@ -71,12 +76,15 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     // Forms: every part travels from this stop's layout to the next one's, flying apart mid-way. Scroll-driven, so it scrubs both ways; reduced motion swaps at the midpoint with no travel.
     const still = reducedMotion()
     const fa = FORM_OF[i], fb = FORM_OF[i + 1], m = still ? (raw < 0.5 ? 0 : 1) : smoother(raw)
+    const weight = (f: FormId) => (fa === f ? 1 - m : 0) + (fb === f ? m : 0)
+    // XP bar: its cells sit empty (dark) and fill gold, left to right, as you scroll on from Experience; reduced motion shows it full.
+    const xpOn = weight('xp') > 0.5, lit = litCells(still ? 1 : xpFill(c), XP_CELLS.length)
     partRefs.current.forEach((p, k) => {
       if (!p) return
       const q = blendInto(poses[k], poseAt(fa, k), poseAt(fb, k), m, still ? 0 : SCATTER, k)
       p.position.set(q.p[0], q.p[1], q.p[2]); p.rotation.set(q.r[0], q.r[1], q.r[2]); p.scale.set(q.s[0], q.s[1], q.s[2])
+      p.material = !xpOn || CELL_RANK[k] < 0 ? mat : CELL_RANK[k] < lit ? goldMat : emptyMat
     })
-    const weight = (f: FormId) => (fa === f ? 1 - m : 0) + (fb === f ? m : 0)
     const form = FORM_OF[stopNow()]
     if (form !== lastForm.current) { lastForm.current = form; fx.pulse = 1; spawnSparks(corePos, pal.glow, 0.8) }
     split.current = damp(split.current, u.split && SHARDS > 1 && Math.abs(shared.c - 3) < 0.5 ? 1 : 0, 4, dt)
@@ -92,6 +100,8 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     mat.color.set(pal.core.color); mat.transmission = pal.core.transmission; mat.thickness = pal.core.thickness
     mat.emissiveIntensity = (u.whole ? 0.8 : 0.35) + fx.flash * 2.5 + fx.pulse * 0.8 + fx.gold * 1.5 + hero * 0.3
     mat.emissive.set(pal.core.emissive).lerp(gold, Math.max(fx.gold * 0.8, u.whole ? 0.5 : 0))
+    goldMat.color.copy(gold); goldMat.emissive.copy(gold); goldMat.emissiveIntensity = 0.3 + fx.pulse * 0.8
+    emptyMat.color.set(pal.core.color).multiplyScalar(0.08)
     const gl = glow.current
     if (gl) {
       gl.position.copy(corePos).addScaledVector(shared.fwd, 0.5)

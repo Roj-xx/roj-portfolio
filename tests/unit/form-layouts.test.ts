@@ -1,7 +1,7 @@
 import { Box3, Euler, Matrix4, Quaternion, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
-import { ANVIL_FLOOR, FORM_OF, LAYOUTS, type FormId } from '../../src/flight/formLayouts'
-import { blend, blendInto, newPose, poseAt, scatter } from '../../src/flight/formMorph'
+import { ANVIL_FLOOR, FORM_OF, LAYOUTS, XP_CELLS, type FormId } from '../../src/flight/formLayouts'
+import { blend, blendInto, litCells, newPose, poseAt, scatter, XP_SCROLL, xpFill } from '../../src/flight/formMorph'
 import { STOPS } from '../../src/flight/route'
 import { makeSigil } from '../../src/flight/scene/sigil'
 
@@ -39,14 +39,12 @@ describe('form layouts', () => {
 
   // Every stop's Core spot was laid out around the whole mark: no form may outgrow its footprint on screen, and depth stays within what the sway can swing into view.
   const parts = makeSigil().map((g) => g.center())
-  const boxOf = (id: FormId) => {
-    const box = new Box3()
-    LAYOUTS[id].forEach(({ p, r, s }, k) => {
-      const m = new Matrix4().compose(new Vector3(...p), new Quaternion().setFromEuler(new Euler(...r)), new Vector3(...s))
-      box.union(new Box3().setFromBufferAttribute(parts[k].clone().applyMatrix4(m).attributes.position as never))
-    })
-    return box
+  const partBox = (id: FormId, k: number) => {
+    const { p, r, s } = LAYOUTS[id][k]
+    const m = new Matrix4().compose(new Vector3(...p), new Quaternion().setFromEuler(new Euler(...r)), new Vector3(...s))
+    return new Box3().setFromBufferAttribute(parts[k].clone().applyMatrix4(m).attributes.position as never)
   }
+  const boxOf = (id: FormId, ks = LAYOUTS[id].map((_, k) => k)) => ks.reduce((box, k) => box.union(partBox(id, k)), new Box3())
   const safe = boxOf('whole').expandByScalar(0.1)
   for (const id of IDS) {
     it(`${id} stays inside the whole mark's panel-safe box (on screen; depth only within the sway's reach)`, () => {
@@ -63,8 +61,8 @@ describe('form layouts', () => {
       }
     })
   }
-  it('tome and anvil are their own shapes, not the mark', () => {
-    for (const id of ['tome', 'anvil'] as const) expect(LAYOUTS[id].slice(1).filter((q, k) => dist(q.p, LAYOUTS.whole[k + 1].p) > 0.2).length).toBeGreaterThan(18)
+  it('tome, anvil, xp and trophy are their own shapes, not the mark', () => {
+    for (const id of ['tome', 'anvil', 'xp', 'trophy'] as const) expect(LAYOUTS[id].slice(1).filter((q, k) => dist(q.p, LAYOUTS.whole[k + 1].p) > 0.2).length).toBeGreaterThan(18)
   })
   it('tome is a book lying open (wider than tall)', () => {
     const t = boxOf('tome').getSize(new Vector3())
@@ -82,6 +80,27 @@ describe('form layouts', () => {
   it('anvil stays above its floor, and at Projects the floor clears the panel top with margin (bob and tilt included)', () => {
     expect(boxOf('anvil').min.y).toBeGreaterThanOrEqual(ANVIL_FLOOR)
     expect(STOPS[2].core[1] + ANVIL_FLOOR * CORE_SCALE).toBeGreaterThan(PROJECTS_PANEL_TOP + 0.3)
+  })
+  it('xp: ten equal, upright cells in a row, left to right in fill order, inside a bar far wider than tall', () => {
+    expect(XP_CELLS).toHaveLength(10)
+    const cells = XP_CELLS.map((k) => partBox('xp', k)), size = (b: Box3) => b.getSize(new Vector3())
+    cells.forEach((b, j) => {
+      expect(size(b).y).toBeCloseTo(size(cells[0]).y, 6)
+      expect(size(b).x).toBeCloseTo(size(cells[0]).x, 6)
+      expect(size(b).y).toBeGreaterThan(size(b).x)
+      expect(b.getCenter(new Vector3()).y).toBeCloseTo(cells[0].getCenter(new Vector3()).y, 6)
+      if (j) expect(b.min.x).toBeGreaterThan(cells[j - 1].max.x) // a gap between neighbours
+    })
+    const bar = size(boxOf('xp', LAYOUTS.xp.map((_, k) => k).slice(1))) // all but the badge
+    expect(bar.x).toBeGreaterThan(3 * bar.y)
+  })
+  it('trophy: rim and base wider than the stem, handles reaching past the bowl', () => {
+    // Half-width reached by the parts centred in a height band (the cup is symmetric about x = 0).
+    const reach = (lo: number, hi: number) => Math.max(...LAYOUTS.trophy.flatMap((q, k) => (q.p[1] > lo && q.p[1] < hi ? [partBox('trophy', k).max.x] : [])))
+    const stem = reach(-0.5, 0.2), rim = reach(1.5, 1.7)
+    expect(rim).toBeGreaterThan(stem + 0.6)
+    expect(reach(-1.2, -0.7)).toBeGreaterThan(stem + 0.6) // base
+    expect(reach(0.6, 1.5)).toBeGreaterThan(rim + 0.2) // handles out past the rim's ends
   })
   it('no part turns more than a quarter turn in z between neighbouring stops', () => {
     for (let i = 1; i < FORM_OF.length; i++) LAYOUTS[FORM_OF[i]].forEach((q, k) => expect(Math.abs(q.r[2] - LAYOUTS[FORM_OF[i - 1]][k].r[2])).toBeLessThanOrEqual(Math.PI / 2 + 1e-9))
@@ -109,5 +128,18 @@ describe('form morph', () => {
     expect(scatter(7, 1.5)).toEqual(scatter(7, 1.5))
     expect(scatter(7, 1.5)).not.toEqual(scatter(8, 1.5))
     expect(scatter(7, 0).map(Math.abs)).toEqual([0, 0, 0])
+  })
+  it('xp fill: empty up to the Experience stop, rising with c, full early on the way to Honours and after', () => {
+    const xp = FORM_OF.indexOf('xp'), full = xp + 10 * XP_SCROLL ** 3
+    for (const c of [0, 2.5, xp]) expect(xpFill(c)).toBe(0)
+    for (const c of [full + 1e-9, xp + 0.5, xp + 1, 5]) expect(xpFill(c)).toBe(1)
+    let was = 0
+    for (let c = xp; c <= full; c += 0.001) { expect(xpFill(c)).toBeGreaterThanOrEqual(was); was = xpFill(c) }
+    expect(xpFill(xp + 0.5 * (full - xp))).toBeGreaterThan(0.5) // the cube root front-loads it, as the scroll does
+  })
+  it('lit cells: none when empty, all when full', () => {
+    expect(litCells(0, 10)).toBe(0)
+    expect(litCells(0.5, 10)).toBe(5)
+    expect(litCells(1, 10)).toBe(10)
   })
 })
