@@ -15,10 +15,10 @@ export default defineConfig({
     // A touch phone (coarse pointer, no backdrop blur): the portrait readability specs.
     { name: 'touch', testMatch: /flight-readability.spec/, use: { ...devices['Pixel 7'], reducedMotion: 'no-preference' } },
   ],
-  use: { baseURL: 'http://localhost:5173' },
+  use: { baseURL: 'http://localhost:3333' },
   webServer: {
     command: 'npm run dev',
-    port: 5173,
+    port: 3333,
     reuseExistingServer: true,
   },
 })

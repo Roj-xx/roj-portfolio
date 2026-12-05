@@ -1,14 +1,15 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
-import { CAM_GAP, panelSpot, STOPS } from '../route'
+import { CAM_GAP, panelSpot, PORTRAIT_BAND_TOP, STOPS } from '../route'
 import { fits, scales, UNITS_PER_PX } from '../dock'
 import { panelEls } from '../store'
 import { panelReveal, reducedMotion } from '../reveal'
 
 const clamp = (v: number) => MathUtils.clamp(v, 0, 1)
-/** Portrait band the parked panel fills: below the relic HUD, above the log and rail row (px; flight.css max-height matches). */
-const BAND_TOP = 50, BAND_BOTTOM = 120
+/** Portrait band the parked panel fills: below the Core's strip (PORTRAIT_BAND_TOP of the height), above the log and rail
+ *  row (BAND_BOTTOM px); flight.css max-height matches. */
+const BAND_BOTTOM = 120
 /** Panel sizes, cached: reading offsetWidth/Height every frame would force layout. */
 const widths: number[] = [], heights: number[] = []
 
@@ -37,7 +38,7 @@ export default function PanelDriver() {
       w3.copy(panelSpot(i, portrait))
       const dz = v.copy(w3).sub(cam.position).dot(camF)
       const o = Math.min(clamp((36 - dz) / 18), clamp((dz - 1.2) / 4))
-      if (o <= 0.001 || dz < 0.5) { el.style.visibility = 'hidden'; el.classList.remove('in'); return }
+      if (o <= 0.001 || dz < 0.5) { el.style.visibility = 'hidden'; return }
       v.copy(w3).project(cam)
       if (Math.abs(v.x) > 1.6 || Math.abs(v.y) > 1.6) { el.style.visibility = 'hidden'; return }
       const w = (widths[i] ||= el.offsetWidth), h = (heights[i] ||= el.offsetHeight)
@@ -49,12 +50,11 @@ export default function PanelDriver() {
       let scale = (UNITS_PER_PX * pxPerUnitAt1 * fit) / dz
       if (portrait && Math.abs(scale - 1) < 0.02) scale = 1 // parked: whole pixels, crisp text, full 44 px targets
       scales[i] = scale
-      const dy = portrait ? (BAND_TOP - BAND_BOTTOM) / 2 - offY : 0
+      const dy = portrait ? (PORTRAIT_BAND_TOP * H - BAND_BOTTOM) / 2 - offY : 0
       el.style.visibility = 'visible'
       el.style.opacity = o.toFixed(3)
       el.style.pointerEvents = o > 0.5 ? 'auto' : 'none'
       el.style.transform = `translate3d(${(v.x * 0.5 * W).toFixed(1)}px,${(-v.y * 0.5 * H + dy).toFixed(1)}px,0) translate(-50%,-50%) scale(${scale.toFixed(4)})`
-      el.classList.toggle('in', dz < 22 && dz > 1.5)
       el.style.setProperty('--rv', (still ? 1 : panelReveal(dz, CAM_GAP)).toFixed(3))
     })
   })

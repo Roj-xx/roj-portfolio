@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { textContrast } from './contrast-util'
 
 const ready = (page: Page) => expect(page.locator('[data-flight="ready"]')).toHaveCount(1, { timeout: 15000 })
-const IDS = ['hero', 'origin', 'projects', 'experience', 'contact']
+const IDS = ['hero', 'origin', 'projects', 'experience', 'honours', 'contact']
 
 test('Daylight at stop 2 keeps the hash, the stop and the canvas; the world flips theme', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('theme', 'dark'))
@@ -36,7 +36,7 @@ async function settle(page: Page, k: number) {
 
 const UI = '.panel, .hud, .toast, .rail, .navlabel, #hero [data-hero]'
 const check = async (page: Page, label: string, scope = UI, atLeast = 3) => {
-  // Freeze the world (rAF + clocks) so the orbiting labels sit still between reading their boxes and the screenshot.
+  // Freeze the world (rAF + clocks) so the corner labels sit still between reading their boxes and the screenshot.
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
   const worst = await textContrast(page, { scope, minOpacity: 0.5 })
   await page.clock.resume()
@@ -57,17 +57,17 @@ for (const theme of ['dark', 'light'] as const) {
     await expect(page.locator('.flight')).toHaveAttribute('data-flight-theme', theme)
     await page.evaluate(() => document.fonts.ready)
     await page.addStyleTag({ content: '#cursor{display:none!important}' }) // the pointer ring would sit wherever the test mouse is
-    for (const k of [0, 1, 2, 3, 4]) {
+    for (const k of [0, 1, 2, 3, 4, 5]) {
       await settle(page, k)
       await check(page, `${theme} stop ${k}`)
       if (k === 0) {
         // The large title has only a faint halo: it must still clear 3:1 against the real backdrop.
         const title = (await check(page, `${theme} hero title`, '#hero [data-hero=title]', 1)).find((w) => w.text.startsWith('Touch'))
         expect(title?.need).toBe(3)
-        // All four nav labels are focusable, so all four clear AA where they orbit, behind the Core too (only their plate dims).
-        await check(page, `${theme} nav labels`, '.navlabel', 8)
-        // A focused nav label also clears 4.5:1 wherever it orbits.
-        for (const n of [0, 1, 2, 3]) {
+        // All five nav labels are focusable, so all five clear AA in their hero corners.
+        await check(page, `${theme} nav labels`, '.navlabel', 10)
+        // A focused nav label also clears 4.5:1 in its corner.
+        for (const n of [0, 1, 2, 3, 4]) {
           const label = page.locator('.flight .navlabel').nth(n)
           await label.focus()
           await expect.poll(() => label.evaluate((e) => Number((e as HTMLElement).style.opacity)), { timeout: 3000 }).toBeGreaterThan(0.99)
@@ -117,7 +117,7 @@ for (const [width, height] of [[390, 844], [360, 640]] as const) {
     await page.setViewportSize({ width, height })
     await page.goto('/')
     await ready(page)
-    for (const k of [0, 1, 2, 3, 4]) {
+    for (const k of [0, 1, 2, 3, 4, 5]) {
       await settle(page, k)
       const [row] = await boxes(page, '.flight .rail')
       expect(row.b, 'pinned to the bottom').toBeGreaterThan(height - 24)

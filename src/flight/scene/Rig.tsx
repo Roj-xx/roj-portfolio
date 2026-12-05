@@ -50,6 +50,6 @@ export default function Rig() {
     shared.speed = damp(shared.speed, v, 6, dt)
     const fov = 55 + Math.min(shared.speed * 0.3, 12) + fx.gold * 2
     if (Math.abs(cam.fov - fov) > 0.05) { cam.fov = damp(cam.fov, fov, 5, dt); cam.updateProjectionMatrix() }
-  })
+  }, -1) // first each frame (negative priority keeps R3F's own render): the phone Core is pinned to this frame's camera
   return null
 }

@@ -116,7 +116,7 @@
 .flight .chip:focus-visible, .flight .card:focus-visible, .flight .role:focus-visible, .flight .btn:focus-visible,
 .flight .rail button:focus-visible, .flight .rail a:focus-visible, .flight summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* Hero nav labels: the scene positions each one over its relic cone. */
+/* Hero nav labels: the scene positions each one into its corner of the hero. */
 .flight .navlabels { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
 .flight .navlabel { all: unset; box-sizing: border-box; position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; padding: 0 14px;
   cursor: pointer; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; letter-spacing: .08em; color: var(--fg); white-space: nowrap;
@@ -124,8 +124,6 @@
 .flight .navlabel span { color: var(--accent); }
 .flight .navlabel.on, .flight .navlabel:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
 .flight .navlabel:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-/* Far side of the Core (Hero3D): the cone is already hidden, so only the border dims; the plate and text stay AA (it is focusable). */
-.flight .navlabel.far { border-color: color-mix(in srgb, var(--line) 35%, transparent); }
 
 /* HUD + rail */
 .flight .hud { position: fixed; z-index: 30; pointer-events: none; font-size: 12px; }
@@ -148,7 +146,7 @@
 
 /* Reticle: replaces the system cursor on fine pointers (cursor.ts adds html.cursor-on only once it's running,
    so a JS failure never leaves the page without a cursor). A precise diamond tip + a lagging diamond frame that
-   locks on (turns square and grows) over anything clickable, including the sigil, relic cones and debris. */
+   locks on (turns square and grows) over anything clickable, including the sigil, nav markers and debris. */
 html.cursor-on, html.cursor-on * { cursor: none !important; }
 .flight #cursor { display: none; }
 html.cursor-on .flight #cursor { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 2147483001; opacity: 0; transition: opacity .2s; }
@@ -164,10 +162,10 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
 .flight #cursor.press .cursor-frame > i { transform: rotate(45deg) scale(.8); }
 .flight #cursor.hover.press .cursor-frame > i { transform: rotate(0deg) scale(1.2); }
 @media (prefers-reduced-motion: reduce) { .flight .cursor-tip > i, .flight .cursor-frame > i { transition: none; } }
-/* Portrait: the panel is parked at 1:1 (PanelDriver) in the band between the relic HUD (50 px) and the log + rail (120 px);
-   whatever is taller scrolls inside it. Projects become compact rows (title + role): the inspect sheet holds the rest. */
+/* Portrait: the panel is parked at 1:1 (PanelDriver) in the band between the Core's strip (top 15%, route PORTRAIT_BAND_TOP)
+   and the log + rail (120 px); whatever is taller scrolls inside it. Projects become compact rows (title + role): the inspect sheet holds the rest. */
 @media (max-aspect-ratio: 4/5) {
-  .flight .panel, .flight .panel.wide { width: calc(100vw - 32px); max-height: calc(100dvh - 170px); box-sizing: border-box; padding: 22px 20px; overflow-y: auto; overscroll-behavior: contain; }
+  .flight .panel, .flight .panel.wide { width: calc(100vw - 32px); max-height: calc(85dvh - 120px); box-sizing: border-box; padding: 22px 20px; overflow-y: auto; overscroll-behavior: contain; }
   /* Scroll hint: a sticky fade at the foot of the panel; it sits below the content once scrolled to the end. */
   .flight .panel::after { content: ''; display: block; position: sticky; bottom: 0; height: 24px; pointer-events: none; background: linear-gradient(transparent, var(--bg)); }
   .flight .cards { grid-template-columns: 1fr; gap: 8px; }
@@ -194,7 +192,8 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
 /* Daylight: dark shards behind a pale plate darken it fast, so the plates are more solid. */
 [data-theme="light"] .flight .panel { background: color-mix(in srgb, var(--bg) 93%, transparent); }
 [data-theme="light"] .flight #log, [data-theme="light"] .flight #relics, [data-theme="light"] .flight .rail,
-[data-theme="light"] .flight .navlabel, [data-theme="light"] .flight .toast { background: color-mix(in srgb, var(--bg) 96%, transparent); }
+[data-theme="light"] .flight .navlabel, [data-theme="light"] .flight .toast { background: var(--bg); }
+[data-theme="light"] .flight .navlabel.on, [data-theme="light"] .flight .navlabel:hover { background: var(--bg); }
 /* Hero kicker and hint are small text over the open world: same plate, nearly invisible on open sky. */
 .flight #hero [data-hero="kicker"], .flight #hero [data-hero="hint"] { padding: 2px 10px; border-radius: 6px;
   background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(4px); }
@@ -204,7 +203,7 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
 
 /* Portrait: the rail is one compact row along the bottom, the HUD log just above it (panels fit above both: PanelDriver). */
 @media (max-aspect-ratio: 4/5) {
-  .flight .rail { top: auto; bottom: 10px; right: 50%; transform: translateX(50%); flex-direction: row; align-items: center; gap: 2px; padding: 0 8px; white-space: nowrap; }
+  .flight .rail { top: auto; bottom: 10px; right: 50%; transform: translateX(50%); flex-direction: row; align-items: center; gap: 0; padding: 0 2px; white-space: nowrap; }
   .flight .rail button, .flight .rail-link { justify-content: center; padding: 0 6px; }
   .flight #log { bottom: 66px; max-width: calc(100vw - 32px); box-sizing: border-box; }
 }
@@ -228,3 +227,15 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
 .flight .loader { position: fixed; left: 50%; bottom: 12vh; transform: translateX(-50%); z-index: 11; pointer-events: none;
   font-family: var(--font-mono, ui-monospace, monospace); font-size: 13px; letter-spacing: .2em; color: var(--accent); opacity: 1; transition: opacity .4s; }
 .flight .loader[data-ready="true"] { opacity: 0; }
+
+/* Contact whisper: the scene places it under the Core (translate); it never covers panel text. */
+.flight .beyond-hint { all: unset; box-sizing: border-box; position: fixed; left: 0; top: 0; z-index: 25; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px;
+  cursor: pointer; font-size: 12px; letter-spacing: .06em; color: var(--muted); white-space: nowrap; border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent); border: 1px dashed var(--line); animation: beyond-whisper 1.6s ease both; }
+.flight .beyond-hint:hover { color: var(--accent); border-color: var(--accent); }
+.flight .beyond-hint:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@keyframes beyond-whisper { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .flight .beyond-hint { animation: none; } }
+/* Portrait: the Core sits in the strip above the panel, left of centre, so the whisper is pinned to the free top-right corner beside it (the HUD relics are top-left). */
+@media (max-aspect-ratio: 4/5) { .flight .beyond-hint { left: auto; right: 8px; top: 3px; } }
+.flight .beyond-hint.still { animation: none; }

@@ -22,6 +22,7 @@ export default function HeroShards({ pal }: { pal: WorldPalette }) {
     const shards = makeShards(makeSigil())
     const geo = new BufferGeometry()
     geo.setAttribute('position', new BufferAttribute(new Float32Array(shards.n * 9), 3))
+    geo.setAttribute('normal', new BufferAttribute(new Float32Array(shards.n * 9), 3))
     return { shards, geo }
   }, [])
   const st = useRef({ intro: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0, last: -1 })
@@ -34,8 +35,9 @@ export default function HeroShards({ pal }: { pal: WorldPalette }) {
     g.visible = asm > 0.001
     if (!g.visible) { s.last = -1; return }
     if (asm !== s.last) { // settled at 1 it costs nothing
-      writeShards(shards, geo.attributes.position.array as Float32Array, asm)
+      writeShards(shards, geo.attributes.position.array as Float32Array, asm, geo.attributes.normal.array as Float32Array)
       geo.attributes.position.needsUpdate = true
+      geo.attributes.normal.needsUpdate = true
       geo.computeBoundingSphere()
       s.last = asm
     }
@@ -49,11 +51,8 @@ export default function HeroShards({ pal }: { pal: WorldPalette }) {
     <group ref={group} visible={false}>
       <mesh geometry={geo} frustumCulled={false} {...hover}
         onClick={(e) => { e.stopPropagation(); fx.pulse = 1; fx.flash = 0.7; spawnSparks(corePos, pal.glow, 1.4); goToStop(1) }}>
-        <meshPhysicalMaterial color={pal.core.color} flatShading side={DoubleSide} roughness={0.1} metalness={0.15} clearcoat={1}
+        <meshPhysicalMaterial color={pal.core.color} side={DoubleSide} roughness={0.1} metalness={0.15} clearcoat={1}
           emissive={pal.core.emissive} emissiveIntensity={0.5} />
-      </mesh>
-      <mesh geometry={geo} frustumCulled={false}>
-        <meshBasicMaterial wireframe color={pal.edge} transparent opacity={0.3} fog={false} />
       </mesh>
     </group>
   )

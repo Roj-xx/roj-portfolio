@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mixPalette, palette } from '../../src/flight/palette'
 
-const KEYS = ['bg', 'fog', 'star', 'starOpacity', 'gate', 'wire', 'debris', 'core', 'edge', 'glow', 'glowOpacity', 'gold', 'additive', 'panelText',
+const KEYS = ['bg', 'fog', 'star', 'starOpacity', 'gate', 'debris', 'core', 'edge', 'glow', 'glowOpacity', 'gold', 'additive', 'panelText',
   'forge', 'belt', 'nav', 'shard', 'sun', 'ambient', 'comet', 'ink']
 const BANNED = ['#5836c9', '#b7a0ff', '#8a70ff', '#6f60a8', '#d4c4ff', '#9a86e0']
 const walk = (v: unknown): string[] =>

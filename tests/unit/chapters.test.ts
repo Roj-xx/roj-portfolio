@@ -11,16 +11,17 @@ const ev = (key: string, over: Partial<Parameters<typeof chapterForKey>[0]> = {}
 })
 
 describe('chapterForKey', () => {
-  it('maps 1-4 to chapters in order', () => {
-    expect(['1', '2', '3', '4'].map((k) => chapterForKey(ev(k)))).toEqual([
+  it('maps 1-5 to chapters in order', () => {
+    expect(['1', '2', '3', '4', '5'].map((k) => chapterForKey(ev(k)))).toEqual([
       'origin',
       'projects',
       'experience',
+      'honours',
       'contact',
     ])
-    expect(CHAPTERS.map((c) => c.numeral)).toEqual(['I', 'II', 'III', 'IV'])
+    expect(CHAPTERS.map((c) => c.numeral)).toEqual(['I', 'II', 'III', 'IV', 'V'])
   })
-  it('ignores other keys', () => expect(chapterForKey(ev('5'))).toBeNull())
+  it('ignores other keys', () => expect(chapterForKey(ev('6'))).toBeNull())
   it('ignores modifier combos', () => {
     for (const m of ['ctrlKey', 'metaKey', 'altKey'] as const)
       expect(chapterForKey(ev('1', { [m]: true }))).toBeNull()

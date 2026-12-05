@@ -11,8 +11,11 @@ import InspectSheet from './InspectSheet'
 import NavLabels from './NavLabels'
 import Rail from './Rail'
 import Wipe from './Wipe'
+import BeyondHint from './BeyondHint'
+import BeyondLayer from '../components/BeyondLayer'
 import ContactPanel from './panels/ContactPanel'
 import ExperiencePanel from './panels/ExperiencePanel'
+import HonoursPanel from './panels/HonoursPanel'
 import OriginPanel from './panels/OriginPanel'
 import ProjectsPanel from './panels/ProjectsPanel'
 import { dock } from './dock'
@@ -89,20 +92,23 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
           <HeroCopy />
         </header>
         <NavLabels />
+        <BeyondHint />
         <Rail />
         <main id="panels">
           <OriginPanel />
           <ProjectsPanel />
           <ExperiencePanel />
+          <HonoursPanel />
           <ContactPanel />
         </main>
         <Hud />
       </div>
       <InspectSheet />
+      <BeyondLayer />
       <Loader ready={ready} />
       <Wipe />
       <div id="cursor" aria-hidden="true"><span className="cursor-frame"><i /></span><span className="cursor-tip"><i /></span></div>
-      <div id="spacer" aria-hidden="true" style={{ height: '880vh' }} />
+      <div id="spacer" aria-hidden="true" style={{ height: '1100vh' }} />
     </div>
   )
 }

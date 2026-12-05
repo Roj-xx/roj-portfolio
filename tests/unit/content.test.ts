@@ -52,9 +52,16 @@ describe('findUnknownStack', () => {
   })
 })
 
+describe('honours', () => {
+  it('has 3 TBD placeholder entries', () => {
+    expect(content.honours).toHaveLength(3)
+    content.honours.forEach((h) => Object.values(h).forEach((v) => expect(v.startsWith('TBD')).toBe(true)))
+  })
+})
+
 describe('story', () => {
-  it('has 5 entries matching spec 3.5 names', () => {
-    expect(content.story.map((s) => s.name)).toEqual(['The Core', 'The Spark', 'The Forge', 'The Guild', 'The Signal'])
+  it('has 6 entries matching spec 3.5 names', () => {
+    expect(content.story.map((s) => s.name)).toEqual(['The Core', 'The Spark', 'The Forge', 'The Guild', 'The Hall', 'The Signal'])
   })
   it('has four relics', () => {
     expect(content.relics).toEqual(['Grit', 'Craft', 'Trust', 'Resolve'])

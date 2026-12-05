@@ -25,6 +25,20 @@ const place = (k: keyof typeof UNIT): Pt[] => UNIT[k].map(([u, v]) => [AT[k][0] 
 /** Letter centreline polylines, one per quadrant: R top-left, O top-right, J bottom-left, X bottom-right. */
 export const SIGIL_LETTERS: Record<'R' | 'O' | 'J' | 'X', ReadonlyArray<Pt>> = { R: place('R'), O: place('O'), J: place('J'), X: place('X') }
 
+/** Letter strokes in mesh order (R, O, J, X; a retraced stroke once). makeSigil builds part k+1 from segment k; form layouts index the same list. */
+export const SIGIL_SEGMENTS: ReadonlyArray<readonly [Pt, Pt]> = (() => {
+  const out: [Pt, Pt][] = [], seen = new Set<string>()
+  for (const pts of Object.values(SIGIL_LETTERS)) {
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1].join(), b = pts[i].join()
+      if (seen.has(a + '|' + b) || seen.has(b + '|' + a)) continue
+      seen.add(a + '|' + b)
+      out.push([pts[i - 1], pts[i]])
+    }
+  }
+  return out
+})()
+
 const n = (v: number) => +v.toFixed(3)
 const sub = (pts: ReadonlyArray<Pt>) => 'M' + pts.map(([x, y]) => `${n(x)} ${n(-y)}`).join(' L')
 
