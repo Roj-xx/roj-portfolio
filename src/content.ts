@@ -30,13 +30,6 @@ export type Content = {
   contact: { blurb: string; email: string; github: string; linkedin: string; resume: string }
 }
 
-// Fields the CV doesn't cover stay TBD (or teamSize 0) so `npm run build` refuses to ship them.
-const project = (p: Omit<Project, 'teamSize' | 'timeline'> & Partial<Pick<Project, 'teamSize' | 'timeline'>>): Project => ({
-  teamSize: 0,
-  timeline: 'TBD timeline',
-  ...p,
-})
-
 const honour = (title: string, issuer: string, year = '', note = ''): Honour => ({ title, issuer, year, note })
 
 // Copy from Roj's CV. Anything containing TBD blocks `npm run build`.
@@ -53,7 +46,10 @@ export const content: Content = {
       group: 'Software Development',
       items: ['Backend Development', 'API Integration', 'Cross-Platform Development', 'Responsive Web Development', 'Application & Game Development'],
     },
-    { group: 'Tech', items: ['Unity', 'C#', 'HTML', 'CSS', 'JavaScript', 'Progressive Web App'] },
+    {
+      group: 'Tech',
+      items: ['React', 'TypeScript', 'JavaScript', 'HTML', 'CSS', 'Node.js', 'Flutter', 'Capacitor', 'Progressive Web App', 'Firebase Firestore', 'MariaDB', 'Unity', 'C#', 'ESP32', 'LoRa'],
+    },
     {
       group: 'Systems Analysis & Design',
       items: ['Requirements Analysis', 'Process & Workflow Analysis', 'Technical Documentation', 'System Design', 'Problem Analysis'],
@@ -68,20 +64,24 @@ export const content: Content = {
     },
   ],
   projects: [
-    project({
+    {
       id: 'vella',
+      teamSize: 4,
+      timeline: '2025 – Present',
       name: 'VELLA: Virtual Enhanced Lifeline for Lifeblood Accessibility',
       oneLiner:
         'A digital blood donation platform that streamlines donor coordination and improves blood accessibility for healthcare institutions and communities.',
       role: 'Lead Programmer & Backend Developer',
-      stack: ['TBD stack'],
+      stack: ['Flutter', 'React', 'Node.js', 'Firebase Firestore'],
       owned: 'Lead programming and the backend.',
       outcome: 'Beta, live',
       links: { demo: 'https://vella-savinglives.com' },
       images: ['/projects/vella.jpg'],
-    }),
-    project({
+    },
+    {
       id: 'myth-mayhem',
+      teamSize: 8,
+      timeline: '2026 – Present',
       name: 'Myth Mayhem: Philippine Mythology Card Battler',
       oneLiner: 'A cross-platform 1v1 strategic card game inspired by Philippine mythology.',
       role: 'Lead Game Developer',
@@ -90,9 +90,11 @@ export const content: Content = {
       outcome: 'Game development competition entry',
       links: { demo: 'https://mythmayhem.vercel.app' },
       images: ['/projects/myth-mayhem.jpg'],
-    }),
-    project({
+    },
+    {
       id: 'kalinga',
+      teamSize: 4,
+      timeline: '2026',
       name: 'KALINGA: Privacy-Matched STI Testing Navigation and Appointment System',
       oneLiner:
         'A mobile-first web app connecting young people with verified STI information, privacy-matched healthcare facilities and confidential appointment requests.',
@@ -102,30 +104,33 @@ export const content: Content = {
       outcome: 'Hackathon entry',
       links: { demo: 'https://kalinga-pwa.vercel.app' },
       images: ['/projects/kalinga.jpg'],
-    }),
-    project({
+    },
+    {
       id: 'agap',
+      teamSize: 3,
+      timeline: '2026 – Present',
       name: 'AGAP: Automated Grid for Alert Preparedness',
       oneLiner: 'An offline-first disaster communication system for connectivity-independent emergency response.',
       role: 'CTO & Programmer',
-      stack: ['TBD stack'],
-      owned: 'Application architecture, local data management, emergency messaging, and the planned LoRa-based mesh network.',
+      stack: ['React', 'TypeScript', 'Capacitor', 'Node.js', 'MariaDB', 'ESP32', 'LoRa'],
+      owned: 'Application architecture, local data management, emergency messaging, and the LoRa mesh: ESP32 field nodes relaying to a Raspberry Pi hub (planned hardware phase).',
       outcome: 'Disaster resilience innovation competition entry, in development',
       links: {},
       images: [],
-    }),
-    project({
+    },
+    {
       id: 'joprol',
       name: 'JOPROL Tapsilogan Website',
       oneLiner: 'A commissioned static business website, built and deployed on my own.',
       role: 'Full-Stack Developer',
       teamSize: 1,
+      timeline: '2026',
       stack: ['HTML', 'CSS', 'JavaScript'],
       owned: 'Requirements gathering, responsive web development, content organization and hosting configuration.',
       outcome: 'Commissioned, live',
       links: { demo: 'https://joprol-tapsilogan.vercel.app' },
       images: ['/projects/joprol.jpg'],
-    }),
+    },
   ],
   experience: [
     {
@@ -212,7 +217,6 @@ export const content: Content = {
       "Google IT Support Professional Certificate (Coursera); Introduction to Cybersecurity and Operating Systems Basics (Cisco); Introduction to Java and Java Intermediate (SoloLearn); Team1 Philippines University Connect (Avalanche); Base Hackathon (Base Philippines); Blockchain and AI for Web3 and Blockchain Innovation Seminar (Cryptita Plays); Online Global Cultural Exchange (ASEAN); ASEAN Digital Literacy Programme and PNPKI data security (DICT); OGPinas National Advocacy Campaign (DBM); 1st MSC Student Leader's Summit.",
     ),
   ],
-  // Music, sports and stories still wait on Roj.
   beyond: {
     volunteering: {
       heading: 'Volunteering',
@@ -223,10 +227,10 @@ export const content: Content = {
         'Alpha Phi Omega: Section Chair, now Auxiliary Chancellor of the Pi Gamma Chapter.',
       ],
     },
-    music: { heading: 'Music', items: ['TBD music'] },
+    music: { heading: 'Music', items: ['Punk rock, alternative rock, nu metal and soft rock.', 'https://open.spotify.com/user/31nnrymbxijy726lbnvr7zfyht2a'] },
     games: { heading: 'Games', items: ['Dota 2 and Roblox with friends.', 'Souls-likes and story RPGs.'] },
-    sports: { heading: 'Sports', items: ['TBD sports'] },
-    stories: { heading: 'Stories', items: ['TBD movies, genres and medieval favourites'] },
+    sports: { heading: 'Sports', items: ['Basketball and pickleball.', 'Sport shooting at the firing range.'] },
+    stories: { heading: 'Stories', items: ['Game of Thrones and other medieval epics, anti-war films and historical movies.', 'Anime: One Piece, Black Clover, Naruto, Bleach.'] },
   },
   story: [
     { name: 'The Core', log: 'Something is waiting at the centre.' },
@@ -240,8 +244,8 @@ export const content: Content = {
   contact: {
     blurb: 'Looking for a software development or project management internship.',
     email: 'roj.laguna@gmail.com',
-    github: 'TBD github url',
-    linkedin: 'TBD linkedin url',
+    github: 'https://github.com/Roj-xx',
+    linkedin: 'https://www.linkedin.com/in/rojlaguna/',
     resume: '', // no public PDF yet; empty hides every Resume link
   },
 }

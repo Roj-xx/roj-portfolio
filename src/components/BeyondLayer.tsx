@@ -47,7 +47,12 @@ function Dialog() {
           {CATEGORIES.map((id, i) => (
             <section key={id} className="beyond-card" style={{ '--i': i } as React.CSSProperties}>
               <h3>{content.beyond[id].heading}</h3>
-              <ul>{content.beyond[id].items.map((t, k) => <li key={k}>{t}</li>)}</ul>
+              <ul>
+                {content.beyond[id].items.map((t, k) => (
+                  // An item that is a bare URL renders as a link labelled with its site.
+                  <li key={k}>{t.startsWith('https://') ? <a href={t} target="_blank" rel="noreferrer" className="underline underline-offset-2">{new URL(t).hostname.replace(/^(www|open)\./, '')} ↗</a> : t}</li>
+                ))}
+              </ul>
             </section>
           ))}
         </div>

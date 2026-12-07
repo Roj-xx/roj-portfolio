@@ -54,12 +54,12 @@ describe('BeyondLayer', () => {
     render(<Page />)
     act(() => openBeyond())
     const close = screen.getByRole('button', { name: 'Close' })
-    const scroller = screen.getByRole('group')
-    scroller.focus()
-    fireEvent.keyDown(scroller, { key: 'Tab' })
+    const last = screen.getByRole('link') // the Spotify link is the last focusable
+    last.focus()
+    fireEvent.keyDown(last, { key: 'Tab' })
     expect(close).toHaveFocus()
     fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
-    expect(scroller).toHaveFocus()
+    expect(last).toHaveFocus()
   })
 
   it('with no focusable opener (Core click, typed roj) focus is not thrown to the end of the page', () => {
