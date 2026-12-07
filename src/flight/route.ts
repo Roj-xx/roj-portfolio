@@ -14,7 +14,7 @@ export const STOPS = [
   { at: V(8, 4, -166), dir: V(0.55, 0.1, -1), core: [4.6, 0] },
 ].map((s) => ({ ...s, dir: s.dir.clone().normalize() }))
 export const LAST = STOPS.length - 1
-export const CAM_GAP = 9 // camera parks this far in front of a panel
+export const CAM_GAP = 9 // reference depth in front of a parked camera: the Core and relics sit just past it
 const HANDLE = 20 // how wide the turns are
 const START = STOPS[0].at.clone().addScaledVector(STOPS[0].dir, -70) // warp-in origin
 

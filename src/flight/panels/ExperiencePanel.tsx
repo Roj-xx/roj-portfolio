@@ -48,7 +48,7 @@ export default function ExperiencePanel() {
         <ol ref={col} style={{ translate: `0 ${y}px` }}>
           {roles.map((e, i) => (
             <li key={`${tab}${i}`}>
-              <button type="button" className={i === lit ? 'role on' : 'role'} onClick={() => goToStep(3, i)}
+              <button type="button" className={i === lit ? 'role on' : 'role'} onClick={() => { if (i !== lit) goToStep(3, i) }}
                 onFocus={() => { if (Math.min(getUI().step, roles.length - 1) !== i) goToStep(3, i) }}>
                 <span className="d mono">{e.dates}</span>
                 <span className="r display">{e.role}</span>

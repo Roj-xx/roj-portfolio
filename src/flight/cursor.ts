@@ -1,4 +1,4 @@
-/** Reticle cursor (replaces the system cursor) and the project cards' tilt + glare. Fine pointers only. Returns cleanup. */
+/** Reticle cursor (replaces the system cursor). Fine pointers only. Returns cleanup. */
 export function initCursor(): () => void {
   const root = document.getElementById('cursor')
   const tip = root?.querySelector<HTMLElement>('.cursor-tip')
@@ -7,7 +7,6 @@ export function initCursor(): () => void {
   const lag = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0.22
   document.documentElement.classList.add('cursor-on')
   let mx = -100, my = -100, rx = mx, ry = my, raf = 0
-  let tilted: HTMLElement | null = null
 
   const move = (e: PointerEvent) => {
     mx = e.clientX; my = e.clientY
@@ -15,15 +14,7 @@ export function initCursor(): () => void {
     root.classList.add('shown')
     const el = e.target as HTMLElement
     // The scene's hover handlers set the body cursor style over the sigil, nav markers and debris.
-    root.classList.toggle('hover', !!el.closest?.('a, button, summary, [data-tilt]') || document.body.style.cursor === 'pointer')
-    const card = el.closest?.('[data-tilt]') as HTMLElement | null
-    if (tilted && tilted !== card) { tilted.style.setProperty('--rx', '0deg'); tilted.style.setProperty('--ry', '0deg') }
-    tilted = card
-    if (card) {
-      const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height
-      card.style.setProperty('--ry', `${(x - 0.5) * 6}deg`); card.style.setProperty('--rx', `${(0.5 - y) * 5}deg`)
-      card.style.setProperty('--gx', `${x * 100}%`); card.style.setProperty('--gy', `${y * 100}%`)
-    }
+    root.classList.toggle('hover', !!el.closest?.('a, button') || document.body.style.cursor === 'pointer')
   }
   const down = () => root.classList.add('press')
   const up = () => root.classList.remove('press')

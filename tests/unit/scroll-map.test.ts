@@ -63,3 +63,9 @@ it('the first half of a flight out keeps the last step of the stop it leaves', (
   expect(at(fly(5).from + fly(5).len * 0.6)).toMatchObject({ stop: 5, step: 0 })
   expect(at(fly(1).len * 0.2)).toMatchObject({ stop: 0, step: 0 })
 })
+
+it('the first half of a flight out keeps the hold full (the last bar stays filled while it fades)', () => {
+  expect(at(fly(3).from + fly(3).len * 0.25)).toMatchObject({ stop: 2, step: 4, h: 1 })
+  expect(at(fly(3).from + fly(3).len * 0.75)).toMatchObject({ stop: 3, step: 0, h: 0 })
+  expect(at(fly(1).len * 0.25)).toMatchObject({ stop: 0, h: 0 }) // leaving the hero: no hold
+})

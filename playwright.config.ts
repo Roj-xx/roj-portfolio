@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  workers: 1, // the WebGL projects (core, flight, touch) contend for the CPU renderer under parallel runs
   projects: [
     // Headless WebGL is CPU-rendered (SwiftShader): a live Core on every page starves the timing-sensitive
     // tests. Only core.spec runs with WebGL; the rest get the silhouette fallback.

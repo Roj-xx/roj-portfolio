@@ -28,9 +28,9 @@ export function mapScroll(segs: Seg[], y01: number): Mapped {
   const seg = segs.find(g => s < g.from + g.len) ?? segs[segs.length - 1]
   const u = clamp((s - seg.from) / seg.len)
   if (seg.kind === 'fly') {
-    // The first half of a flight still reports the stop being left, at its last step: its section fades out where it was.
-    const left = segs[segs.indexOf(seg) - 1]
-    return { c: seg.stop - 1 + smoother(u), stop: u < 0.5 ? seg.stop - 1 : seg.stop, h: 0, step: u < 0.5 && left ? left.steps - 1 : 0, seg, u }
+    // The first half of a flight still reports the stop being left, at its last step with the hold full: its section fades out where it was.
+    const left = u < 0.5 ? segs[segs.indexOf(seg) - 1] : undefined
+    return { c: seg.stop - 1 + smoother(u), stop: u < 0.5 ? seg.stop - 1 : seg.stop, h: left ? 1 : 0, step: left ? left.steps - 1 : 0, seg, u }
   }
   const h = seg.steps ? clamp((s - seg.from - SETTLE) / (seg.steps * STEP)) : 0
   return { c: seg.stop, stop: seg.stop, h, step: Math.max(0, Math.min(seg.steps - 1, Math.floor(h * seg.steps))), seg, u }

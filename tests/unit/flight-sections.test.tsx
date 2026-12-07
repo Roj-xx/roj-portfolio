@@ -73,7 +73,16 @@ describe('flight sections', () => {
     fireEvent.click(btn('Previous project'))
     expect(goToStep).toHaveBeenLastCalledWith(2, 0)
     act(() => setUI({ step: 0 }))
-    expect(btn('Previous project')).toBeDisabled()
+    vi.mocked(goToStep).mockClear()
+    // aria-disabled, not disabled (that would drop focus); the guard keeps a click at an end from scrolling.
+    expect(btn('Previous project')).toHaveAttribute('aria-disabled', 'true')
+    expect(btn('Previous project')).not.toBeDisabled()
+    expect(btn('Next project')).toHaveAttribute('aria-disabled', 'false')
+    fireEvent.click(btn('Previous project'))
+    fireEvent.click(btn(`Project 1: ${content.projects[0].name}`)) // the current bar: no rewind to its step start
+    act(() => setUI({ step: content.projects.length - 1 }))
+    fireEvent.click(btn('Next project'))
+    expect(goToStep).not.toHaveBeenCalled()
   })
 
   it('focusing a later slide scrolls to its step', () => {
@@ -112,6 +121,15 @@ describe('flight sections', () => {
     expect(c[5]).toHaveClass('on')
     expect(c.filter((el) => el.classList.contains('on'))).toHaveLength(1)
   })
+
+  it('clicking the lit role card does not scroll (no rewind); another card does', () => {
+    render(<ExperiencePanel />)
+    act(() => setUI({ stop: 3, step: 5 })) // Work clamps step 5 to card 3
+    fireEvent.click(roleCards()[3])
+    expect(goToStep).not.toHaveBeenCalled()
+    fireEvent.click(roleCards()[1])
+    expect(goToStep).toHaveBeenLastCalledWith(3, 1)
+  })
 })
 
 describe('honours', () => {
@@ -138,6 +156,14 @@ describe('honours', () => {
     expect(screen.getByRole('heading', { level: 2, hidden: true })).toHaveTextContent('Honours')
   })
 
+  it('with motion the counts start from 0 on arrival, but "Top 12" is a rank and never counts', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
+    render(<HonoursPanel />)
+    act(() => setUI({ stop: 4, step: 0 }))
+    const stats = [...document.querySelectorAll('#honours .stat b')].map((s) => s.textContent)
+    expect(stats).toEqual(['0', 'Top 12', '0', '0'])
+  })
+
   it('step 1 shows the remaining honours and 14 certificates', () => {
     render(<HonoursPanel />)
     act(() => setUI({ stop: 4, step: 1 }))
@@ -146,6 +172,7 @@ describe('honours', () => {
     rest.forEach((t) => expect(screen.getByText(t)).toBeInTheDocument())
     expect(screen.getByRole('heading', { level: 3, hidden: true })).toHaveTextContent(CERTS)
     expect(document.querySelectorAll('#honours .certs li')).toHaveLength(14)
+    expect([...document.querySelectorAll('#honours .certs li')].filter((li) => li.textContent!.endsWith('.'))).toEqual([])
     // The step-0 cards stay focusable; focusing one goes back to step 0 (and only then).
     act(() => flips()[2].focus())
     expect(goToStep).toHaveBeenCalledWith(4, 0)

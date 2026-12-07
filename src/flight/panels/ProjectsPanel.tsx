@@ -43,12 +43,13 @@ export default function ProjectsPanel() {
           {P.map((p, n) => (
             <button key={p.id} type="button" aria-label={`Project ${n + 1}: ${p.name}`} aria-current={n === cur || undefined}
               className={n < cur ? 'done' : n === cur ? 'on' : undefined} style={n === cur ? { '--s': n } as CSSProperties : undefined}
-              onClick={() => goToStep(2, n)}><i /></button>
+              onClick={() => { if (n !== cur) goToStep(2, n) }}><i /></button>
           ))}
         </div>
+        {/* aria-disabled, not disabled: a disabled button drops the focus it holds at the end of the row. */}
         <div className="arrows">
-          <button type="button" aria-label="Previous project" disabled={cur === 0} onClick={() => goToStep(2, cur - 1)}><ArrowIcon dir="left" /></button>
-          <button type="button" aria-label="Next project" disabled={cur === len - 1} onClick={() => goToStep(2, cur + 1)}><ArrowIcon dir="right" /></button>
+          <button type="button" aria-label="Previous project" aria-disabled={cur === 0} onClick={() => { if (cur > 0) goToStep(2, cur - 1) }}><ArrowIcon dir="left" /></button>
+          <button type="button" aria-label="Next project" aria-disabled={cur === len - 1} onClick={() => { if (cur < len - 1) goToStep(2, cur + 1) }}><ArrowIcon dir="right" /></button>
         </div>
       </div>
     </Panel>

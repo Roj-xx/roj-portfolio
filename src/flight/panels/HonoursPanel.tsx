@@ -50,7 +50,7 @@ export default function HonoursPanel() {
         <div className="scr">
           <div className="stats">
             <p className="stat"><b className="display">{n(S.champs)}</b><span className="mono">Championships</span></p>
-            <p className="stat"><b className="display">Top {n(12)}</b><span className="mono">PH Startup Week</span></p>
+            <p className="stat"><b className="display">Top 12</b><span className="mono">PH Startup Week</span></p>
             <p className="stat"><b className="display">{n(S.awards)}</b><span className="mono">Awards</span></p>
             <p className="stat"><b className="display">{n(S.certs)}</b><span className="mono">Trainings &amp; certs</span></p>
           </div>

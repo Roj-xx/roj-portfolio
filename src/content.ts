@@ -255,7 +255,7 @@ export const content: Content = {
       'Trainings & certifications',
       '14 programmes',
       '2023 – 2026',
-      "Google IT Support Professional Certificate (Coursera); Introduction to Cybersecurity (Cisco); Operating Systems Basics (Cisco); Introduction to Java (SoloLearn); Java Intermediate (SoloLearn); Team1 Philippines University Connect (Avalanche); Base Hackathon (Base Philippines); Blockchain and AI for Web3 (Cryptita Plays); Blockchain Innovation Seminar (Cryptita Plays); Online Global Cultural Exchange (ASEAN); ASEAN Digital Literacy Programme (DICT); PNPKI data security (DICT); OGPinas National Advocacy Campaign (DBM); 1st MSC Student Leader's Summit.",
+      "Google IT Support Professional Certificate (Coursera); Introduction to Cybersecurity (Cisco); Operating Systems Basics (Cisco); Introduction to Java (SoloLearn); Java Intermediate (SoloLearn); Team1 Philippines University Connect (Avalanche); Base Hackathon (Base Philippines); Blockchain and AI for Web3 (Cryptita Plays); Blockchain Innovation Seminar (Cryptita Plays); Online Global Cultural Exchange (ASEAN); ASEAN Digital Literacy Programme (DICT); PNPKI data security (DICT); OGPinas National Advocacy Campaign (DBM); 1st MSC Student Leader's Summit",
     ),
   ],
   beyond: {
