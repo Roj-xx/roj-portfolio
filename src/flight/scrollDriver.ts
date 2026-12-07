@@ -1,10 +1,15 @@
 import Lenis from 'lenis'
 import { getBeyond } from '../beyond'
 import { CHAPTERS, chapterForKey } from '../chapters'
-import { getUI, panelEls, setUI } from './store'
+import { content } from '../content'
+import { buildSegments, holdStart, mapScroll, sectionVis, stepY } from './scrollMap'
+import { getUI, panelEls, scroll, setUI } from './store'
 
 // Mirrors route.ts LAST (stop 0 plus one per chapter); kept local so this DOM layer never pulls three.js into the entry chunk. A unit test pins it to STOPS.
 export const LAST = CHAPTERS.length
+/** Steps held at each chapter stop. Experience's 6 is a stand-in: Task 4 derives it from the roles' kind. */
+export const STEPS: number[] = [1, content.projects.length, 6, 2, 1]
+export const SEGS = buildSegments(STEPS)
 let lenis: Lenis | null = null
 /** A stop flight's destination progress until it lands or the user scrolls; a resize keeps it. */
 let goal: number | null = null
@@ -13,18 +18,36 @@ let arrive: number | null = null
 
 const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight)
 const progress = () => scrollY / maxScroll()
-const yFor = (stop: number) => (stop / LAST) * maxScroll()
+const yFor = (stop: number) => holdStart(SEGS, stop) * maxScroll()
 
 export const initialStopFromHash = (hash: string): number | null => {
   const i = CHAPTERS.findIndex((c) => c.id === hash.replace(/^#/, ''))
   return i < 0 ? null : i + 1
 }
 
-/** Current stop from scroll progress 0..1; records it in the store and the URL hash. */
-export function syncStop(p: number) {
-  const stop = Math.min(LAST, Math.max(0, Math.round(p * LAST)))
-  if (stop === getUI().stop) return
-  setUI({ stop })
+/** Write the mapped scroll's section vars: --h (hold progress) on the current stop's section, --v (visibility) on each. */
+export function applySections() {
+  const { m, vis } = scroll
+  panelEls.forEach((el, ch) => {
+    if (!el) return
+    el.style.setProperty('--h', String(ch + 1 === m.stop ? m.h : 0))
+    el.style.setProperty('--v', String(vis[ch]))
+  })
+}
+
+/** Map scroll progress p in 0..1 into the store, the section vars, the stop and the step. */
+function update(p: number) {
+  const m = (scroll.m = mapScroll(SEGS, p))
+  scroll.vis = CHAPTERS.map((_, ch) => sectionVis(m, ch))
+  applySections()
+  syncStop(m.stop, m.step)
+}
+
+/** Records the mapped stop and step in the store, and the stop in the URL hash. */
+export function syncStop(stop: number, step = 0) {
+  const ui = getUI()
+  if (stop === ui.stop) { if (step !== ui.step) setUI({ step }); return }
+  setUI({ stop, step })
   history.replaceState(null, '', stop === 0 ? location.pathname + location.search : '#' + CHAPTERS[stop - 1].id)
   focusArrived()
 }
@@ -47,10 +70,18 @@ export function goToStop(k: number) {
   if (getUI().inspect != null || getBeyond().open) return // docked: rail, nav labels and the Core must not fly the camera away
   arrive = k > 0 ? k : null
   if (lenis) {
-    goal = k / LAST
+    goal = holdStart(SEGS, k)
     lenis.scrollTo(yFor(k), { duration: 2.2, onComplete: () => { goal = null; focusArrived() } })
   } else scrollTo(0, yFor(k))
   focusArrived() // already at that stop: no stop change will call it
+}
+
+/** Scroll to step `step` of chapter stop `stop` (1-5), clamped to that stop's steps. */
+export function goToStep(stop: number, step: number) {
+  // +1 px: stepY is the exact edge with the previous step, and float error or the browser's pixel rounding would land just short of it.
+  const y = stepY(SEGS, stop, Math.min(STEPS[stop - 1] - 1, Math.max(0, step))) * maxScroll() + 1
+  if (lenis) lenis.scrollTo(y, { duration: 0.6 })
+  else scrollTo(0, y)
 }
 
 /** Freeze/unfreeze page scrolling (inspect open): body overflow plus Lenis. */
@@ -80,7 +111,7 @@ export function initFlightScroll(): () => void {
   let last = progress()
   let max = maxScroll()
   let size = [innerWidth, innerHeight]
-  const onScroll = () => syncStop((last = progress()))
+  const onScroll = () => update((last = progress()))
   lenis?.on('virtual-scroll', () => { goal = null; arrive = null }) // wheel/touch takes over from a stop flight
   // Resize/rotate changes the page height: keep the progress (or the flight's destination) so the stop holds.
   // Progress, not pixels: a key press can land between the layout change and this event.
@@ -92,12 +123,14 @@ export function initFlightScroll(): () => void {
     const m = maxScroll()
     if (m === max) return
     max = m
-    const y = (goal ?? last) * m
+    last = goal ?? last
     goal = null // the jump lands there
+    const y = last * m
     if (lenis) {
       lenis.resize() // its own size update is debounced; a stale limit would clamp a taller page's jump
       lenis.scrollTo(y, { immediate: true, force: true })
     } else scrollTo(0, y)
+    update(last)
   }
   onScroll()
   addEventListener('scroll', onScroll, { passive: true })

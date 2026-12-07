@@ -42,10 +42,6 @@ export function pathAt(c: number, pos: Vector3, fwd: Vector3) {
   curves[i].getPoint(u, pos); curves[i].getTangent(u, fwd).normalize()
 }
 
-/** Eased path parameter for scroll progress p in 0..1. */
-export const targetC = (p: number) => { const f = clamp(p) * LAST; const i = Math.min(Math.floor(f), LAST - 1); return i + smoother(f - i) }
-export const stopForProgress = (p: number) => Math.round(clamp(p) * LAST)
-
 /** Portrait (phone): the chapter panel fills the screen below this fraction of its height (PanelDriver, flight.css). */
 export const PORTRAIT_BAND_TOP = 0.15
 /** Portrait Core for stops 1-5: shrunk by `fit` and parked in the strip above the panel, a little left of centre

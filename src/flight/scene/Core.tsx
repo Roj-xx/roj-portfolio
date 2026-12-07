@@ -9,7 +9,7 @@ import type { WorldPalette } from '../palette'
 import { reducedMotion } from '../reveal'
 import { coreFit, coreSpot, heroFit, LAST, portraitCore } from '../route'
 import { goToStop } from '../scrollDriver'
-import { beyondHint, fx, getUI, relicArrived, setUI } from '../store'
+import { beyondHint, fx, getUI, relicArrived, scroll, setUI } from '../store'
 import { makeFacet } from './sigil'
 import { hover } from './Debris'
 import { blendOf, glowTexture, spawnSparks } from './Effects'
@@ -116,7 +116,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     }
     const fa = FORM_OF[i], fb = FORM_OF[i + 1], m = still ? (raw < 0.5 ? 0 : 1) : smoother(raw)
     // XP bar: its cells sit empty (dark) and fill gold, left to right, as you scroll on from Experience; reduced motion shows it full.
-    const xpOn = weightOf(fa, fb, m, 'xp') > 0.5, lit = litCells(still ? 1 : xpFill(c), XP_CELLS.length)
+    const xpOn = weightOf(fa, fb, m, 'xp') > 0.5, lit = litCells(still ? 1 : xpFill(scroll.m),XP_CELLS.length)
     partRefs.current.forEach((p, k) => {
       if (!p) return
       const q = blendInto(poses[k], poseAt(fa, k), poseAt(fb, k), m, still ? 0 : SCATTER, k)

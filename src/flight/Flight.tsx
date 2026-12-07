@@ -19,7 +19,8 @@ import HonoursPanel from './panels/HonoursPanel'
 import OriginPanel from './panels/OriginPanel'
 import ProjectsPanel from './panels/ProjectsPanel'
 import { dock } from './dock'
-import { goToStop, initFlightScroll, lockScroll } from './scrollDriver'
+import { goToStop, initFlightScroll, lockScroll, SEGS } from './scrollDriver'
+import { totalScreens } from './scrollMap'
 import { getUI, panelEls, setUI, useFlightUI } from './store'
 
 /** Where the 3D Core sits at the hero (centred), so the loading silhouette hands over without a jump. */
@@ -108,7 +109,7 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
       <Loader ready={ready} />
       <Wipe />
       <div id="cursor" aria-hidden="true"><span className="cursor-frame"><i /></span><span className="cursor-tip"><i /></span></div>
-      <div id="spacer" aria-hidden="true" style={{ height: '1100vh' }} />
+      <div id="spacer" aria-hidden="true" style={{ height: `${(totalScreens(SEGS) + 1) * 100}vh` }} />
     </div>
   )
 }

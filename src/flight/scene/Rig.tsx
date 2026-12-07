@@ -2,20 +2,14 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
 import { dock } from '../dock'
-import { frameUp, panelSpot, pathAt, right, STOPS, targetC } from '../route'
-import { fx } from '../store'
+import { frameUp, panelSpot, pathAt, right, STOPS } from '../route'
+import { fx, scroll } from '../store'
 
 const { damp, clamp } = MathUtils
 const smoother = (u: number) => u * u * u * (u * (u * 6 - 15) + 10)
 
 /** Camera state the other scene parts read each frame. */
 export const shared = { speed: 0, c: -1, fwd: new Vector3(0, 0, -1), hero: 1 }
-
-/** Same progress the scroll driver uses for the current stop. */
-export const scrollProgress = () => {
-  const max = document.documentElement.scrollHeight - innerHeight
-  return max > 0 ? clamp(scrollY / max, 0, 1) : 0
-}
 
 export default function Rig() {
   const pos = useMemo(() => new Vector3(), [])
@@ -25,7 +19,7 @@ export default function Rig() {
   const dockAmt = useRef(0)
   const prev = useMemo(() => {
     // Deep link: a short warp into the target stop instead of flying through every chapter.
-    shared.c = Math.max(-1, targetC(scrollProgress()) - 1)
+    shared.c = Math.max(-1, scroll.m.c - 1)
     shared.speed = 0
     const p = new Vector3()
     pathAt(shared.c, p, shared.fwd)
@@ -33,7 +27,7 @@ export default function Rig() {
   }, [])
   useFrame((state, dt) => {
     const cam = state.camera as PerspectiveCamera
-    shared.c = damp(shared.c, targetC(scrollProgress()), shared.c < 0 ? 1.4 : 2.6, dt)
+    shared.c = damp(shared.c, scroll.m.c,shared.c < 0 ? 1.4 : 2.6, dt)
     shared.hero = clamp(1 - shared.c, 0, 1) // 1 at the hero stop, 0 from Origin on
     pathAt(shared.c, pos, fwd)
     dockAmt.current = damp(dockAmt.current, dock.on ? 1 : 0, 3, dt)
