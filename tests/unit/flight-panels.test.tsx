@@ -105,13 +105,9 @@ describe('flight panels', () => {
     expect(panelEls[2]!.style.getPropertyValue('--rv')).toBe('1')
   })
 
-  it('no skill filter; a role button toggles its detail', () => {
+  it('no skill filter: the only toggles are the Experience tabs', () => {
     render(<Harness />)
-    expect(screen.queryAllByRole('button', { hidden: true }).some((b) => b.hasAttribute('aria-pressed'))).toBe(false)
-    const role = screen.getAllByRole('button', { hidden: true }).find((b) => b.hasAttribute('aria-expanded'))!
-    act(() => role.click())
-    expect(role).toHaveAttribute('aria-expanded', 'true')
-    act(() => role.click())
-    expect(role).toHaveAttribute('aria-expanded', 'false')
+    const pressed = screen.queryAllByRole('button', { hidden: true }).filter((b) => b.hasAttribute('aria-pressed'))
+    expect(pressed.map((b) => b.textContent)).toEqual(['Work (4)', 'Leadership (6)'])
   })
 })

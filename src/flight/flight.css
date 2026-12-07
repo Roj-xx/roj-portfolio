@@ -72,8 +72,6 @@
 .flight .tl { list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--line); }
 .flight .tl li { padding: 0 0 18px 20px; position: relative; }
 .flight .tl li::before { content: ""; position: absolute; left: -4px; top: 7px; width: 7px; height: 7px; background: var(--accent); transform: rotate(45deg); }
-.flight .role { all: unset; cursor: pointer; display: block; width: 100%; min-height: 44px; box-sizing: border-box; }
-.flight .role:hover b, .flight .role.on b { color: var(--accent); }
 .flight .detail { margin: 8px 0 0; font-size: 15px; line-height: 1.45; animation: rise-in .4s cubic-bezier(.22,1,.36,1); }
 @keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
 
@@ -104,7 +102,7 @@
 .flight .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 
 .flight .skills { list-style: none; padding: 0; margin: 18px 0 0; font-size: 13px; line-height: 1.7; }
-.flight .card:focus-visible, .flight .role:focus-visible, .flight .btn:focus-visible,
+.flight .card:focus-visible, .flight .role:focus-visible, .flight .tab:focus-visible, .flight .btn:focus-visible,
 .flight .rail button:focus-visible, .flight .rail a:focus-visible, .flight summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* Origin: one headline with a rotating word, one line, and a row of the main tech along the foot of the screen. */
@@ -156,9 +154,39 @@
 .flight .arrows button:disabled { opacity: .4; cursor: default; }
 .flight .arrows svg { width: 18px; height: 18px; }
 .flight .bars button:focus-visible, .flight .arrows button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Experience: the kicker, tabs, outlined year and lit role on the left (the Core under them); role cards on a line on the right.
+   The step slides the card column (no inner scrollbar); dimmed cards are muted, not faded, so they keep AA. */
+#experience .sec { display: grid; grid-template-columns: .9fr 1.1fr; grid-template-rows: auto 1fr; column-gap: 5%; align-content: stretch; overflow: clip; padding-top: 0; padding-bottom: 0; }
+#experience .sec > .kicker { grid-column: 1; margin-top: 18vh; }
+#experience .xp-l { grid-column: 1; }
+.flight .tabs { display: flex; gap: 8px; margin: 14px 0 18px; }
+.flight .tab { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; font-size: 12px;
+  border: 1px solid var(--line); border-radius: 999px; color: var(--muted); transition: background .2s, color .2s, border-color .2s; }
+.flight .tab:hover { border-color: var(--accent); color: var(--fg); }
+.flight .tab.on { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.flight .year { font-size: clamp(70px, 10vw, 140px); line-height: 1; margin: 0; color: transparent; -webkit-text-stroke: 1.5px var(--accent); }
+.flight .year span { display: inline-block; animation: swap-up .4s cubic-bezier(.2,.8,.2,1); }
+.flight .now { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+.flight .now .display { color: var(--fg); font-size: 22px; }
+#experience .sec > .xp-r { grid-column: 2; grid-row: 1 / -1; position: relative; overflow: visible clip; border-left: 1px solid var(--line); pointer-events: none; }
+.flight .xp-r ol { list-style: none; margin: 0; padding: 0; transition: translate .6s cubic-bezier(.65,0,.35,1); }
+.flight .xp-r .role { all: unset; box-sizing: border-box; cursor: pointer; pointer-events: var(--pe, none); position: relative; display: block; width: calc(100% - 26px);
+  margin: 0 0 22px 26px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted);
+  background: color-mix(in srgb, var(--fg) 4%, var(--bg)); transition: translate .25s, border-color .25s, color .4s; }
+.flight .xp-r .role.on { color: var(--fg); border-color: color-mix(in srgb, var(--accent) 55%, var(--bg)); }
+.flight .xp-r .role:hover { translate: 6px 0; border-color: var(--accent); }
+.flight .xp-r .role::before { content: ''; position: absolute; left: -33px; top: 24px; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box;
+  background: var(--bg); border: 2px solid var(--line); transition: .25s; }
+.flight .xp-r .role.on::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent); }
+.flight .role > span { display: block; }
+.flight .role .d { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.flight .role.on .d { color: var(--accent); }
+.flight .role .r { font-size: 21px; margin: 4px 0 2px; }
+.flight .role .o { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+.flight .role .s { font-size: 14px; line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) {
-  .flight .swap > span { animation: none; }
-  .flight .tile, .flight .track, .flight .slide .txt > *, .flight .slide .shot img { transition: none; }
+  .flight .swap > span, .flight .year span { animation: none; }
+  .flight .tile, .flight .track, .flight .slide .txt > *, .flight .slide .shot img, .flight .xp-r ol, .flight .xp-r .role { transition: none; }
 }
 
 /* Hero nav labels: the scene positions each one into its corner of the hero. */
@@ -236,6 +264,16 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
   .flight .slide .meta { margin-bottom: 8px; }
   .flight .slide .btns { margin-top: 10px; }
   .flight .carnav { margin-top: 0; }
+  /* Experience: one column, the year and lit role above the cards; the column slides, so no scroll hint. */
+  #experience .sec { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; padding-top: 12px; }
+  #experience .sec::after { display: none; }
+  #experience .sec > .kicker { margin-top: 0; }
+  #experience .sec > .xp-r { grid-column: 1; grid-row: 3; margin-top: 14px; }
+  .flight .tabs { margin: 8px 0 10px; }
+  .flight .year { font-size: 56px; }
+  .flight .now .display { font-size: 18px; }
+  .flight .xp-r .role { padding: 12px 16px; margin-bottom: 12px; }
+  .flight .role .r { font-size: 18px; }
   .flight .rail button span { display: none; }
   .flight .rail { right: 12px; }
 }

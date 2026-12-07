@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { content } from '../../src/content'
+import ExperiencePanel from '../../src/flight/panels/ExperiencePanel'
 import OriginPanel from '../../src/flight/panels/OriginPanel'
 import ProjectsPanel from '../../src/flight/panels/ProjectsPanel'
 import { goToStep } from '../../src/flight/scrollDriver'
@@ -79,6 +80,36 @@ describe('flight sections', () => {
     act(() => setUI({ stop: 2, step: 0 }))
     act(() => document.querySelector<HTMLElement>('[data-card="3"]')!.focus())
     expect(goToStep).toHaveBeenCalledWith(2, 3)
+  })
+
+  const roleCards = () => [...document.querySelectorAll<HTMLElement>('.xp-r .role')]
+  const tab = (name: string) => [...document.querySelectorAll<HTMLButtonElement>('.tab')].find((b) => b.textContent === name)!
+
+  it('step picks the lit role and its year', () => {
+    render(<ExperiencePanel />)
+    act(() => setUI({ stop: 3, step: 2 }))
+    expect(tab('Work (4)')).toHaveAttribute('aria-pressed', 'true')
+    expect(tab('Leadership (6)')).toHaveAttribute('aria-pressed', 'false')
+    const c = roleCards()
+    expect(c).toHaveLength(4)
+    c.forEach((el, i) => { expect(el.classList.contains('on')).toBe(i === 2); expect(el).not.toHaveAttribute('aria-hidden') })
+    expect(document.querySelector('.year')).toHaveTextContent(/^2022$/)
+    const lit = content.experience.filter((e) => e.kind === 'work')[2]
+    expect(document.querySelector('.now')).toHaveTextContent(`${lit.role} · ${lit.org}`)
+    act(() => roleCards()[1].focus())
+    expect(goToStep).toHaveBeenCalledWith(3, 1)
+  })
+
+  it('Leadership tab clamps nothing and shows 6 cards; Work clamps step 5 to the last', () => {
+    render(<ExperiencePanel />)
+    act(() => setUI({ stop: 3, step: 5 }))
+    expect(roleCards()[3]).toHaveClass('on')
+    fireEvent.click(tab('Leadership (6)'))
+    expect(tab('Leadership (6)')).toHaveAttribute('aria-pressed', 'true')
+    const c = roleCards()
+    expect(c).toHaveLength(6)
+    expect(c[5]).toHaveClass('on')
+    expect(c.filter((el) => el.classList.contains('on'))).toHaveLength(1)
   })
 })
 
