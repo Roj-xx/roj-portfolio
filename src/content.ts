@@ -37,7 +37,7 @@ export type Content = {
 
 const honour = (title: string, issuer: string, year = '', note = '', card?: Honour['card'], label?: string): Honour => ({ title, issuer, year, note, card, label })
 
-const CERTS = 'Trainings & certifications'
+export const CERTS = 'Trainings & certifications'
 
 /** Hall counts, computed from content rather than hard-coded. */
 export function honourStats(h: Honour[]): { champs: number; awards: number; certs: number } {

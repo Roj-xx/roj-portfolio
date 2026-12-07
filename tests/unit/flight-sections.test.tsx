@@ -1,7 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { content } from '../../src/content'
+import { CERTS, content, honourStats } from '../../src/content'
 import ExperiencePanel from '../../src/flight/panels/ExperiencePanel'
+import HonoursPanel from '../../src/flight/panels/HonoursPanel'
 import OriginPanel from '../../src/flight/panels/OriginPanel'
 import ProjectsPanel from '../../src/flight/panels/ProjectsPanel'
 import { goToStep } from '../../src/flight/scrollDriver'
@@ -110,6 +111,48 @@ describe('flight sections', () => {
     expect(c).toHaveLength(6)
     expect(c[5]).toHaveClass('on')
     expect(c.filter((el) => el.classList.contains('on'))).toHaveLength(1)
+  })
+})
+
+describe('honours', () => {
+  // Reduced motion: the count-up shows the final numbers at once.
+  beforeEach(() => { vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} })) })
+  const flips = () => [...document.querySelectorAll<HTMLElement>('#honours .flip')]
+
+  it('shows the stats from content and eight flip cards on step 0', () => {
+    render(<HonoursPanel />)
+    act(() => setUI({ stop: 4, step: 0 }))
+    const { champs, awards, certs } = honourStats(content.honours)
+    const stats = [...document.querySelectorAll('#honours .stat')].map((s) => s.textContent)
+    expect(stats).toEqual([`${champs}Championships`, 'Top 12PH Startup Week', `${awards}Awards`, `${certs}Trainings & certs`])
+    const f = flips()
+    expect(f).toHaveLength(8)
+    expect(f.every((b) => b.tagName === 'BUTTON')).toBe(true)
+    expect(f.filter((b) => b.classList.contains('big'))).toHaveLength(4)
+    const h = content.honours.find((x) => x.card === 'big')!
+    expect(f[0].querySelector('.front')).toHaveTextContent(`${h.label}${h.title}`)
+    expect(f[0].querySelector('.back')).toHaveTextContent(h.issuer)
+    fireEvent.click(f[0])
+    expect(f[0]).toHaveClass('on') // a tap flips it (visual only: both faces are in the accessible name)
+    expect(document.querySelector('#honours .hon [aria-hidden]')).toBeNull() // the step-0 cards stay reachable on step 1
+    expect(screen.getByRole('heading', { level: 2, hidden: true })).toHaveTextContent('Honours')
+  })
+
+  it('step 1 shows the remaining honours and 14 certificates', () => {
+    render(<HonoursPanel />)
+    act(() => setUI({ stop: 4, step: 1 }))
+    const rest = content.honours.filter((h) => !h.card && h.title !== CERTS).map((h) => h.title)
+    expect(rest).toHaveLength(3)
+    rest.forEach((t) => expect(screen.getByText(t)).toBeInTheDocument())
+    expect(screen.getByRole('heading', { level: 3, hidden: true })).toHaveTextContent(CERTS)
+    expect(document.querySelectorAll('#honours .certs li')).toHaveLength(14)
+    // The step-0 cards stay focusable; focusing one goes back to step 0 (and only then).
+    act(() => flips()[2].focus())
+    expect(goToStep).toHaveBeenCalledWith(4, 0)
+    vi.mocked(goToStep).mockClear()
+    act(() => setUI({ step: 0 }))
+    act(() => flips()[3].focus())
+    expect(goToStep).not.toHaveBeenCalled()
   })
 })
 
