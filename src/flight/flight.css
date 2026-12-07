@@ -188,10 +188,10 @@
    the step-0 cards stay focusable, and focusing one goes back to step 0). Clip, not hidden, so focus never scrolls the box. */
 .flight #honours { --card: color-mix(in srgb, var(--fg) 4%, var(--bg)); }
 .flight #honours h2.display { margin: 8px 0 14px; }
-/* Contact: text on the left; the Signature sits in the right half under the Core (envelope), in screen space like the Core. */
+/* Contact: text on the left; the Signature sits low in the right half, left of the Core and its "there's more of me" hint (which hangs under it). */
 .flight #contact h2.display { line-height: 1.05; }
 .flight #contact .contact-links { margin-top: 28px; }
-.flight #contact .signature { position: absolute; left: 76%; bottom: 7%; translate: -50% 0; margin: 0; }
+.flight #contact .signature { position: absolute; left: 62%; bottom: 8%; translate: -50% 0; margin: 0; pointer-events: none; }
 .flight #contact .signature svg { width: 110px; height: 110px; }
 .flight #honours .hon { display: grid; overflow: clip; position: relative; }
 .flight #honours .scr { grid-area: 1 / 1; transition: translate .7s cubic-bezier(.65,0,.35,1), opacity .5s; }
