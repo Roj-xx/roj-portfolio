@@ -13,7 +13,7 @@ export default function ExperiencePanel() {
   const roles = list(tab)
   // While the section fades in or out, hold the end step it is arriving at or leaving from (as Projects does).
   const cur = stop === 3 ? step : stop < 3 ? 0 : STEPS[2] - 1
-  const lit = Math.min(cur, roles.length - 1), l = roles[lit]
+  const lit = Math.min(cur, roles.length - 1), l = roles[lit], year = l.dates.match(/\d{4}/)?.[0]
   const col = useRef<HTMLOListElement>(null)
   const [y, setY] = useState(0)
   const [w, resized] = useReducer((n: number) => n + 1, 0)
@@ -40,7 +40,7 @@ export default function ExperiencePanel() {
           ))}
         </div>
         {/* Outlined numerals: the lit card's dates carry the same year for assistive tech. */}
-        <p className="year display" aria-hidden="true"><span key={`${tab}${lit}`}>{l.dates.match(/\d{4}/)?.[0]}</span></p>
+        <p className="year display" aria-hidden="true"><span key={`${tab}${year}`}>{year}</span></p>
         <p className="now"><span className="display">{l.role}</span> · {l.org}</p>
       </div>
       <div className="xp-r rv">

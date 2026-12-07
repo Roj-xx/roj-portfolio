@@ -156,9 +156,9 @@
 .flight .bars button:focus-visible, .flight .arrows button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* Experience: the kicker, tabs, outlined year and lit role on the left (the Core under them); role cards on a line on the right.
    The step slides the card column (no inner scrollbar); dimmed cards are muted, not faded, so they keep AA. */
-#experience .sec { display: grid; grid-template-columns: .9fr 1.1fr; grid-template-rows: auto 1fr; column-gap: 5%; align-content: stretch; overflow: clip; padding-top: 0; padding-bottom: 0; }
-#experience .sec > .kicker { grid-column: 1; margin-top: 18vh; }
-#experience .xp-l { grid-column: 1; }
+.flight #experience .sec { display: grid; grid-template-columns: .9fr 1.1fr; grid-template-rows: auto 1fr; column-gap: 5%; align-content: stretch; overflow: clip; padding-top: 0; padding-bottom: 0; }
+.flight #experience .sec > .kicker { grid-column: 1; margin-top: 18vh; }
+.flight #experience .xp-l { grid-column: 1; }
 .flight .tabs { display: flex; gap: 8px; margin: 14px 0 18px; }
 .flight .tab { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; font-size: 12px;
   border: 1px solid var(--line); border-radius: 999px; color: var(--muted); transition: background .2s, color .2s, border-color .2s; }
@@ -168,7 +168,7 @@
 .flight .year span { display: inline-block; animation: swap-up .4s cubic-bezier(.2,.8,.2,1); }
 .flight .now { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
 .flight .now .display { color: var(--fg); font-size: 22px; }
-#experience .sec > .xp-r { grid-column: 2; grid-row: 1 / -1; position: relative; overflow: visible clip; border-left: 1px solid var(--line); pointer-events: none; }
+.flight #experience .sec > .xp-r { grid-column: 2; grid-row: 1 / -1; position: relative; overflow: visible clip; border-left: 1px solid var(--line); pointer-events: none; }
 .flight .xp-r ol { list-style: none; margin: 0; padding: 0; transition: translate .6s cubic-bezier(.65,0,.35,1); }
 .flight .xp-r .role { all: unset; box-sizing: border-box; cursor: pointer; pointer-events: var(--pe, none); position: relative; display: block; width: calc(100% - 26px);
   margin: 0 0 22px 26px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted);
@@ -265,10 +265,10 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
   .flight .slide .btns { margin-top: 10px; }
   .flight .carnav { margin-top: 0; }
   /* Experience: one column, the year and lit role above the cards; the column slides, so no scroll hint. */
-  #experience .sec { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; padding-top: 12px; }
-  #experience .sec::after { display: none; }
-  #experience .sec > .kicker { margin-top: 0; }
-  #experience .sec > .xp-r { grid-column: 1; grid-row: 3; margin-top: 14px; }
+  .flight #experience .sec { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; padding-top: 12px; }
+  .flight #experience .sec::after { display: none; }
+  .flight #experience .sec > .kicker { margin-top: 0; }
+  .flight #experience .sec > .xp-r { grid-column: 1; grid-row: 3; margin-top: 14px; }
   .flight .tabs { margin: 8px 0 10px; }
   .flight .year { font-size: 56px; }
   .flight .now .display { font-size: 18px; }
