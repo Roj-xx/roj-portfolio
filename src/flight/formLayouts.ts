@@ -1,10 +1,10 @@
 // Where each of the sigil's 24 parts sits in each Core form. Pure data, no three import (keeps it testable and out of the 3D chunk's way).
 import { SIGIL_SEGMENTS } from './sigilData'
 
-export type FormId = 'whole' | 'tome' | 'anvil' | 'xp' | 'trophy' | 'seal'
+export type FormId = 'whole' | 'tome' | 'anvil' | 'xp' | 'trophy' | 'envelope'
 
 /** The form each stop shows: hero, Origin, Projects, Experience, Honours, Contact. */
-export const FORM_OF: FormId[] = ['whole', 'tome', 'anvil', 'xp', 'trophy', 'seal']
+export const FORM_OF: FormId[] = ['whole', 'tome', 'anvil', 'xp', 'trophy', 'envelope']
 
 /** One part's transform, in sigil units (the mark spans about ±2). Every part's geometry is centred on itself, so p is its centre and r spins it in place. */
 export type PartPose = { p: [number, number, number]; r: [number, number, number]; s: [number, number, number] }
@@ -87,20 +87,31 @@ const anvil: PartPose[] = [
   ]),
 ]
 
-/** Wax seal: the cross pressed small in the middle (the stamped mark), the strokes laid tangent round it as a thick rim. Each stroke keeps its home's angular order, and slots are spaced by stroke length so the overlap is even all round. */
-const RIM = 1.75
-const seal: PartPose[] = (() => {
-  const out: PartPose[] = [pose([0, 0, -0.08], [0, 0, 0], [0.68, 0.68, 0.6])]
-  const order = SEG.map((s, k) => ({ k, th: Math.atan2(s.c[1], s.c[0]) })).sort((x, y) => x.th - y.th)
-  const total = SEG.reduce((n, s) => n + s.len + CAP, 0)
-  let cum = 0
-  for (const { k } of order) {
-    const L = SEG[k].len + CAP, th = order[0].th + (2 * Math.PI * (cum + L / 2)) / total
-    cum += L
-    out[k + 1] = pose([RIM * Math.cos(th), RIM * Math.sin(th), 0.05], [0, 0, wrap(th + Math.PI / 2 - SEG[k].ang)], [1, 1, 1.5])
-  }
-  return out
-})()
+/** Envelope: the outline as the axis-aligned strokes (a back panel behind for depth), the closed flap's V and the two bottom folds as chains of diagonals; the cross pressed small at the flap's tip as the wax seal. */
+const EW = 1.7, ET = 1.1, EB = -1.05, TIP: P2 = [0, -0.2] // half width, top, bottom, flap tip
+/** Slots along a → b, one per stroke length (scaled to fill it exactly). */
+const chain = (a: P2, b: P2, lens: number[], z = 0.06): Slot[] => {
+  const sum = lens.reduce((n, l) => n + l, 0)
+  let t = 0
+  return lens.map((l) => {
+    const p = (u: number): P2 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]
+    const s = { a: p(t / sum), b: p((t + l) / sum), z }
+    t += l
+    return s
+  })
+}
+const toward = (a: P2, b: P2, len: number): P2 => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); return [a[0] + ((b[0] - a[0]) * len) / d, a[1] + ((b[1] - a[1]) * len) / d] }
+const envelope: PartPose[] = [
+  pose([TIP[0], TIP[1], 0.14], [0, 0, 0], [0.3, 0.3, 0.6]),
+  ...deal([
+    { a: [-EW, ET], b: [0, ET] }, { a: [0, ET], b: [EW, ET] }, { a: [-EW, EB], b: [0, EB] }, { a: [0, EB], b: [EW, EB] }, // top, bottom
+    { a: [-EW, EB], b: [-EW, ET] }, { a: [EW, EB], b: [EW, ET] }, // sides
+    { a: [-EW + 0.15, ET - 0.05], b: [EW - 0.15, ET - 0.05], z: -0.35 }, { a: [-EW + 0.15, EB + 0.05], b: [EW - 0.15, EB + 0.05], z: -0.35 }, // back panel
+    { a: [-EW + 0.15, EB + 0.1], b: [-EW + 0.15, ET - 0.1], z: -0.35 }, { a: [EW - 0.15, EB + 0.1], b: [EW - 0.15, ET - 0.1], z: -0.35 },
+    ...chain([-EW, ET], TIP, [0.64, 0.64, 0.46, 0.28]), ...chain([EW, ET], TIP, [0.64, 0.64, 0.46, 0.28]), // flap
+    ...chain([-EW, EB], toward([-EW, EB], TIP, 1.12), [0.46, 0.66], 0.03), ...chain([EW, EB], toward([EW, EB], TIP, 1.08), [0.46, 0.32, 0.3], 0.03), // bottom folds
+  ]),
+]
 
 /** XP bar: the cross small above as the level badge; the 10 axis-aligned strokes as equal cells left to right (they stretch, so all match); the diagonals laid flat end to end as the frame. */
 const XP_Y = -0.45, XP_END = 1.7
@@ -139,7 +150,7 @@ const trophy: PartPose[] = [
   ]),
 ]
 
-const RAW: Record<FormId, PartPose[]> = { whole, tome, anvil, xp, trophy, seal }
+const RAW: Record<FormId, PartPose[]> = { whole, tome, anvil, xp, trophy, envelope }
 
 /** Per form, in route order. Each part's z turn is moved by half turns (the prism looks the same) to the nearest of the previous stop's, so no part spins past a quarter turn between stops. */
 export const LAYOUTS = {} as Record<FormId, PartPose[]>

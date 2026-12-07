@@ -5,7 +5,7 @@ import { blend, blendInto, litCells, newPose, poseAt, scatter, XP_SCROLL, xpFill
 import { CAM_GAP, PORTRAIT_BAND_TOP, PORTRAIT_CORE, STOPS } from '../../src/flight/route'
 import { makeSigil } from '../../src/flight/scene/sigil'
 
-const IDS: FormId[] = ['whole', 'tome', 'anvil', 'xp', 'trophy', 'seal']
+const IDS: FormId[] = ['whole', 'tome', 'anvil', 'xp', 'trophy', 'envelope']
 const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
 
 describe('form layouts', () => {
@@ -16,10 +16,10 @@ describe('form layouts', () => {
       LAYOUTS[id].forEach(({ p, r, s }) => [...p, ...r, ...s].forEach((v) => expect(Number.isFinite(v)).toBe(true)))
     }
   })
-  it('one form per stop: hero whole, Contact seal', () => {
+  it('one form per stop: hero whole, Contact envelope', () => {
     expect(FORM_OF).toHaveLength(STOPS.length)
     expect(FORM_OF[0]).toBe('whole')
-    expect(FORM_OF[STOPS.length - 1]).toBe('seal')
+    expect(FORM_OF[STOPS.length - 1]).toBe('envelope')
   })
   it('whole puts every part at its home in the sigil, unrotated, unit scale', () => {
     const parts = makeSigil()
@@ -32,8 +32,8 @@ describe('form layouts', () => {
       expect(w.s).toEqual([1, 1, 1])
     })
   })
-  it('seal moves the letters off their home (a different shape)', () => {
-    const moved = LAYOUTS.seal.slice(1).filter((q, k) => dist(q.p, LAYOUTS.whole[k + 1].p) > 0.2)
+  it('envelope moves the letters off their home (a different shape)', () => {
+    const moved = LAYOUTS.envelope.slice(1).filter((q, k) => dist(q.p, LAYOUTS.whole[k + 1].p) > 0.2)
     expect(moved.length).toBeGreaterThan(18)
   })
 
@@ -123,7 +123,7 @@ describe('form layouts', () => {
 })
 
 describe('form morph', () => {
-  const a = poseAt('whole', 5), b = poseAt('seal', 5)
+  const a = poseAt('whole', 5), b = poseAt('envelope', 5)
   it('blend is a at u=0 and b at u=1, no scatter at either end', () => {
     expect(blend(a, b, 0, 2, 5)).toEqual(a)
     expect(blend(a, b, 1, 2, 5)).toEqual(b)

@@ -145,7 +145,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     const gl = glow.current
     if (gl) {
       gl.position.copy(corePos).addScaledVector(shared.fwd, 0.5)
-      gl.scale.setScalar(fit * (5 + hero * 6 + fx.flash * 6 + fx.gold * 7 + breathe * hero) * (weightOf(fa, fb, m, 'seal') * 0.25 + 1))
+      gl.scale.setScalar(fit * (5 + hero * 6 + fx.flash * 6 + fx.gold * 7 + breathe * hero) * (weightOf(fa, fb, m, 'envelope') * 0.25 + 1))
       const gm = gl.material as SpriteMaterial
       gm.color.set(pal.edge).lerp(gold, Math.max(fx.gold, u.whole ? 0.7 : 0))
       gm.opacity = (0.25 + hero * 0.25 + fx.pulse * 0.2 + fx.gold * 0.4) * pal.glowOpacity
