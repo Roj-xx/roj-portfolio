@@ -22,6 +22,9 @@ export async function textContrast(page: Page, { scope = 'body', minOpacity = 0 
       if (!text || !el.closest(scope) || el.closest('[aria-hidden=true]:not([data-contrast]),.sr-only,script,style,noscript')) continue
       const cs = getComputedStyle(el)
       if (cs.visibility === 'hidden' || cs.display === 'none') continue
+      // A flip card's face turned away (backface-visibility: hidden, rotated past 90 deg with its parent) is not on screen.
+      const face = el.closest<HTMLElement>('.face')
+      if (face && getComputedStyle(face).backfaceVisibility === 'hidden' && new DOMMatrix(getComputedStyle(face.parentElement!).transform).multiply(new DOMMatrix(getComputedStyle(face).transform)).m33 < 0) continue
       let op = 1
       for (let e: Element | null = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity
       if (op < minOp) continue

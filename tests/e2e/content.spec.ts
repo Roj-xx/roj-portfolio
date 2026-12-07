@@ -17,9 +17,14 @@ test('contact links', async ({ page }) => {
   await page.goto('/')
   const c = content.contact
   const contact = page.locator('#contact')
-  await expect(contact.locator(`a[href="mailto:${c.email}"]`)).toHaveCount(1)
+  // The email is a copyable box (no mailto link), then phone (copy) and the profile links.
+  await expect(contact.locator('.addr')).toHaveText(c.email)
+  await expect(contact.getByRole('button', { name: 'Copy email' })).toHaveCount(1)
+  await expect(contact.getByRole('button', { name: /^Copy phone number/ })).toHaveCount(1)
   await expect(contact.locator(`a[href="${c.github}"]`)).toHaveCount(1)
   await expect(contact.locator(`a[href="${c.linkedin}"]`)).toHaveCount(1)
+  await expect(contact.locator(`a[href="${c.facebook}"]`)).toHaveCount(1)
+  await expect(contact.locator(`a[href="${c.discord}"]`)).toHaveCount(1)
   await expect(contact.locator('a[download]')).toHaveCount(c.resume ? 1 : 0)
 })
 
@@ -27,7 +32,7 @@ test('origin shows about, how I build and skills', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText(content.about)).toBeVisible()
   await expect(page.getByText(content.howIBuild)).toBeVisible()
-  await expect(page.getByText(content.skills[0].group)).toBeVisible()
+  await expect(page.getByText(content.skills[0].group, { exact: true })).toBeVisible()
 })
 
 test('Contact is short and still becomes current; /#contact stays Contact', async ({ page }) => {
