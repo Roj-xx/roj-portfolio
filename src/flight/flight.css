@@ -134,6 +134,8 @@
 .flight .chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .flight .chip { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 12px; }
 .flight .slide .btns { margin-top: 18px; }
+/* The forge Core's embers drift behind the text column: a soft plate under it keeps the text AA (the spec's vignette on the text side). */
+.flight .slide .txt { border-radius: 16px; background: color-mix(in srgb, var(--bg) 85%, transparent); box-shadow: 0 0 40px 24px color-mix(in srgb, var(--bg) 85%, transparent); }
 .flight .slide .txt > * { opacity: 0; translate: 0 14px; transition: opacity .5s, translate .5s; }
 .flight .slide.on .txt > * { opacity: 1; translate: 0 0; }
 .flight .slide.on .txt > :nth-child(2) { transition-delay: .08s } .flight .slide.on .txt > :nth-child(3) { transition-delay: .16s }
@@ -211,8 +213,8 @@
 .flight #honours .face { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; overflow: hidden;
   backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; background: var(--card); }
 .flight #honours .flip.big .front { border-color: color-mix(in srgb, var(--accent) 45%, var(--bg));
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--card)), var(--card) 60%); }
-.flight #honours .back { transform: rotateY(180deg); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); border-color: var(--accent); }
+  background: linear-gradient(315deg, color-mix(in srgb, var(--accent) 16%, var(--card)), var(--card) 60%); } /* tint from the far corner: the accent label top-left stays AA */
+.flight #honours .back { transform: rotateY(180deg); background: color-mix(in srgb, var(--accent) 5%, var(--bg)); border-color: var(--accent); } /* 5%: the accent issuer on it stays AA in daylight */
 .flight #honours .face .t { font-size: 12px; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; }
 .flight #honours .face .h { margin-top: 4px; font-size: 18px; line-height: 1.2; }
 .flight #honours .flip.big .h { font-size: clamp(20px, 2.1vw, 28px); }
@@ -347,7 +349,7 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
 .flight .rail { padding: 6px 10px; }
 .flight .navlabel { background: color-mix(in srgb, var(--bg) 95%, transparent); }
 /* Daylight: dark shards behind a pale plate darken it fast, so the plates are more solid. */
-[data-theme="light"] .flight .panel { --plate: 93%; }
+[data-theme="light"] .flight .panel { --plate: 97%; } /* accent kickers on light have little headroom (4.9:1): debris behind the 7% left them under AA */
 [data-theme="light"] .flight #log, [data-theme="light"] .flight #relics, [data-theme="light"] .flight .rail,
 [data-theme="light"] .flight .navlabel, [data-theme="light"] .flight .toast { background: var(--bg); }
 [data-theme="light"] .flight .navlabel.on, [data-theme="light"] .flight .navlabel:hover { background: var(--bg); }
