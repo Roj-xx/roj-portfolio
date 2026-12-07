@@ -25,7 +25,7 @@ export default function ProjectsPanel() {
               </div>
               <div className="txt">
                 <p className="kicker mono">{two(n + 1)} / {two(len)} · {p.status}</p>
-                <h3>{p.name}</h3>
+                <h2>{p.name}</h2>
                 <p className="short">{p.short}</p>
                 <p className="meta mono">{p.role} · {p.teamSize === 1 ? 'solo' : `team of ${p.teamSize}`} · {p.timeline}</p>
                 <ul className="chips">{p.stack.map((s) => <li key={s} className="chip mono">{s}</li>)}</ul>

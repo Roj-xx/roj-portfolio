@@ -88,8 +88,6 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
         >
           Skip to content
         </a>
-        {/* The page's one h1, outside the hero header (inert once the flight leaves it). The flat page's h1 is in chapters/Origin. */}
-        <h1 className="sr-only">{content.name}</h1>
         <header className="herowrap" data-off={stop !== 0} inert={stop !== 0}>
           <HeroCopy />
         </header>
@@ -97,6 +95,8 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
         <BeyondHint />
         <Rail />
         <main id="panels">
+          {/* The page's one h1: in main (axe: content inside a landmark), outside the hero header (inert once the flight leaves it). The flat page's h1 is in chapters/Origin. */}
+          <h1 className="sr-only">{content.name}</h1>
           <OriginPanel />
           <ProjectsPanel />
           <ExperiencePanel />

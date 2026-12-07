@@ -128,7 +128,7 @@
 .flight .slide .shot:hover img { scale: 1.06; }
 .flight .slide .shot .ph { width: 100%; height: 100%; display: grid; place-items: center; color: var(--muted); font-size: 13px;
   background: repeating-linear-gradient(135deg, transparent 0 10px, var(--line) 10px 11px); }
-.flight .slide h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(26px, 3.4vw, 44px); line-height: 1.05; margin: 8px 0; }
+.flight .slide h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(26px, 3.4vw, 44px); line-height: 1.05; margin: 8px 0; }
 .flight .slide .short { color: var(--muted); margin: 0 0 12px; }
 .flight .slide .meta { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
 .flight .chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -323,7 +323,7 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
   /* Shot on top, text below; trimmed so a slide and its bars fit the band (an overflowing band holds the wheel until its end). */
   .flight .slide { grid-template-columns: 1fr; gap: 10px; align-items: start; }
   .flight .slide .shot { aspect-ratio: 16 / 7; }
-  .flight .slide h3 { font-size: 22px; margin: 4px 0 6px; }
+  .flight .slide h2 { font-size: 22px; margin: 4px 0 6px; }
   .flight .slide .short { font-size: 15px; margin-bottom: 8px; }
   .flight .slide .meta { margin-bottom: 8px; }
   .flight .slide .btns { margin-top: 10px; }
