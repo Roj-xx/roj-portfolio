@@ -34,8 +34,14 @@ export default function HonoursPanel() {
     id = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(id)
   }, [here])
-  // A portrait band scrolls itself: each screen starts from its top.
-  useLayoutEffect(() => { const el = sec.current?.closest('.sec'); if (el) el.scrollTop = 0 }, [cur])
+  // A portrait band scrolls itself. Going down, a screen starts from its top; coming back up, from its foot, so it reads on the
+  // way. A focused card (Tab) keeps the top. shortcut: key 4 from Contact also lands at the foot; fix if it bothers anyone.
+  const prev = useRef(0)
+  useLayoutEffect(() => {
+    const el = sec.current?.closest('.sec'), pos = stop * 10 + cur
+    if (el) el.scrollTop = pos < prev.current && !el.contains(document.activeElement) ? el.scrollHeight : 0
+    prev.current = pos
+  }, [stop, cur])
   const n = (v: number) => Math.round(v * k)
   return (
     <Panel chapter={3} wide>
