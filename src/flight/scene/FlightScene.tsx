@@ -50,7 +50,7 @@ function Themed({ theme, lite }: { theme: Theme; lite: boolean }) {
       <ambientLight intensity={pal.ambient} />
       <directionalLight position={[5, 8, 6]} intensity={1.6} color={pal.sun} />
       <World pal={pal} lite={lite} />
-      <Debris count={lite ? 120 : 420} pal={pal} />
+      <Debris count={lite ? 60 : 210} pal={pal} />
       <Sparks pal={pal} />
       <Comet pal={pal} />
       <Core pal={pal} />

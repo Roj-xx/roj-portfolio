@@ -6,15 +6,6 @@ import { inkDraw, routePoints } from '../route'
 import { reducedMotion } from '../reveal'
 import { shared } from './Rig'
 
-// No 'scroll': hash and deep-link scroll restoration fires it at load without any visitor input.
-const INPUTS = ['keydown', 'wheel', 'touchmove', 'pointerdown'] as const
-/** Calls cb once on the first visitor input; returns the unsubscribe. */
-export function onFirstInput(cb: () => void, target: Window = window) {
-  const go = () => { cb(); off() }
-  const off = () => INPUTS.forEach((e) => target.removeEventListener(e, go, { capture: true }))
-  INPUTS.forEach((e) => target.addEventListener(e, go, { capture: true, passive: true }))
-  return off
-}
 const N = 240 // route samples
 const SIDES = 6 // tube cross-section
 const R0 = 0.02, R1 = 0.12 // radius at the hero, at the last stop
@@ -23,8 +14,8 @@ const DROP = 3 // the camera rides the route itself, so the line runs this far b
 /** Index count to draw for m inked points: whole segments (SIDES*6 indices each) only. */
 export const segIndices = (m: number, sides: number) => Math.max(0, m - 1) * sides * 6
 
-/** Fraction of the ink line to show: 0 until the first input (since < 0), then grows in over 900 ms; instant when still. */
-export const inkGate = (since: number, now: number, still: boolean) => (since < 0 ? 0 : still ? 1 : Math.min(1, (now - since) / 900))
+/** Fraction of the ink line to show at route position c: none at the hero, growing in on the way to Origin. */
+export const inkGate = (c: number) => Math.min(1, Math.max(0, (c - 0.1) / 0.4))
 
 /** A tube whose radius grows along the route: one ring of SIDES vertices per route point. */
 export function taperedTube(pts: Vector3[]) {
@@ -66,11 +57,8 @@ export default function InkRoute({ pal, lite }: { pal: WorldPalette; lite: boole
   }, [obj, pal.ink])
   useEffect(() => () => { obj.geometry.dispose(); (obj.material as MeshBasicMaterial).dispose() }, [obj])
   const still = useRef(reducedMotion())
-  // The line stays hidden at load and grows in after the visitor's first scroll, key or tap.
-  const since = useRef(-1)
-  useEffect(() => onFirstInput(() => { since.current = performance.now() }), [])
   useFrame(() => {
-    const k = inkGate(since.current, performance.now(), still.current)
+    const k = inkGate(shared.c)
     const m = Math.round((still.current ? N : inkDraw(shared.c + AHEAD, N)) * k)
     if (m === shown.current) return
     shown.current = m
