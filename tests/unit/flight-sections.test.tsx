@@ -5,7 +5,10 @@ import OriginPanel from '../../src/flight/panels/OriginPanel'
 import ProjectsPanel from '../../src/flight/panels/ProjectsPanel'
 import { goToStep } from '../../src/flight/scrollDriver'
 import { getUI, resetFlightUI, setUI } from '../../src/flight/store'
+import Flight from '../../src/flight/Flight'
+import FlatPage from '../../src/FlatPage'
 
+vi.mock('../../src/flight/scene/FlightScene', () => ({ default: () => null }))
 vi.mock('../../src/flight/scrollDriver', async (orig) => ({ ...(await orig<typeof import('../../src/flight/scrollDriver')>()), goToStep: vi.fn() }))
 
 // The section starts visibility:hidden (the scroll driver shows it), so accessible names compute empty: find buttons by label.
@@ -19,6 +22,8 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   document.body.style.overflow = ''
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 describe('flight sections', () => {
@@ -74,5 +79,22 @@ describe('flight sections', () => {
     act(() => setUI({ stop: 2, step: 0 }))
     act(() => document.querySelector<HTMLElement>('[data-card="3"]')!.focus())
     expect(goToStep).toHaveBeenCalledWith(2, 3)
+  })
+})
+
+describe('one h1 per page', () => {
+  const h1s = () => [...document.querySelectorAll('h1')].map((h) => h.textContent)
+  it('flight: a visually hidden "Roj", the hero line is not a heading', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} })) // reduced motion: no Lenis
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    render(<Flight tier="full" onReady={() => {}} onFail={() => {}} />)
+    expect(h1s()).toEqual([content.name])
+    expect(document.querySelector('h1')).toHaveClass('sr-only')
+  })
+  it('flat: only the Origin chapter "Roj"', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
+    vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} })
+    render(<FlatPage />)
+    expect(h1s()).toEqual([content.name])
   })
 })

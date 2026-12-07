@@ -12,9 +12,9 @@ export default function HeroCopy() {
         <p data-hero="kicker" className="hero-fade pointer-events-auto w-fit font-mono text-xs uppercase tracking-widest text-[var(--accent)]">
           {HERO_TEXT.kicker}
         </p>
-        <h1 data-hero="title" className="hero-rise pointer-events-auto mt-2.5 w-fit font-display text-[clamp(34px,min(6vw,8vh),76px)] leading-none [text-wrap:wrap]!">
+        <p data-hero="title" className="hero-rise pointer-events-auto mt-2.5 w-fit font-display text-[clamp(34px,min(6vw,8vh),76px)] leading-none">
           {HERO_TEXT.title}
-        </h1>
+        </p>
         <p data-hero="hint" className="hero-fade hero-fade-2 pointer-events-auto mt-3.5 w-fit font-mono text-sm tracking-wide text-[var(--muted)]">
           {HERO_TEXT.hint}
         </p>

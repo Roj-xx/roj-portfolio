@@ -21,6 +21,7 @@ import ProjectsPanel from './panels/ProjectsPanel'
 import { goToStop, initFlightScroll, lockScroll, SEGS } from './scrollDriver'
 import { totalScreens } from './scrollMap'
 import { getUI, panelEls, setUI, useFlightUI } from './store'
+import { content } from '../content'
 
 /** Where the 3D Core sits at the hero (centred), so the loading silhouette hands over without a jump. */
 const heroCore = (w: number, h: number) => ({ x: w / 2, y: h * 0.51, r: Math.min(h * 0.2, w * 0.18) })
@@ -87,6 +88,8 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
         >
           Skip to content
         </a>
+        {/* The page's one h1, outside the hero header (inert once the flight leaves it). The flat page's h1 is in chapters/Origin. */}
+        <h1 className="sr-only">{content.name}</h1>
         <header className="herowrap" data-off={stop !== 0} inert={stop !== 0}>
           <HeroCopy />
         </header>
