@@ -25,7 +25,7 @@ describe('flight sections', () => {
   it('Origin shows the six tech tiles and the line', () => {
     const { container } = render(<OriginPanel />)
     const tiles = [...container.querySelectorAll('.tile')]
-    expect(tiles.map((t) => t.textContent)).toEqual(content.origin.tech)
+    expect(tiles.map((t) => t.textContent)).toEqual(['React', 'TypeScript', 'Node.js', 'Flutter', 'Firebase', 'Unity'])
     expect(tiles.every((t) => t.tagName !== 'BUTTON' && t.querySelector('svg'))).toBe(true)
     expect(screen.getByText(content.origin.line)).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, hidden: true })).toHaveTextContent(/^I build/)
@@ -37,8 +37,8 @@ describe('flight sections', () => {
     const s = slides()
     expect(s).toHaveLength(content.projects.length)
     expect(s[3]).toHaveClass('on')
-    s.forEach((el, i) => { if (i !== 3) expect(el).toHaveAttribute('aria-hidden', 'true') })
-    expect(s[3]).not.toHaveAttribute('aria-hidden', 'true')
+    // Not aria-hidden: the other slides hold focusable controls (Tab into one scrolls to it).
+    s.forEach((el, i) => { if (i !== 3) expect(el).not.toHaveClass('on'); expect(el).not.toHaveAttribute('aria-hidden') })
     expect(s[3]).toHaveTextContent(`04 / 0${content.projects.length} · ${content.projects[3].status}`)
   })
 

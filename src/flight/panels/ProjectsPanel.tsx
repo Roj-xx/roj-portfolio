@@ -18,7 +18,7 @@ export default function ProjectsPanel() {
       <div className="car">
         <div className="track" style={{ translate: `${-cur * 100}% 0` }}>
           {P.map((p, n) => (
-            <article key={p.id} className={n === cur ? 'slide on' : 'slide'} aria-hidden={n !== cur}
+            <article key={p.id} className={n === cur ? 'slide on' : 'slide'}
               onFocus={() => { if (getUI().step !== n) goToStep(2, n) }}>
               <div className="shot">
                 {p.images[0] ? <img src={p.images[0]} alt={`${p.name} screenshot`} loading="lazy" /> : <div className="ph mono">no site yet</div>}

@@ -25,7 +25,7 @@ export default function OriginPanel() {
       </h2>
       <p className="origin-line rv">{line}</p>
       <ul className="tech rv">
-        {tech.map((t) => <li key={t} className="tile"><TechIcon name={t} /><span className="mono">{t}</span></li>)}
+        {tech.map((t) => <li key={t} className="tile"><TechIcon name={t} /><span className="mono">{t.replace(' Firestore', '')}</span></li>)}
       </ul>
     </Panel>
   )
