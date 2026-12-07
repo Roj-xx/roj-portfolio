@@ -233,13 +233,15 @@
   .flight #honours .stats { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
   .flight #honours .stat { padding: 8px 12px; }
   .flight #honours .wins { grid-template-columns: 1fr; gap: 8px; }
-  .flight #honours .flip, .flight #honours .flip.big { grid-column: auto; height: 96px; }
+  .flight #honours .flip, .flight #honours .flip.big { grid-column: auto; }
   .flight #honours .face { padding: 10px 14px; }
   .flight #honours .flip.big .h { font-size: 19px; }
   .flight #honours .face .h { font-size: 16px; }
   .flight #honours h3 { font-size: 22px; margin-top: 10px; }
   .flight #honours .certs { columns: 1; padding: 10px 14px 10px 32px; }
 }
+/* Fixed height only for the flipping card: under reduced motion it grows to hold the back text below the front. */
+@media (max-aspect-ratio: 4/5) and (prefers-reduced-motion: no-preference) { .flight #honours .flip, .flight #honours .flip.big { height: 96px; } }
 @media (prefers-reduced-motion: reduce) {
   .flight .swap > span, .flight .year span { animation: none; }
   .flight .tile, .flight .track, .flight .slide .txt > *, .flight .slide .shot img, .flight .xp-r ol, .flight .xp-r .role { transition: none; }
