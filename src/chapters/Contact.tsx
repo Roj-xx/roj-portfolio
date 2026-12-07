@@ -1,5 +1,6 @@
 import { content } from '../content'
 import Heading from './Heading'
+import ContactLinks from '../components/ContactLinks'
 
 const link =
   'inline-flex min-h-11 items-center border-b border-[var(--line)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]'
@@ -10,12 +11,8 @@ export default function Contact() {
     <>
       <Heading numeral="V" title="Contact" />
       <p className="max-w-xl text-lg">{c.blurb}</p>
-      <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-2 font-mono text-sm">
-        <li><a className={link} href={`mailto:${c.email}`}>{c.email}</a></li>
-        <li><a className={link} href={c.github}>GitHub</a></li>
-        <li><a className={link} href={c.linkedin}>LinkedIn</a></li>
-        {c.resume && <li><a className={link} href={c.resume} download>Download resume</a></li>}
-      </ul>
+      <div className="mt-6"><ContactLinks /></div>
+      {c.resume && <p className="mt-4 font-mono text-sm"><a className={link} href={c.resume} download>Download resume</a></p>}
     </>
   )
 }

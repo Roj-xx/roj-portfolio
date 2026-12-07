@@ -188,6 +188,11 @@
    the step-0 cards stay focusable, and focusing one goes back to step 0). Clip, not hidden, so focus never scrolls the box. */
 .flight #honours { --card: color-mix(in srgb, var(--fg) 4%, var(--bg)); }
 .flight #honours h2.display { margin: 8px 0 14px; }
+/* Contact: text on the left; the Signature sits in the right half under the Core (envelope), in screen space like the Core. */
+.flight #contact h2.display { line-height: 1.05; }
+.flight #contact .contact-links { margin-top: 28px; }
+.flight #contact .signature { position: absolute; left: 76%; bottom: 7%; translate: -50% 0; margin: 0; }
+.flight #contact .signature svg { width: 110px; height: 110px; }
 .flight #honours .hon { display: grid; overflow: clip; position: relative; }
 .flight #honours .scr { grid-area: 1 / 1; transition: translate .7s cubic-bezier(.65,0,.35,1), opacity .5s; }
 .flight #honours .hon.at1 .scr:first-child { translate: 0 -100%; opacity: 0; pointer-events: none; }
@@ -308,6 +313,7 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
   .flight h1.display { font-size: 60px; margin: 10px 0 24px; }
   .flight h2.display { font-size: 38px; margin: 8px 0 14px; }
   .flight .lead { font-size: 20px; margin-top: 12px; }
+  .flight #contact .signature { position: static; translate: none; margin: 28px 0 8px; }
   .flight .btns { gap: 8px; margin-top: 18px; }
   .flight .tl li { padding-bottom: 8px; }
   .flight #origin .sec > .tech { position: static; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 24px; }
