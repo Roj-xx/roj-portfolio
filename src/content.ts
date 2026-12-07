@@ -10,9 +10,13 @@ export type Project = {
   outcome: string
   links: { repo?: string; demo?: string }
   images: string[]
+  /** Kicker label on the project slide. */
+  status: string
+  /** The slide's shorter line; oneLiner stays for the inspect sheet and the flat page. */
+  short: string
 }
-export type ExperienceItem = { role: string; org: string; dates: string; summary: string }
-export type Honour = { title: string; issuer: string; year: string; note: string }
+export type ExperienceItem = { role: string; org: string; dates: string; summary: string; kind: 'work' | 'lead' }
+export type Honour = { title: string; issuer: string; year: string; note: string; card?: 'big' | 'small'; label?: string }
 export type BeyondCategory = { heading: string; items: string[] }
 export type Content = {
   name: 'Roj'
@@ -20,6 +24,7 @@ export type Content = {
   headline: string
   about: string
   howIBuild: string
+  origin: { words: string[]; line: string; tech: string[] }
   skills: { group: string; items: string[] }[]
   projects: Project[]
   experience: ExperienceItem[]
@@ -27,10 +32,21 @@ export type Content = {
   beyond: Record<'volunteering' | 'music' | 'games' | 'sports' | 'stories', BeyondCategory>
   story: { name: string; log: string }[]
   relics: [string, string, string, string]
-  contact: { blurb: string; email: string; github: string; linkedin: string; resume: string }
+  contact: { blurb: string; email: string; github: string; linkedin: string; resume: string; phone: string; facebook: string; discord: string }
 }
 
-const honour = (title: string, issuer: string, year = '', note = ''): Honour => ({ title, issuer, year, note })
+const honour = (title: string, issuer: string, year = '', note = '', card?: Honour['card'], label?: string): Honour => ({ title, issuer, year, note, card, label })
+
+const CERTS = 'Trainings & certifications'
+
+/** Hall counts, computed from content rather than hard-coded. */
+export function honourStats(h: Honour[]): { champs: number; awards: number; certs: number } {
+  return {
+    champs: h.filter((x) => x.title.startsWith('Champion')).length,
+    awards: h.filter((x) => x.title !== CERTS).length,
+    certs: h.find((x) => x.title === CERTS)?.note.split('; ').length ?? 0,
+  }
+}
 
 // Copy from Roj's CV. Anything containing TBD blocks `npm run build`.
 export const content: Content = {
@@ -41,6 +57,11 @@ export const content: Content = {
     "I'm Roj, a developer who usually ends up as the main programmer on my team. I handle the functionality and the technical side, lead the project, and keep it moving until it's done. Outside of code I play Dota 2 and Roblox with friends, and I enjoy Souls-like and story RPGs.",
   howIBuild:
     'I build with AI assistance, and I know my programming fundamentals. I can explain every line that ships, and I check what the AI writes before it goes in.',
+  origin: {
+    words: ['web apps.', 'games.', 'tools.', 'backends.'],
+    line: 'Lead programmer. I get projects shipped.',
+    tech: ['React', 'TypeScript', 'Node.js', 'Flutter', 'Firebase Firestore', 'Unity'],
+  },
   skills: [
     {
       group: 'Software Development',
@@ -77,6 +98,8 @@ export const content: Content = {
       outcome: 'Beta, live',
       links: { demo: 'https://vella-savinglives.com' },
       images: ['/projects/vella.jpg'],
+      status: 'Beta, live',
+      short: 'A blood donation platform that connects donors with hospitals and communities.',
     },
     {
       id: 'myth-mayhem',
@@ -90,6 +113,8 @@ export const content: Content = {
       outcome: 'Game development competition entry',
       links: { demo: 'https://mythmayhem.vercel.app' },
       images: ['/projects/myth-mayhem.jpg'],
+      status: 'Competition entry',
+      short: 'A 1v1 card battler built on Philippine mythology.',
     },
     {
       id: 'kalinga',
@@ -104,6 +129,8 @@ export const content: Content = {
       outcome: 'Hackathon entry',
       links: { demo: 'https://kalinga-pwa.vercel.app' },
       images: ['/projects/kalinga.jpg'],
+      status: 'Hackathon entry',
+      short: 'Private, judgment-free help finding STI testing near you.',
     },
     {
       id: 'agap',
@@ -117,6 +144,8 @@ export const content: Content = {
       outcome: 'Disaster resilience innovation competition entry, in development',
       links: {},
       images: [],
+      status: 'In development',
+      short: 'Disaster alerts that still work when the internet is down.',
     },
     {
       id: 'joprol',
@@ -130,10 +159,13 @@ export const content: Content = {
       outcome: 'Commissioned, live',
       links: { demo: 'https://joprol-tapsilogan.vercel.app' },
       images: ['/projects/joprol.jpg'],
+      status: 'Commissioned, live',
+      short: 'A website for a local silog restaurant, built and deployed solo.',
     },
   ],
   experience: [
     {
+      kind: 'work',
       role: 'Freelance Generalist',
       org: 'Self Employed',
       dates: '2024 – Present',
@@ -141,24 +173,28 @@ export const content: Content = {
         'Website development, document preparation, event production assistance, voice-over recording and digital media support for individual clients and organizations.',
     },
     {
+      kind: 'work',
       role: 'Remote Sales Representative',
       org: 'Remote Enterprise',
       dates: '2023 – 2024',
       summary: 'Managed customer inquiries, presented products, handled online sales communications and coordinated client follow-ups using Notion and Discord.',
     },
     {
+      kind: 'work',
       role: 'Student Assistant',
       org: 'Marinduque State University, College of Business and Accountancy',
       dates: '2022 – 2023',
       summary: 'Document processing, records management, data encoding, report preparation, student assistance and inter-office coordination.',
     },
     {
+      kind: 'work',
       role: 'Logistics Assistant',
       org: 'Enterprise Operations',
       dates: '2022 – 2023',
       summary: 'Coordinated material deliveries with truck drivers and clients, monitored logistics, and assisted with delivery scheduling and order fulfillment.',
     },
     {
+      kind: 'lead',
       role: 'Technical Leadership',
       org: 'Software Development Projects',
       dates: '2023 – Present',
@@ -166,12 +202,14 @@ export const content: Content = {
         'Lead Programmer, Backend Developer and Technical Lead across multiple software projects: system architecture, technical decisions, task delegation and implementation.',
     },
     {
+      kind: 'lead',
       role: 'Auxiliary Chancellor',
       org: 'Alpha Phi Omega, Pi Gamma Chapter (Marinduque State University)',
       dates: '2026 – Present',
       summary: 'Supports chapter leadership and operations, including member coordination, activity planning and chapter initiatives.',
     },
     {
+      kind: 'lead',
       role: 'Commissioner',
       org: 'Marinduque State University, Commission on Student Elections',
       dates: 'September 2026',
@@ -179,18 +217,21 @@ export const content: Content = {
         "Worked with the university's ICT Unit on election system functionality, testing and technical issues, and helped plan university-wide student elections.",
     },
     {
+      kind: 'lead',
       role: 'President',
       org: 'Marinduque State University Student Volunteers',
       dates: '2023 – 2026',
       summary: 'Led operations, coordinated volunteer activities, managed members and committees, and organized initiatives with university stakeholders.',
     },
     {
+      kind: 'lead',
       role: 'Section Chair for Collegiate Fraternity',
       org: 'Alpha Phi Omega Philippines Inc., Section 1, Marinduque',
       dates: '2022 – 2024',
       summary: 'Coordinated collegiate chapter activities and initiatives with chapters and alumni associations across the section.',
     },
     {
+      kind: 'lead',
       role: 'Council Scout Representative',
       org: 'Boy Scouts of the Philippines, Marinduque Council',
       dates: '2019 – 2020',
@@ -199,14 +240,14 @@ export const content: Content = {
     },
   ],
   honours: [
-    honour('Top 12 Finalist, Philippine Startup Week', 'National Flash Pitching for SIW 2027 Indonesia', '', 'Out of 75+ startups.'),
-    honour('Startup Exhibitor, Team VELLA', 'Philippine Startup Week, Quezon City', '2026'),
-    honour('Champion, HANDA MIMAROPA Resilience Innovation Challenge', 'DOST, RSTW 2026', '2026'),
-    honour('Champion, Provincial Pitching Competition', 'DOST'),
-    honour('Champion, Hackathon', 'Marinduque Innovation Fest', '2026'),
-    honour('Champion, Level Up 3.0 E-Sports Game Development Challenge', 'Regional Qualifiers'),
-    honour('2nd Runner-Up, Base Hackathon', 'Game Development'),
-    honour("Dean's Lister", 'Marinduque State University'),
+    honour('Top 12 Finalist, Philippine Startup Week', 'National Flash Pitching for SIW 2027 Indonesia', '', 'Out of 75+ startups.', 'small', 'Finalist'),
+    honour('Startup Exhibitor, Team VELLA', 'Philippine Startup Week, Quezon City', '2026', '', 'small', 'Exhibitor · 2026'),
+    honour('Champion, HANDA MIMAROPA Resilience Innovation Challenge', 'DOST, RSTW 2026', '2026', '', 'big', 'Champion · 2026'),
+    honour('Champion, Provincial Pitching Competition', 'DOST', '', '', 'big', 'Champion'),
+    honour('Champion, Hackathon', 'Marinduque Innovation Fest', '2026', '', 'big', 'Champion · 2026'),
+    honour('Champion, Level Up 3.0 E-Sports Game Development Challenge', 'Regional Qualifiers', '', '', 'big', 'Champion'),
+    honour('2nd Runner-Up, Base Hackathon', 'Game Development', '', '', 'small', '2nd Runner-up'),
+    honour("Dean's Lister", 'Marinduque State University', '', '', 'small', 'Academic'),
     honour('Outstanding Student Volunteer', 'Marinduque State College', '2022'),
     honour('Top 3, National Board of Review for Eagle Scouts', 'BSP, Marinduque Council', '2019'),
     honour('Eagle Scout Awardee', 'Boy Scouts of the Philippines'),
@@ -214,7 +255,7 @@ export const content: Content = {
       'Trainings & certifications',
       '14 programmes',
       '2023 – 2026',
-      "Google IT Support Professional Certificate (Coursera); Introduction to Cybersecurity and Operating Systems Basics (Cisco); Introduction to Java and Java Intermediate (SoloLearn); Team1 Philippines University Connect (Avalanche); Base Hackathon (Base Philippines); Blockchain and AI for Web3 and Blockchain Innovation Seminar (Cryptita Plays); Online Global Cultural Exchange (ASEAN); ASEAN Digital Literacy Programme and PNPKI data security (DICT); OGPinas National Advocacy Campaign (DBM); 1st MSC Student Leader's Summit.",
+      "Google IT Support Professional Certificate (Coursera); Introduction to Cybersecurity (Cisco); Operating Systems Basics (Cisco); Introduction to Java (SoloLearn); Java Intermediate (SoloLearn); Team1 Philippines University Connect (Avalanche); Base Hackathon (Base Philippines); Blockchain and AI for Web3 (Cryptita Plays); Blockchain Innovation Seminar (Cryptita Plays); Online Global Cultural Exchange (ASEAN); ASEAN Digital Literacy Programme (DICT); PNPKI data security (DICT); OGPinas National Advocacy Campaign (DBM); 1st MSC Student Leader's Summit.",
     ),
   ],
   beyond: {
@@ -247,5 +288,8 @@ export const content: Content = {
     github: 'https://github.com/Roj-xx',
     linkedin: 'https://www.linkedin.com/in/rojlaguna/',
     resume: '', // no public PDF yet; empty hides every Resume link
+    phone: '+639955436453',
+    facebook: 'https://www.facebook.com/roojjj.xx',
+    discord: 'https://discord.com/users/889526388477005924',
   },
 }

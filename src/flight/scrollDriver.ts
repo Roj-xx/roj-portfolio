@@ -8,8 +8,9 @@ import { getUI, panelEls, scroll, setUI } from './store'
 
 // Mirrors route.ts LAST (stop 0 plus one per chapter); kept local so this DOM layer never pulls three.js into the entry chunk. A unit test pins it to STOPS.
 export const LAST = CHAPTERS.length
-/** Steps held at each chapter stop. Experience's 6 is a stand-in: Task 4 derives it from the roles' kind. */
-export const STEPS: number[] = [1, content.projects.length, 6, 2, 1]
+const roles = (k: 'work' | 'lead') => content.experience.filter((e) => e.kind === k).length
+/** Steps held at each chapter stop. Experience steps through its longer column, work or lead. */
+export const STEPS: number[] = [1, content.projects.length, Math.max(roles('work'), roles('lead')), 2, 1]
 export const SEGS = buildSegments(STEPS)
 let lenis: Lenis | null = null
 /** A stop flight's destination progress until it lands or the user scrolls; a resize keeps it. */

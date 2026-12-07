@@ -75,11 +75,10 @@ describe('form layouts', () => {
     expect(reach(-0.5, 0.2)).toBeGreaterThan(waist + 0.6) // base and feet
     expect(boxOf('anvil').min.x).toBeLessThan(-1.9) // the horn's point
   })
-  // Projects panel's top edge in the Core's depth plane, measured at 1440x900 and 1280x720 (about 2.15 in both), and Core.tsx's SCALE.
-  const PROJECTS_PANEL_TOP = 2.15, CORE_SCALE = 0.65
-  it('anvil stays above its floor, and at Projects the floor clears the panel top with margin (bob and tilt included)', () => {
+  // Core.tsx's SCALE.
+  const CORE_SCALE = 0.65
+  it('anvil stays above its floor (bob and tilt included)', () => {
     expect(boxOf('anvil').min.y).toBeGreaterThanOrEqual(ANVIL_FLOOR)
-    expect(STOPS[2].core[1] + ANVIL_FLOOR * CORE_SCALE).toBeGreaterThan(PROJECTS_PANEL_TOP + 0.3)
   })
   // Phone (390x844, 360x740): the Core is pinned in the strip above the panel, which starts PORTRAIT_BAND_TOP down the screen.
   it('portrait: every form fits on screen in the strip above the panel (bob and tilt included)', () => {

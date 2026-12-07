@@ -14,6 +14,12 @@ export function findMissingFiles(c: Content, exists: (publicPath: string) => boo
   return [c.contact.resume, ...c.projects.flatMap((p) => p.images)].filter((p) => p && !exists(p))
 }
 
+/** `origin.tech.N` paths whose name is not in the Tech skills group. */
+export function findUnknownOriginTech(c: Content): string[] {
+  const tech = c.skills.find((g) => g.group === 'Tech')?.items ?? []
+  return c.origin.tech.flatMap((t, i) => (tech.includes(t) ? [] : [`origin.tech.${i}`]))
+}
+
 /** `projects.N.stack.M` paths whose value is not listed in any skills[].items (case-insensitive). */
 export function findUnknownStack(c: Content): string[] {
   const known = new Set(c.skills.flatMap((g) => g.items.map((s) => s.toLowerCase())))

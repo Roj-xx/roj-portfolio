@@ -26,7 +26,10 @@ function Harness() {
 }
 
 beforeEach(() => resetFlightUI())
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 describe('flight panels', () => {
   it('only the current stop panel is not inert', () => {
@@ -100,7 +103,6 @@ describe('flight panels', () => {
     applySections()
     expect(panelEls[2]!.style.getPropertyValue('--v')).toBe('0.3')
     expect(panelEls[2]!.style.getPropertyValue('--rv')).toBe('1')
-    vi.unstubAllGlobals()
   })
 
   it('no skill filter; a role button toggles its detail', () => {

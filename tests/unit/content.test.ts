@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { content } from '../../src/content'
-import { findMissingFiles, findPlaceholders, findUnknownStack } from '../../src/content.check'
+import { content, honourStats } from '../../src/content'
+import { findMissingFiles, findPlaceholders, findUnknownOriginTech, findUnknownStack } from '../../src/content.check'
 
 describe('findPlaceholders', () => {
   it('returns dotted paths of strings containing TBD', () => {
@@ -58,5 +58,29 @@ describe('story', () => {
   })
   it('has four relics', () => {
     expect(content.relics).toEqual(['Grit', 'Craft', 'Trust', 'Resolve'])
+  })
+})
+
+describe('full-page section content', () => {
+  it('computes honour stats from content', () => {
+    expect(honourStats(content.honours)).toEqual({ champs: 4, awards: 11, certs: 14 })
+  })
+  it('has 4 work and 6 lead roles', () => {
+    expect(content.experience.filter((e) => e.kind === 'work')).toHaveLength(4)
+    expect(content.experience.filter((e) => e.kind === 'lead')).toHaveLength(6)
+  })
+  it('gives every project a status and a short line', () => {
+    for (const p of content.projects) {
+      expect(p.status).toBeTruthy()
+      expect(p.short).toBeTruthy()
+    }
+  })
+  it('marks 4 big and 4 small honour cards', () => {
+    expect(content.honours.filter((h) => h.card === 'big')).toHaveLength(4)
+    expect(content.honours.filter((h) => h.card === 'small')).toHaveLength(4)
+  })
+  it('lists every origin tech in the Tech skills group', () => {
+    expect(findUnknownOriginTech(content)).toEqual([])
+    expect(findUnknownOriginTech({ ...content, origin: { ...content.origin, tech: ['Cobol'] } })).toEqual(['origin.tech.0'])
   })
 })

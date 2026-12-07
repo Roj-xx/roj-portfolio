@@ -19,6 +19,8 @@ const project: Project = {
   outcome: 'Shipped',
   links: { repo: 'https://example.com/repo', demo: 'https://example.com/demo' },
   images: [],
+  status: 'Live',
+  short: 'x',
 }
 
 afterEach(cleanup)
