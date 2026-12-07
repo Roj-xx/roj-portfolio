@@ -24,7 +24,8 @@ describe('BeyondLayer', () => {
     fireEvent.click(screen.getByText('opener'))
     const d = screen.getByRole('dialog', { name: 'Beyond the office' })
     expect(d).toHaveAttribute('aria-modal', 'true')
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Volunteering', 'Music', 'Games', 'Sports', 'Stories'])
+    expect(screen.getByText('Off the clock')).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.querySelector('.name')!.textContent)).toEqual(['Volunteering', 'Music', 'Games', 'Sports', 'Stories'])
     expect(document.body.style.overflow).toBe('hidden')
     expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
   })
@@ -54,12 +55,34 @@ describe('BeyondLayer', () => {
     render(<Page />)
     act(() => openBeyond())
     const close = screen.getByRole('button', { name: 'Close' })
-    const last = screen.getByRole('link') // the Spotify link is the last focusable
+    const last = screen.getByRole('button', { name: /Stories/ }) // the last panel button; Stories has no link
     last.focus()
     fireEvent.keyDown(last, { key: 'Tab' })
     expect(close).toHaveFocus()
     fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
     expect(last).toHaveFocus()
+  })
+
+  it('Volunteering starts open; focusing Music opens it', () => {
+    render(<Page />)
+    act(() => openBeyond())
+    const vol = screen.getByRole('button', { name: /Volunteering/ })
+    const music = screen.getByRole('button', { name: /Music/ })
+    expect(vol).toHaveAttribute('aria-expanded', 'true')
+    expect(music).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.focus(music)
+    expect(music).toHaveAttribute('aria-expanded', 'true')
+    expect(vol).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('the Spotify item is a My Spotify link', () => {
+    render(<Page />)
+    act(() => openBeyond())
+    expect(screen.queryByRole('link')).toBeNull() // Music's list is hidden while Volunteering is open
+    fireEvent.click(screen.getByRole('button', { name: /Music/ }))
+    const a = screen.getByRole('link', { name: 'My Spotify ↗' })
+    expect(a).toHaveAttribute('href', 'https://open.spotify.com/user/31nnrymbxijy726lbnvr7zfyht2a')
+    expect(a).toHaveClass('pill')
   })
 
   it('with no focusable opener (Core click, typed roj) focus is not thrown to the end of the page', () => {

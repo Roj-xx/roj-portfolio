@@ -83,25 +83,51 @@ h3 {
   text-wrap: balance;
 }
 
-/* "Beyond the office" layer (flight and flat page). Cards rise in one after another; reduced motion shows them at rest. */
+/* "Beyond the office" layer (flight and flat page): five panels in a row; the one you point at, tap or focus opens wide (beyond-v1 option A). */
 .beyond-layer { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px;
   background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(6px); }
-.beyond { width: min(980px, 100%); max-height: 100%; display: flex; flex-direction: column; box-sizing: border-box;
+.beyond { width: min(1080px, 100%); max-height: 100%; display: flex; flex-direction: column; box-sizing: border-box;
   border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); }
-.beyond header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px 14px; border-bottom: 1px solid var(--line); }
-.beyond h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(26px, 5vw, 38px); line-height: 1.1; }
+.beyond header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 22px 14px; }
+.beyond .kick { margin: 0 0 6px; font-size: 12px; letter-spacing: .15em; text-transform: uppercase; color: var(--accent); }
+.beyond h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 4.4vw, 52px); line-height: 1.05; }
 .beyond header button { min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--muted); font-size: 12px; cursor: pointer; }
 .beyond header button:hover { color: var(--fg); border-color: var(--accent); }
-.beyond button:focus-visible, .beyond-grid:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.beyond-grid { overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; padding: 20px 22px 22px; }
-.beyond-card { --i: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--accent) 6%, transparent);
-  animation: beyond-in .6s calc(var(--i) * 90ms) cubic-bezier(.22, 1, .36, 1) both; }
-.beyond-card:nth-child(even) { --tilt: -5deg; }
-.beyond-card h3 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 400; font-size: 22px; color: var(--accent); }
-.beyond-card ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.5; color: var(--fg); }
-@keyframes beyond-in { from { opacity: 0; translate: 0 36px; rotate: var(--tilt, 5deg); } }
-@media (prefers-reduced-motion: reduce) { .beyond-card { animation: none; } }
-@media (max-width: 600px) { .beyond-layer { padding: 10px; } .beyond header { padding: 14px 16px 10px; } .beyond-grid { padding: 14px 16px 18px; grid-template-columns: 1fr; } }
+.beyond button:focus-visible, .beyond a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.beyond .acc { display: flex; gap: 12px; height: min(440px, 62vh); padding: 8px 22px 22px; }
+.beyond .pan { flex: 1; min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  background: color-mix(in srgb, var(--fg) 4%, var(--bg)); transition: flex-grow .55s cubic-bezier(.65, 0, .35, 1), border-color .3s, background .3s; }
+.beyond .pan.on { flex-grow: 3.4; min-width: 280px; overflow-y: auto; overscroll-behavior: contain; border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--fg) 4%, var(--bg)) 55%); }
+.beyond .pan h3 { flex: 1; display: flex; margin: 0; font: inherit; }
+.beyond .pan.on h3 { flex: 1 0 auto; }
+.beyond .pan h3 button { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 20px 18px 14px; border: 0; border-radius: 12px;
+  background: none; color: var(--fg); text-align: start; cursor: pointer; }
+.beyond .pan.on h3 button { cursor: default; }
+.beyond .pan svg { width: 28px; height: 28px; flex: none; color: var(--accent); }
+.beyond .pan .name { margin-top: auto; font-family: var(--font-display); font-weight: 400; font-size: 22px; line-height: 1.1; white-space: nowrap; }
+.beyond .pan.on .name { font-size: clamp(24px, 2.6vw, 34px); }
+.beyond .pan .n { font-size: 12px; color: var(--muted); }
+.beyond .pan:not(.on) .name { writing-mode: vertical-rl; rotate: 180deg; }
+.beyond .pan:not(.on) .n { display: none; }
+.beyond .pan ul { list-style: none; margin: 0; padding: 0 18px 18px; }
+.beyond .pan li { padding: 7px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; color: var(--fg); }
+.beyond .pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px;
+  font-size: 13px; color: var(--fg); text-decoration: none; transition: border-color .2s, color .2s; }
+.beyond .pill:hover { border-color: var(--accent); color: var(--accent); }
+.beyond .pill svg { width: 16px; height: 16px; }
+/* Portrait: the panels stack, names stay upright, and the open one expands downward. */
+@media (max-aspect-ratio: 4/5) {
+  .beyond .acc { flex-direction: column; height: auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .beyond .pan, .beyond .pan.on { flex: none; min-width: 0; overflow: visible; }
+  .beyond .pan.on h3 { flex: none; }
+  .beyond .pan h3 button { flex-direction: row; align-items: center; gap: 12px; min-height: 56px; padding: 10px 16px; }
+  .beyond .pan:not(.on) .name { writing-mode: horizontal-tb; rotate: none; }
+  .beyond .pan .name, .beyond .pan.on .name { margin-top: 0; font-size: 22px; }
+  .beyond .pan .n { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .beyond .pan, .beyond .pill { transition: none; } }
+@media (max-width: 600px) { .beyond-layer { padding: 10px; } .beyond header { padding: 14px 16px 10px; } .beyond .acc { padding: 6px 16px 18px; } }
 
 /* Contact links (flight and flat page): email box with copy, then round icons with tooltips below. --ok is the copied green. */
 .contact-links { --ok: #2f5d3a; --ok-fg: #e6f5e9; --ok-line: #4f9a62; }
