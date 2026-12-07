@@ -1,12 +1,13 @@
 // Pose math for the Core's break-apart morph. Pure, no three import; no time input, so it scrubs both ways and never shakes.
 import { FORM_OF, LAYOUTS, type FormId, type PartPose } from './formLayouts'
+import type { Mapped } from './scrollMap'
 
 const XP_STOP = FORM_OF.indexOf('xp')
-/** The share of the scroll from Experience toward Honours that fills the XP bar: the stretch where the camera still lingers on the Experience panel. */
-export const XP_SCROLL = 0.18
-/** The XP bar's filled fraction at route position c: empty at the Experience stop, full XP_SCROLL of the scroll on toward Honours.
- *  Near a stop c moves as 10x³ of the scroll x (route targetC's ease), so the cube root makes the fill track the scroll. */
-export const xpFill = (c: number) => Math.min(1, Math.cbrt(Math.max(0, c - XP_STOP) / 10) / XP_SCROLL)
+/** The XP bar's filled fraction: empty before and while flying in to Experience, filling with its hold, full from the flight on to Honours. */
+export const xpFill = (m: Mapped) => {
+  const s = m.seg.stop // by segment, not c: the flight out starts at exactly c = XP_STOP and must stay full
+  return s < XP_STOP ? 0 : s > XP_STOP ? 1 : m.seg.kind === 'hold' ? m.h : 0
+}
 /** Lit (gold) cell count of an n-cell bar at fill f: none at 0, all at 1. */
 export const litCells = (f: number, n: number) => Math.round(f * n)
 

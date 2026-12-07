@@ -18,9 +18,10 @@ import ExperiencePanel from './panels/ExperiencePanel'
 import HonoursPanel from './panels/HonoursPanel'
 import OriginPanel from './panels/OriginPanel'
 import ProjectsPanel from './panels/ProjectsPanel'
-import { dock } from './dock'
-import { goToStop, initFlightScroll, lockScroll } from './scrollDriver'
+import { goToStop, initFlightScroll, lockScroll, SEGS } from './scrollDriver'
+import { totalScreens } from './scrollMap'
 import { getUI, panelEls, setUI, useFlightUI } from './store'
+import { content } from '../content'
 
 /** Where the 3D Core sits at the hero (centred), so the loading silhouette hands over without a jump. */
 const heroCore = (w: number, h: number) => ({ x: w / 2, y: h * 0.51, r: Math.min(h * 0.2, w * 0.18) })
@@ -59,7 +60,6 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
     const stopScroll = initFlightScroll()
     return () => {
       // A fallback to flat mid-inspect must not leave the flat page scroll-locked.
-      dock.on = false
       setUI({ inspect: null })
       lockScroll(false)
       stopScroll()
@@ -95,6 +95,8 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
         <BeyondHint />
         <Rail />
         <main id="panels">
+          {/* The page's one h1: in main (axe: content inside a landmark), outside the hero header (inert once the flight leaves it). The flat page's h1 is in chapters/Origin. */}
+          <h1 className="sr-only">{content.name}</h1>
           <OriginPanel />
           <ProjectsPanel />
           <ExperiencePanel />
@@ -108,7 +110,7 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
       <Loader ready={ready} />
       <Wipe />
       <div id="cursor" aria-hidden="true"><span className="cursor-frame"><i /></span><span className="cursor-tip"><i /></span></div>
-      <div id="spacer" aria-hidden="true" style={{ height: '1100vh' }} />
+      <div id="spacer" aria-hidden="true" style={{ height: `${(totalScreens(SEGS) + 1) * 100}vh` }} />
     </div>
   )
 }

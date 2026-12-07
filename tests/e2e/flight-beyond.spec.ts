@@ -28,12 +28,15 @@ test('at Contact: the whisper appears after 4 s idle and opens the layer; clicki
   await ready(page)
   const hint = page.getByRole('button', { name: /there.s more of me/ })
   await expect(hint).toBeVisible({ timeout: 20000 })
-  // The whisper sits under the Core and clear of the panel.
+  // The whisper sits under the Core and clear of the section content.
   const [cx, cy] = await hint.evaluate((el) => [Number((el as HTMLElement).dataset.cx), Number((el as HTMLElement).dataset.cy)])
   const hb = (await hint.boundingBox())!
   expect(hb.y).toBeGreaterThan(cy)
-  const pb = (await page.locator('.flight section#contact').boundingBox())!
-  expect(hb.x >= pb.x + pb.width || hb.x + hb.width <= pb.x || hb.y >= pb.y + pb.height || hb.y + hb.height <= pb.y).toBe(true)
+  // The section fills the screen: the whisper keeps clear of its content (each child of .sec), not of the section box.
+  for (const c of await page.locator('.flight section#contact .sec > *').all()) {
+    const pb = await c.boundingBox()
+    if (pb) expect(hb.x >= pb.x + pb.width || hb.x + hb.width <= pb.x || hb.y >= pb.y + pb.height || hb.y + hb.height <= pb.y).toBe(true)
+  }
   await hint.focus()
   await page.keyboard.press('Enter')
   await expect(layer(page)).toBeVisible()

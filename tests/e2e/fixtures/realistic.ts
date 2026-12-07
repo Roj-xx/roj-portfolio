@@ -19,6 +19,8 @@ const project = (n: number, name: string, stack: string[]) => ({
   outcome: 'Shipped to the client on time; used daily by 30 staff.',
   links: { repo: 'https://github.com/example/repo' },
   images: [],
+  status: 'Shipped',
+  short: 'Tracks requests, approvals and stock for a small team.',
 })
 
 export const realistic = {
@@ -36,6 +38,7 @@ export const realistic = {
     org: ['Northwind Solutions Inc.', 'Capstone Team Kalibrasyon', 'University Dev Guild', 'Self-employed', 'College of Computing', 'Global Game Jam Manila'][i],
     dates: `${2019 + i} to ${2020 + i}`,
     summary: 'Built and shipped features end to end, from the database schema to the UI, and kept the team on schedule with short weekly plans and code reviews.',
+    kind: i < 3 ? 'work' : 'lead',
   })),
 }
 

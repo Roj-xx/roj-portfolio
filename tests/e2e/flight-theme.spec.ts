@@ -34,10 +34,18 @@ async function settle(page: Page, k: number) {
   await page.waitForTimeout(1500) // panel reveal + camera settle
 }
 
+/** Freeze the page clock a moment ahead. Under SwiftShader more than that moment can pass before the call lands: retry on that error. */
+async function pause(page: Page) {
+  for (let n = 0; ; n++) {
+    try { return await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000)) }
+    catch (e) { if (n > 2 || !String(e).includes('fast-forward to the past')) throw e }
+  }
+}
+
 const UI = '.panel, .hud, .toast, .rail, .navlabel, #hero [data-hero]'
 const check = async (page: Page, label: string, scope = UI, atLeast = 3) => {
   // Freeze the world (rAF + clocks) so the corner labels sit still between reading their boxes and the screenshot.
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
+  await pause(page)
   const worst = await textContrast(page, { scope, minOpacity: 0.5 })
   await page.clock.resume()
   console.log(`${label} lowest:`, worst.slice(0, 3).map((w) => `${w.ratio.toFixed(2)}/${w.need} "${w.text}"`).join(' | '))
@@ -95,7 +103,7 @@ for (const theme of ['dark', 'light'] as const) {
     // Two toasts: 'Shard … found', then 'The Core absorbs …' once it lands; measure the second after its rise-in.
     await expect(page.locator('.flight .toast')).toContainText('The Core absorbs', { timeout: 15000 })
     await page.waitForTimeout(700)
-    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000)) // the toast must not time out mid-measure
+    await pause(page) // the toast must not time out mid-measure
     const toast = await textContrast(page, { scope: '.toast' })
     await page.clock.resume()
     console.log(`${theme} toast:`, toast.map((w) => `${w.ratio.toFixed(2)}/${w.need} "${w.text}"`).join(' | '))

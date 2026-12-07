@@ -22,24 +22,13 @@ async function settled(page: Page, id: string) {
     .toBe(true)
 }
 
-// The draft content has no matching skills and one short role: patch the served module with test data.
-const useTestContent = (page: Page) =>
-  page.route('**/src/content.ts*', async (route) => {
-    const res = await route.fetch()
-    await route.fulfill({ response: res, body: (await res.text()) + `
-content.skills = [{ group: 'Web', items: ['React', 'Unity'] }];
-content.projects.forEach((p, n) => { p.stack = n === 0 || n === 2 ? ['react', 'TypeScript'] : ['Unity']; });
-content.experience = [0, 1, 2, 3].map((n) => ({ role: 'Role ' + n, org: 'Org ' + n, dates: '2024', summary: 'A long account of what happened in this role. '.repeat(40) }));
-` })
-  })
-
 test('inspect: opens at the card, wheel and key 3 do nothing while open, Close restores scroll and focus', async ({ page }) => {
   test.setTimeout(90000)
   await page.goto('/#projects')
   await ready(page)
   await settled(page, 'projects')
   const card = page.locator('.flight [data-card="0"]')
-  const name = (await card.locator('.card-title').textContent())!
+  const name = content.projects[0].name
   await card.click()
   const dialog = page.getByRole('dialog', { name })
   await expect(dialog).toBeVisible()
@@ -70,7 +59,7 @@ test('Esc and the backdrop close the sheet; no history entry', async ({ page }) 
   await ready(page)
   await settled(page, 'projects')
   const len = await page.evaluate(() => history.length)
-  const card = page.locator('.flight [data-card="1"]')
+  const card = page.locator('.flight [data-card="0"]')
   await card.click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
@@ -83,46 +72,57 @@ test('Esc and the backdrop close the sheet; no history entry', async ({ page }) 
   expect(await page.evaluate(() => history.length)).toBe(len)
 })
 
-test('chip React lists its projects and dims the rest; a used-in link flies to Projects and opens it', async ({ page }) => {
+test('Projects: scrolling steps through the slides, bars jump, Details opens the sheet', async ({ page }) => {
   test.setTimeout(90000)
-  await useTestContent(page)
-  await page.goto('/#origin')
+  await page.goto('/#projects')
   await ready(page)
-  await settled(page, 'origin')
-  await page.getByRole('button', { name: 'React', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'React', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  const used = page.locator('.flight .used button')
-  await expect(used).toHaveCount(2)
-  await expect(used.nth(0)).toContainText('01')
-  await expect(used.nth(1)).toContainText('03')
-  const cards = page.locator('.flight [data-card]')
-  expect(await cards.evaluateAll((els) => els.map((e) => e.classList.contains('dim')))).toEqual([false, true, false, true, true])
-  // AA: dimmed card text stays at full opacity and reads at ≥ 4.5:1 (muted on solid bg).
-  expect(await cards.nth(1).evaluate((e) => getComputedStyle(e).opacity)).toBe('1')
-
-  const name = (await page.locator('.flight [data-card="2"] .card-title').textContent())!
-  await used.nth(1).click()
-  await expect.poll(() => hash(page), { timeout: 15000 }).toBe('#projects')
-  await expect(page.getByRole('dialog', { name })).toBeVisible({ timeout: 15000 })
+  await settled(page, 'projects')
+  const sec = panel(page, 'projects')
+  const bar = (n: number) => sec.locator('button[aria-label^="Project "]').nth(n)
+  const on = () => sec.locator('.slide').evaluateAll((els) => els.findIndex((e) => e.classList.contains('on')))
+  await expect(bar(0)).toHaveAttribute('aria-current', 'true')
+  expect(await on()).toBe(0)
+  // The wheel moves on through the hold: the next slide and its bar light up.
+  await page.mouse.move(700, 450)
+  await expect.poll(async () => { await page.mouse.wheel(0, 120); return on() }, { timeout: 20000, intervals: [400] }).toBeGreaterThan(0)
+  await expect.poll(on, { timeout: 5000 }).toBe(1) // never skips a slide on the way
+  await expect(bar(1)).toHaveAttribute('aria-current', 'true')
+  // A bar jumps to its slide; the arrows step one either way.
+  await bar(3).click()
+  await expect.poll(on, { timeout: 10000 }).toBe(3)
+  await expect(bar(3)).toHaveAttribute('aria-current', 'true')
+  await sec.getByRole('button', { name: 'Previous project' }).click()
+  await expect.poll(on, { timeout: 10000 }).toBe(2)
+  // Tab into a later slide scrolls there.
+  await sec.locator('[data-card="4"]').focus()
+  await expect.poll(on, { timeout: 10000 }).toBe(4)
+  await expect(page.locator('.flight [data-card="4"]')).toBeInViewport()
+  // Details opens the inspect sheet for the slide on show.
+  await sec.locator('[data-card="4"]').click()
+  await expect(page.getByRole('dialog', { name: content.projects[4].name })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(await hash(page)).toBe('#projects')
 })
 
-test('at stop 3 a role expands its detail, and the panel stays inside a 390×844 screen', async ({ page }) => {
+test('Experience: scrolling lights the next role and changes the year', async ({ page }) => {
   test.setTimeout(90000)
-  await useTestContent(page)
-  await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/#experience')
   await ready(page)
   await settled(page, 'experience')
-  const role = page.locator('.flight #experience .role').nth(1)
-  await role.click()
-  await expect(role).toHaveAttribute('aria-expanded', 'true')
-  await expect(page.locator('.flight #experience .detail')).toBeVisible()
-  await settled(page, 'experience')
-  const b = (await panel(page, 'experience').boundingBox())!
-  expect(b.y).toBeGreaterThanOrEqual(-4)
-  expect(b.y + b.height).toBeLessThanOrEqual(844 + 4)
-  expect(b.x).toBeGreaterThanOrEqual(-4)
-  expect(b.x + b.width).toBeLessThanOrEqual(390 + 4)
+  const sec = panel(page, 'experience')
+  const work = content.experience.filter((e) => e.kind === 'work')
+  const yearOf = (n: number) => work[n].dates.match(/\d{4}/)![0]
+  const lit = () => sec.locator('.role').evaluateAll((els) => els.findIndex((e) => e.classList.contains('on')))
+  await expect(sec.getByRole('button', { name: /^Work/ })).toHaveAttribute('aria-pressed', 'true')
+  expect(await lit()).toBe(0)
+  await expect(sec.locator('.year')).toHaveText(yearOf(0))
+  await page.mouse.move(700, 450)
+  await expect.poll(async () => { await page.mouse.wheel(0, 120); return lit() }, { timeout: 20000, intervals: [400] }).toBeGreaterThan(0)
+  await expect.poll(lit, { timeout: 5000 }).toBe(1)
+  await expect(sec.locator('.year')).toHaveText(yearOf(1))
+  await expect(sec.locator('.now')).toContainText(work[1].role)
+  expect(await hash(page)).toBe('#experience')
 })
 
 test('Resume keeps its real href and download', async ({ page }) => {

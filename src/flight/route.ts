@@ -3,17 +3,18 @@ import { CubicBezierCurve3, LineCurve3, Vector3 } from 'three'
 const V = (x: number, y: number, z: number) => new Vector3(x, y, z)
 const UP = V(0, 1, 0)
 
-// Stop 0 is the hero (the Core alone); 1-5 are the chapters.
+// Stop 0 is the hero (the Core alone); 1-5 are the chapters. `core` is the Core's spot in the empty part of each full-page
+// section (tuned at 1440x900 and 1280x800).
 export const STOPS = [
-  { at: V(-4, 2, 46), dir: V(0.1, -0.05, -1), panel: [0, 0], core: [0, 0.2] },
-  { at: V(0, 0, 0), dir: V(0, 0, -1), panel: [-3.1, 0.2], core: [3.2, 0.1] },
-  { at: V(22, 5, -38), dir: V(0.75, 0.12, -1), panel: [0, -0.9], core: [3.9, 2.9] },
-  { at: V(14, -7, -86), dir: V(-0.8, -0.2, -1), panel: [3.1, 0.1], core: [-3.4, -0.6] },
-  { at: V(-8, -1, -124), dir: V(-0.3, 0.25, -1), panel: [-3.0, 0], core: [3.2, 0.4] },
-  { at: V(8, 4, -166), dir: V(0.55, 0.1, -1), panel: [-2.8, 0], core: [3.0, 0.3] },
+  { at: V(-4, 2, 46), dir: V(0.1, -0.05, -1), core: [0, 0.2] },
+  { at: V(0, 0, 0), dir: V(0, 0, -1), core: [4.6, 0] },
+  { at: V(22, 5, -38), dir: V(0.75, 0.12, -1), core: [5.5, 3.8] },
+  { at: V(14, -7, -86), dir: V(-0.8, -0.2, -1), core: [-5.0, -2.5] },
+  { at: V(-8, -1, -124), dir: V(-0.3, 0.25, -1), core: [5.0, 3.6] },
+  { at: V(8, 4, -166), dir: V(0.55, 0.1, -1), core: [4.6, 0] },
 ].map((s) => ({ ...s, dir: s.dir.clone().normalize() }))
 export const LAST = STOPS.length - 1
-export const CAM_GAP = 9 // camera parks this far in front of a panel
+export const CAM_GAP = 9 // reference depth in front of a parked camera: the Core and relics sit just past it
 const HANDLE = 20 // how wide the turns are
 const START = STOPS[0].at.clone().addScaledVector(STOPS[0].dir, -70) // warp-in origin
 
@@ -42,11 +43,7 @@ export function pathAt(c: number, pos: Vector3, fwd: Vector3) {
   curves[i].getPoint(u, pos); curves[i].getTangent(u, fwd).normalize()
 }
 
-/** Eased path parameter for scroll progress p in 0..1. */
-export const targetC = (p: number) => { const f = clamp(p) * LAST; const i = Math.min(Math.floor(f), LAST - 1); return i + smoother(f - i) }
-export const stopForProgress = (p: number) => Math.round(clamp(p) * LAST)
-
-/** Portrait (phone): the chapter panel fills the screen below this fraction of its height (PanelDriver, flight.css). */
+/** Portrait (phone): the chapter section fills the screen below this fraction of its height (flight.css). */
 export const PORTRAIT_BAND_TOP = 0.15
 /** Portrait Core for stops 1-5: shrunk by `fit` and parked in the strip above the panel, a little left of centre
  *  (between the relic HUD on the left and the Contact whisper pinned top-right). x, y in the stop's frame at CAM_GAP + 1.5. */
@@ -60,11 +57,6 @@ export const coreSpot = (i: number, portrait: boolean) => {
   if (i === 0) return local(0, 0, 0.2, CAM_GAP + 1.5)
   const c = STOPS[i].core
   return portrait ? portraitCore(STOPS[i].at, STOPS[i].dir) : local(i, c[0], c[1], CAM_GAP + 1.5)
-}
-/** Where chapter panel `chapter` (0-based, i.e. stop chapter+1) sits. */
-export const panelSpot = (chapter: number, portrait: boolean) => {
-  const s = STOPS[chapter + 1]
-  return local(chapter + 1, portrait ? 0 : s.panel[0], portrait ? -0.9 : s.panel[1], CAM_GAP)
 }
 export const heroFit = (portrait: boolean) => (portrait ? 0.42 : 1)
 

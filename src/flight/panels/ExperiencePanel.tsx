@@ -1,24 +1,64 @@
+import { useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { content } from '../../content'
-import { fx, setUI, useFlightUI } from '../store'
+import { goToStep, STEPS } from '../scrollDriver'
+import { getUI, useFlightUI } from '../store'
 import Panel from './Panel'
-import Underline from '../Underline'
+
+const TABS = [['work', 'Work'], ['lead', 'Leadership']] as const
+const list = (k: 'work' | 'lead') => content.experience.filter((e) => e.kind === k)
 
 export default function ExperiencePanel() {
-  const { role } = useFlightUI()
+  const { stop, step } = useFlightUI()
+  const [tab, setTab] = useState<'work' | 'lead'>('work')
+  const roles = list(tab)
+  // While the section fades in or out, hold the end step it is arriving at or leaving from (as Projects does).
+  const cur = stop === 3 ? step : stop < 3 ? 0 : STEPS[2] - 1
+  const lit = Math.min(cur, roles.length - 1), l = roles[lit], year = l.dates.match(/\d{4}/)?.[0]
+  const col = useRef<HTMLOListElement>(null)
+  const [y, setY] = useState(0)
+  const [w, resized] = useReducer((n: number) => n + 1, 0)
+  useLayoutEffect(() => {
+    addEventListener('resize', resized)
+    return () => removeEventListener('resize', resized)
+  }, [])
+  // Slide the column so the lit card sits at ~35% of the screen (never above the column's own top, e.g. in portrait).
+  useLayoutEffect(() => {
+    const ol = col.current, card = ol?.children[lit] as HTMLElement | undefined
+    if (!ol || !card) return
+    // offsetTop, not the box's rect: the box carries the .rv reveal translate while the section fades in.
+    const box = ol.parentElement!, top = (box.offsetParent?.getBoundingClientRect().top ?? 0) + box.offsetTop
+    setY(Math.max(0, innerHeight * 0.35 - top) - card.offsetTop)
+  }, [lit, tab, w])
   return (
-    <Panel chapter={2}>
-      <h2 className="display rv"><Underline>Experience</Underline></h2>
-      <ul className="tl rv">
-        {content.experience.map((e, i) => (
-          <li key={i}>
-            <button type="button" className={role === i ? 'role on' : 'role'} aria-expanded={role === i} onClick={() => { setUI({ split: true, role: role === i ? -1 : i }); fx.pulse = 0.6 }}>
-              <b>{e.role}</b> · {e.org}
-              <span className="muted mono"> {e.dates}</span>
+    <Panel chapter={2} wide>
+      <div className="xp-l rv">
+        <h2 className="sr-only">Experience</h2>
+        <div className="tabs">
+          {TABS.map(([k, name]) => (
+            <button key={k} type="button" className={tab === k ? 'tab mono on' : 'tab mono'} aria-pressed={tab === k} onClick={() => setTab(k)}>
+              {name} ({list(k).length})
             </button>
-            {role === i && <p className="detail">{e.summary}</p>}
-          </li>
-        ))}
-      </ul>
+          ))}
+        </div>
+        {/* Outlined numerals: the lit card's dates carry the same year for assistive tech. */}
+        <p className="year display" aria-hidden="true"><span key={`${tab}${year}`}>{year}</span></p>
+        <p className="now"><span className="display">{l.role}</span> · {l.org}</p>
+      </div>
+      <div className="xp-r rv">
+        <ol ref={col} style={{ translate: `0 ${y}px` }}>
+          {roles.map((e, i) => (
+            <li key={`${tab}${i}`}>
+              <button type="button" className={i === lit ? 'role on' : 'role'} onClick={() => { if (i !== lit) goToStep(3, i) }}
+                onFocus={() => { if (Math.min(getUI().step, roles.length - 1) !== i) goToStep(3, i) }}>
+                <span className="d mono">{e.dates}</span>
+                <span className="r display">{e.role}</span>
+                <span className="o">{e.org}</span>
+                <span className="s">{e.summary}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
     </Panel>
   )
 }

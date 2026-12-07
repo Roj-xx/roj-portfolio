@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import { makeParts } from '../../src/flight/scene/forms'
+import { xpFill } from '../../src/flight/formMorph'
+import { buildSegments, holdStart, mapScroll, stepY } from '../../src/flight/scrollMap'
+
+describe('xpFill', () => {
+  const segs = buildSegments([1, 4, 6, 2, 1])
+  it('is 0 before Experience, the hold h at Experience, 1 past it', () => {
+    for (const y of [0, holdStart(segs, 2), stepY(segs, 3, 0) * 0.99]) expect(xpFill(mapScroll(segs, y))).toBe(0)
+    const m = mapScroll(segs, stepY(segs, 3, 2.5))
+    expect(m.seg.kind).toBe('hold'); expect(m.c).toBe(3)
+    expect(xpFill(m)).toBe(m.h); expect(m.h).toBeGreaterThan(0.3)
+    for (const y of [holdStart(segs, 4) - 0.001, holdStart(segs, 4), 1]) expect(xpFill(mapScroll(segs, y))).toBe(1)
+  })
+  it('stays full at the very start of the flight on to Honours', () => {
+    const end = segs.find((g) => g.kind === 'hold' && g.stop === 3)!
+    const total = segs[segs.length - 1].from + segs[segs.length - 1].len
+    expect(xpFill(mapScroll(segs, (end.from + end.len) / total))).toBe(1)
+  })
+})
 
 describe('Core parts', () => {
   it('makes the 24 sigil parts, each centred, non-empty, with normals', () => {

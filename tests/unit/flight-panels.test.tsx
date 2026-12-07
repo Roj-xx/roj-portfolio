@@ -1,12 +1,13 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Rail from '../../src/flight/Rail'
 import OriginPanel from '../../src/flight/panels/OriginPanel'
 import ProjectsPanel from '../../src/flight/panels/ProjectsPanel'
 import ExperiencePanel from '../../src/flight/panels/ExperiencePanel'
 import HonoursPanel from '../../src/flight/panels/HonoursPanel'
 import ContactPanel from '../../src/flight/panels/ContactPanel'
-import { panelEls, resetFlightUI, setUI } from '../../src/flight/store'
+import { applySections } from '../../src/flight/scrollDriver'
+import { panelEls, resetFlightUI, scroll, setUI } from '../../src/flight/store'
 
 const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])'
 // jsdom ignores `inert`, so Tab order = focusable elements outside any [inert] subtree.
@@ -25,7 +26,10 @@ function Harness() {
 }
 
 beforeEach(() => resetFlightUI())
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 describe('flight panels', () => {
   it('only the current stop panel is not inert', () => {
@@ -52,10 +56,10 @@ describe('flight panels', () => {
 
   it('Tab order is the rail, then the active panel only', () => {
     const { container } = render(<Harness />)
-    act(() => setUI({ stop: 1 }))
+    act(() => setUI({ stop: 2 })) // Origin has no controls; Projects does
     const order = tabOrder(container)
     const rail = container.querySelector('nav')!
-    const active = container.querySelectorAll('main > section')[0]
+    const active = container.querySelectorAll('main > section')[1]
     const railCount = tabOrder(rail).length
     expect(railCount).toBeGreaterThanOrEqual(6) // 5 chapters + resume + theme
     expect(order.slice(0, railCount).every((el) => rail.contains(el))).toBe(true)
@@ -63,9 +67,9 @@ describe('flight panels', () => {
     expect(order.length).toBeGreaterThan(railCount)
   })
 
-  it('Origin h1 is Roj with the kicker', () => {
+  it('Origin heading is the rotating line with the kicker', () => {
     render(<Harness />)
-    expect(screen.getByRole('heading', { level: 1, hidden: true })).toHaveTextContent('Roj')
+    expect(screen.getAllByRole('heading', { level: 2, hidden: true })[0]).toHaveTextContent(/^I build/)
     expect(screen.getByText('I · The Spark · Origin')).toBeInTheDocument()
   })
 
@@ -79,15 +83,31 @@ describe('flight panels', () => {
     expect(screen.getByRole('button', { name: 'Experience' })).toBe(cur[0])
   })
 
-  it('skill chip and role buttons toggle store state', () => {
+  it('a section is shown with the scroll driver visibility', () => {
     render(<Harness />)
-    const chip = screen.getAllByRole('button', { hidden: true }).find((b) => b.hasAttribute('aria-pressed'))!
-    act(() => chip.click())
-    expect(chip).toHaveAttribute('aria-pressed', 'true')
-    const role = screen.getAllByRole('button', { hidden: true }).find((b) => b.hasAttribute('aria-expanded'))!
-    act(() => role.click())
-    expect(role).toHaveAttribute('aria-expanded', 'true')
-    act(() => role.click())
-    expect(role).toHaveAttribute('aria-expanded', 'false')
+    scroll.vis = [0, 1, 0.3, 0, 0]
+    applySections()
+    expect(panelEls[1]!.style.visibility).toBe('visible')
+    expect(panelEls[1]!.style.getPropertyValue('--v')).toBe('1')
+    expect(panelEls[1]!.style.getPropertyValue('--rv')).toBe('1')
+    expect(panelEls[1]!.style.getPropertyValue('--pe')).toBe('auto')
+    expect(panelEls[2]!.style.visibility).toBe('visible')
+    expect(panelEls[2]!.style.getPropertyValue('--pe')).toBe('none') // under half shown: no clicks yet
+    expect(panelEls[0]!.style.visibility).toBe('hidden')
+  })
+
+  it('reduced motion: the section still fades, its reveal is complete at once', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    render(<Harness />)
+    scroll.vis = [0, 0, 0.3, 0, 0]
+    applySections()
+    expect(panelEls[2]!.style.getPropertyValue('--v')).toBe('0.3')
+    expect(panelEls[2]!.style.getPropertyValue('--rv')).toBe('1')
+  })
+
+  it('no skill filter: the only toggles are the Experience tabs', () => {
+    render(<Harness />)
+    const pressed = screen.queryAllByRole('button', { hidden: true }).filter((b) => b.hasAttribute('aria-pressed'))
+    expect(pressed.map((b) => b.textContent)).toEqual(['Work (4)', 'Leadership (6)'])
   })
 })

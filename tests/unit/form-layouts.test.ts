@@ -1,7 +1,7 @@
 import { Box3, Euler, MathUtils, Matrix4, Quaternion, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import { ANVIL_FLOOR, FORM_OF, LAYOUTS, XP_CELLS, type FormId } from '../../src/flight/formLayouts'
-import { blend, blendInto, litCells, newPose, poseAt, scatter, XP_SCROLL, xpFill } from '../../src/flight/formMorph'
+import { blend, blendInto, litCells, newPose, poseAt, scatter } from '../../src/flight/formMorph'
 import { CAM_GAP, PORTRAIT_BAND_TOP, PORTRAIT_CORE, STOPS } from '../../src/flight/route'
 import { makeSigil } from '../../src/flight/scene/sigil'
 
@@ -75,11 +75,10 @@ describe('form layouts', () => {
     expect(reach(-0.5, 0.2)).toBeGreaterThan(waist + 0.6) // base and feet
     expect(boxOf('anvil').min.x).toBeLessThan(-1.9) // the horn's point
   })
-  // Projects panel's top edge in the Core's depth plane, measured at 1440x900 and 1280x720 (about 2.15 in both), and Core.tsx's SCALE.
-  const PROJECTS_PANEL_TOP = 2.15, CORE_SCALE = 0.65
-  it('anvil stays above its floor, and at Projects the floor clears the panel top with margin (bob and tilt included)', () => {
+  // Core.tsx's SCALE.
+  const CORE_SCALE = 0.65
+  it('anvil stays above its floor (bob and tilt included)', () => {
     expect(boxOf('anvil').min.y).toBeGreaterThanOrEqual(ANVIL_FLOOR)
-    expect(STOPS[2].core[1] + ANVIL_FLOOR * CORE_SCALE).toBeGreaterThan(PROJECTS_PANEL_TOP + 0.3)
   })
   // Phone (390x844, 360x740): the Core is pinned in the strip above the panel, which starts PORTRAIT_BAND_TOP down the screen.
   it('portrait: every form fits on screen in the strip above the panel (bob and tilt included)', () => {
@@ -143,14 +142,6 @@ describe('form morph', () => {
     expect(scatter(7, 1.5)).toEqual(scatter(7, 1.5))
     expect(scatter(7, 1.5)).not.toEqual(scatter(8, 1.5))
     expect(scatter(7, 0).map(Math.abs)).toEqual([0, 0, 0])
-  })
-  it('xp fill: empty up to the Experience stop, rising with c, full early on the way to Honours and after', () => {
-    const xp = FORM_OF.indexOf('xp'), full = xp + 10 * XP_SCROLL ** 3
-    for (const c of [0, 2.5, xp]) expect(xpFill(c)).toBe(0)
-    for (const c of [full + 1e-9, xp + 0.5, xp + 1, 5]) expect(xpFill(c)).toBe(1)
-    let was = 0
-    for (let c = xp; c <= full; c += 0.001) { expect(xpFill(c)).toBeGreaterThanOrEqual(was); was = xpFill(c) }
-    expect(xpFill(xp + 0.5 * (full - xp))).toBeGreaterThan(0.5) // the cube root front-loads it, as the scroll does
   })
   it('lit cells: none when empty, all when full', () => {
     expect(litCells(0, 10)).toBe(0)

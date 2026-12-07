@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
+import { FORM_OF, LAYOUTS } from '../../src/flight/formLayouts'
+import { coreFit, coreSpot, frameUp, right, STOPS } from '../../src/flight/route'
 
 // Project `flight`: WebGL on (SwiftShader in headless), so timeouts are generous and we poll, never sleep.
 const ready = (page: Page) => expect(page.locator('[data-flight="ready"]')).toHaveCount(1, { timeout: 15000 })
@@ -7,25 +9,25 @@ const shown = (page: Page, id: string) =>
   expect
     .poll(() => panel(page, id).evaluate((el) => getComputedStyle(el).visibility === 'visible' && Number(getComputedStyle(el).opacity) > 0.5), { timeout: 15000, message: `#${id} shown` })
     .toBe(true)
+/** The flight's store, read in the page: import the exact URL the app loaded (Vite may add ?t=), so it is the same module instance. */
+const ui = (page: Page) => page.evaluate(async (path) => {
+  const url = performance.getEntriesByType('resource').map((e) => e.name).find((n) => new URL(n).pathname === path)!
+  const s = (await import(url)) as typeof import('../../src/flight/store')
+  return { stop: s.getUI().stop, step: s.getUI().step, seg: s.scroll.m.seg.kind, start: s.scroll.m.h < 0.05 }
+}, '/src/flight/store.ts')
 
-/** Boxes of panels the projector currently shows (visible, opacity > 0.5), after the layout has settled. */
-async function shownBoxes(page: Page) {
-  let last = ''
-  await expect
-    .poll(async () => {
-      const now = await page.evaluate(() =>
-        JSON.stringify(
-          [...document.querySelectorAll<HTMLElement>('.flight .panel')]
-            .filter((el) => getComputedStyle(el).visibility === 'visible' && Number(getComputedStyle(el).opacity) > 0.5)
-            .map((el) => { const r = el.getBoundingClientRect(); return { id: el.id, l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) } }),
-        ),
-      )
-      const same = now === last
-      last = now
-      return same
-    }, { timeout: 15000, intervals: [400] })
-    .toBe(true)
-  return JSON.parse(last) as { id: string; l: number; t: number; r: number; b: number }[]
+const CORE_SCALE = 0.65 // Core.tsx SCALE: sigil units to world units
+/** The Core's resting screen box at stop k: its spot (route.ts) projected through the parked camera (at the stop, fov 55), sized by
+ *  its form's part centres plus a stroke's half width (0.3) each way, and 10% for the Contact pulse;
+ *  checked against screenshots at 1440x900 (the real form sits ~20 px inside this box). No dev hook exposes the live Core box; this is the same math. */
+function coreBox(k: number, w: number, h: number) {
+  const s = STOPS[k], portrait = w / h < 0.8
+  const v = coreSpot(k, portrait).sub(s.at)
+  const px = h / 2 / (v.dot(s.dir) * Math.tan((55 / 2) * (Math.PI / 180))) // screen px per world unit at the Core's depth
+  const cx = w / 2 + v.dot(right(s.dir)) * px, cy = h / 2 - v.dot(frameUp(s.dir)) * px
+  const k2 = CORE_SCALE * coreFit(portrait) * (k === 5 ? 1.1 : 1) * px, ps = LAYOUTS[FORM_OF[k]]
+  const ext = (i: 0 | 1, f: (...n: number[]) => number) => f(...ps.map((q) => q.p[i])) + (f === Math.max ? 0.3 : -0.3)
+  return { l: cx + ext(0, Math.min) * k2, r: cx + ext(0, Math.max) * k2, t: cy - ext(1, Math.max) * k2, b: cy - ext(1, Math.min) * k2 }
 }
 
 test('scene reports ready and key 2 flies to Projects', async ({ page }) => {
@@ -41,6 +43,7 @@ test('scene reports ready and key 2 flies to Projects', async ({ page }) => {
 })
 
 test('deep link /#experience starts at stop 3, also after a reload', async ({ page }) => {
+  test.setTimeout(60000) // two loads, two scene-ready waits
   await page.goto('/#experience')
   for (const pass of ['load', 'reload']) {
     if (pass === 'reload') await page.reload()
@@ -52,39 +55,61 @@ test('deep link /#experience starts at stop 3, also after a reload', async ({ pa
   }
 })
 
-test('desktop panels keep the spike scale (height fit only steps in when needed)', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/#projects')
-  await ready(page)
-  await shown(page, 'projects')
-  await expect
-    .poll(() => panel(page, 'projects').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a), { timeout: 15000 })
-    .toBeGreaterThan(1.09)
-})
-
-for (const [width, height] of [[390, 844], [360, 640]] as const) {
-  test(`resize 1440×900 → ${width}×${height} keeps every shown panel inside the viewport`, async ({ page }) => {
-    test.setTimeout(120000) // five stops, each polled for up to 15 s
-    await page.setViewportSize({ width: 1440, height: 900 })
+for (const [width, height] of [[1440, 900], [390, 844]] as const) {
+  test(`each stop shows its section full width with unscaled text, clear of the Core, at ${width}×${height}`, async ({ page }) => {
+    test.setTimeout(120000)
+    await page.setViewportSize({ width, height })
     await page.goto('/')
     await ready(page)
     for (const [key, id] of [['1', 'origin'], ['2', 'projects'], ['3', 'experience'], ['4', 'honours'], ['5', 'contact']] as const) {
-      await page.setViewportSize({ width: 1440, height: 900 })
       await page.keyboard.press(key)
-      await shown(page, id)
-      await page.setViewportSize({ width, height })
-      await shown(page, id)
-      const boxes = await shownBoxes(page)
-      expect(boxes.map((b) => b.id)).toContain(id)
-      for (const b of boxes) {
-        expect(b.l, `${b.id} left`).toBeGreaterThanOrEqual(-4)
-        expect(b.t, `${b.id} top`).toBeGreaterThanOrEqual(-4)
-        expect(b.r, `${b.id} right`).toBeLessThanOrEqual(width + 4)
-        expect(b.b, `${b.id} bottom`).toBeLessThanOrEqual(height + 4)
-      }
+      await expect.poll(() => panel(page, id).evaluate((el) => Number(getComputedStyle(el).opacity)), { timeout: 15000, message: `#${id} fully shown` }).toBe(1)
+      const k = Number(key)
+      const m = await panel(page, id).evaluate((el) => {
+        const r = el.getBoundingClientRect(), sec = el.querySelector('.sec')!, sr = sec.getBoundingClientRect(), cs = getComputedStyle(sec)
+        const text: { s: string; l: number; t: number; r: number; b: number }[] = []
+        const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+        for (let n = w.nextNode(); n; n = w.nextNode()) {
+          if (!n.textContent!.trim() || n.parentElement!.closest('.sr-only')) continue
+          const range = document.createRange()
+          range.selectNodeContents(n)
+          for (const q of range.getClientRects()) if (q.width > 1 && q.right > 0 && q.left < innerWidth && q.bottom > 0 && q.top < innerHeight)
+            text.push({ s: n.textContent!.trim().slice(0, 24), l: q.left, t: q.top, r: q.right, b: q.bottom })
+        }
+        return {
+          l: r.left, r: r.right, inner: sr.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+          transforms: [el, ...el.querySelectorAll('h2, h3')].map((e) => getComputedStyle(e).transform),
+          text,
+        }
+      })
+      expect(m.l, `${id} left edge`).toBeLessThanOrEqual(1)
+      expect(m.r, `${id} right edge`).toBeGreaterThanOrEqual(width - 1)
+      expect(m.inner, `${id} content width`).toBeGreaterThanOrEqual(0.8 * Math.min(width, 1240))
+      expect(m.transforms.filter((t) => t !== 'none'), `${id} unscaled`).toEqual([])
+      expect(m.text.length, `${id} text measured`).toBeGreaterThan(0)
+      const c = coreBox(k, width, height)
+      const hits = m.text.filter((q) => q.l < c.r && c.l < q.r && q.t < c.b && c.t < q.b).map((q) => q.s)
+      expect(hits, `${id}: text under the Core ${JSON.stringify(c)}`).toEqual([])
     }
   })
 }
+
+test('keys 1-5 land at each hold with the step at 0, also after stepping on', async ({ page }) => {
+  test.setTimeout(90000)
+  await page.goto('/')
+  await ready(page)
+  for (const k of [1, 2, 3, 4, 5]) {
+    await page.keyboard.press(String(k))
+    await expect.poll(async () => JSON.stringify(await ui(page)), { timeout: 15000 }).toBe(JSON.stringify({ stop: k, step: 0, seg: 'hold', start: true }))
+  }
+  // From a later step of Projects, key 2 lands back on its first slide.
+  await page.keyboard.press('2')
+  await expect.poll(async () => (await ui(page)).stop, { timeout: 15000 }).toBe(2)
+  await page.getByRole('button', { name: 'Next project' }).click()
+  await expect.poll(async () => (await ui(page)).step, { timeout: 10000 }).toBe(1)
+  await page.keyboard.press('2')
+  await expect.poll(async () => (await ui(page)).step, { timeout: 10000 }).toBe(0)
+})
 
 test('losing the WebGL context switches to the flat page at the same chapter', async ({ page }) => {
   await page.goto('/#experience')

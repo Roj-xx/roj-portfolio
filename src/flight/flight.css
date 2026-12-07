@@ -9,29 +9,25 @@
 /* The title sits over the Core: clicks go through to the canvas. */
 .flight #hero [data-hero] { pointer-events: none; }
 
-/* Panels floating in the world; the scene's projector positions them. */
-.flight #panels { position: fixed; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 20; }
-.flight .panel { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; pointer-events: auto; width: 560px; padding: 36px 40px;
-  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); background: color-mix(in srgb, var(--bg) 62%, transparent);
-  backdrop-filter: blur(6px); border-radius: 4px; }
-.flight .panel[inert] { pointer-events: none; }
-.flight .panel:focus { outline: none; } /* focused on arrival (scrollDriver) so Tab continues inside it; the panel is not a control */
-/* Wide enough that six cards in two rows stay short: the panel then fits a 768 px laptop without shrinking its text. */
-.flight .panel.wide { width: 1100px; padding-block: 28px; }
-/* Reveal: PanelDriver writes --rv (0..1, scroll-scrubbed; always 1 under reduced motion). Each .rv child's own progress --t is
-   --rv offset by its index --i, so lines rise in a stagger. The kicker and heading stay pinned; cards tilt in via rotate/translate
-   (not transform, which button.card uses for its hover tilt). */
-.flight .panel { transition: opacity .2s linear; will-change: opacity; }
+/* Chapter sections: full-page layers over the world. The scroll driver writes --v (how shown, 0..1), --rv (= --v), --pe (clickable
+   from half shown) and hides a section at 0. The box never takes clicks, so the Core beside the text stays clickable. A soft plate
+   of sky on the text side keeps AA over drifting debris. */
+.flight #panels { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+.flight .panel { --plate: 80%; position: fixed; inset: 0; opacity: var(--v, 0); pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bg) var(--plate), transparent) 50%, transparent 80%); }
+.flight .panel:focus { outline: none; } /* focused on arrival (scrollDriver) so Tab continues inside it; the section is not a control */
+.flight .panel .sec { box-sizing: border-box; max-width: 1240px; height: 100%; margin: 0 auto; padding: 0 7%; display: flex; flex-direction: column; justify-content: safe center;
+  overflow-y: auto; scrollbar-width: thin; } /* a section taller than the screen scrolls itself (Lenis allowNestedScroll) */
+.flight .panel .sec > * { pointer-events: var(--pe, none); }
+/* Origin and Contact keep their text to a column on the left: the rest is the Core's. */
+.flight .panel:not(.wide) .sec > * { max-width: 560px; }
+/* Reveal: --rv (0..1, scroll-scrubbed). Each .rv child's own progress --t is --rv offset by its index --i, so lines rise in a
+   stagger. The kicker and heading stay pinned. */
 .flight .panel .rv { --t: clamp(0, calc(var(--rv, 1) * 1.7 - var(--i, 0) * 0.14), 1);
   opacity: var(--t); translate: 0 calc((1 - var(--t)) * 18px); }
 .flight .panel .rv:nth-child(2) { --i: 1 } .flight .panel .rv:nth-child(3) { --i: 2 } .flight .panel .rv:nth-child(4) { --i: 3 }
 .flight .panel .rv:nth-child(5) { --i: 4 } .flight .panel .rv:nth-child(6) { --i: 5 }
-.flight .panel .kicker.rv, .flight .panel h1.rv, .flight .panel h2.rv, .flight .panel .cards.rv { opacity: 1; translate: none; }
-.flight .cards button.card { --i: 0; --t: clamp(0, calc(var(--rv, 1) * 1.8 - var(--i, 0) * 0.12), 1); --s: 1;
-  opacity: var(--t); rotate: calc((1 - var(--t)) * 12deg * var(--s)); translate: 0 calc((1 - var(--t)) * 40px * var(--s)); }
-.flight .cards button.card:nth-child(even) { --s: -1; }
-.flight .cards button.card:nth-child(2) { --i: 1 } .flight .cards button.card:nth-child(3) { --i: 2 } .flight .cards button.card:nth-child(4) { --i: 3 }
-.flight .cards button.card:nth-child(5) { --i: 4 } .flight .cards button.card:nth-child(6) { --i: 5 }
+.flight .panel .kicker.rv, .flight .panel h2.rv { opacity: 1; translate: none; }
 .flight .underline-wrap { position: relative; display: inline-block; }
 .flight .underline-wrap svg { position: absolute; left: 0; bottom: -.14em; width: 100%; aspect-ratio: 100 / 8; overflow: visible; pointer-events: none; }
 .flight .underline-wrap path { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-linecap: round;
@@ -45,41 +41,14 @@
 .flight .signature .sig-cross { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke-width: .05; }
 .flight .signature .sig-letter { fill: none; }
 .flight .kicker { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin: 0; }
-.flight h1.display { font-size: 120px; line-height: .9; margin: 14px 0 40px; font-weight: 400; }
-.flight h1.display .underline-wrap svg { bottom: -.27em; } /* clear of the j descender */
 .flight h2.display { font-size: 52px; margin: 12px 0 22px; font-weight: 400; }
 .flight .lead { font-family: var(--font-display); font-size: 26px; line-height: 1.3; margin: 18px 0 0; }
-.flight details { margin-top: 14px; }
-.flight summary { cursor: pointer; color: var(--accent); min-height: 44px; display: flex; align-items: center; }
-
-.flight .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.flight button.card { all: unset; box-sizing: border-box; display: block; cursor: pointer; position: relative; padding: 18px; border: 1px solid var(--line); border-radius: 4px;
-  background: color-mix(in srgb, var(--bg) 92%, var(--fg)); transition: border-color .25s, opacity .3s; overflow: hidden; }
-/* Tilt + glare: cursor.ts sets --rx/--ry/--gx/--gy on fine pointers only. */
-@media (pointer: fine) {
-  .flight button.card { transform: perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(var(--tz,0px));
-    transition: transform .35s cubic-bezier(.22,1,.36,1), border-color .25s, opacity .3s; }
-  .flight .card::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
-    background: radial-gradient(260px circle at var(--gx,50%) var(--gy,50%), color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%); }
-  .flight .card:hover { --tz: 18px; } .flight .card:hover::after { opacity: 1; }
-}
-.flight .card:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--bg)); }
-/* Skill filter: dim the chrome, not the text. Text drops to --muted on solid --bg (7.6:1 dark, 7.0:1 light). */
-.flight .card.dim { background: var(--bg); border-color: color-mix(in srgb, var(--line) 50%, var(--bg)); }
-.flight .card.dim .card-title { color: var(--muted); }
-.flight .card-title { display: block; font-family: var(--font-display); font-weight: 400; font-size: 22px; margin: 0 0 8px; overflow-wrap: anywhere; }
-.flight .card > .muted { font-size: 15px; }
-.flight .card-role { display: block; margin-top: 12px; font-size: 14px; color: var(--muted); }
 
 .flight .tl { list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--line); }
 .flight .tl li { padding: 0 0 18px 20px; position: relative; }
 .flight .tl li::before { content: ""; position: absolute; left: -4px; top: 7px; width: 7px; height: 7px; background: var(--accent); transform: rotate(45deg); }
-.flight .role { all: unset; cursor: pointer; display: block; width: 100%; min-height: 44px; box-sizing: border-box; }
-.flight .role:hover b, .flight .role.on b { color: var(--accent); }
-.flight .detail { margin: 8px 0 0; font-size: 15px; line-height: 1.45; animation: rise-in .4s cubic-bezier(.22,1,.36,1); }
-@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
 
-/* Inspect sheet: opens over the scene once the camera has docked at the card. */
+/* Inspect sheet: opens over the scene, the camera parked at Projects. */
 .flight .sheet-wrap { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center;
   background: radial-gradient(circle at center, color-mix(in srgb, var(--bg) 35%, transparent), color-mix(in srgb, var(--bg) 80%, transparent)); animation: fadein .5s both; }
 .flight .sheet { width: min(720px, 92vw); max-height: 86vh; overflow: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 34px 38px;
@@ -105,16 +74,157 @@
 .flight .btn:hover { background: color-mix(in srgb, var(--accent) 15%, transparent); }
 .flight .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 
-.flight .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
-.flight .chip { all: unset; cursor: pointer; padding: 6px 12px; min-height: 44px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 999px;
-  font: 12px var(--font-mono); color: var(--muted); transition: border-color .2s, color .2s, background .2s; }
-.flight .chip:hover { color: var(--fg); border-color: color-mix(in srgb, var(--accent) 55%, var(--bg)); }
-.flight .chip.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
-.flight .used { margin-top: 14px; font-size: 13px; min-height: 22px; color: var(--muted); animation: rise-in .4s cubic-bezier(.22,1,.36,1); }
-.flight .used button { all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); margin-left: 10px; text-decoration: underline; text-underline-offset: 4px; }
-.flight .used button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.flight .chip:focus-visible, .flight .card:focus-visible, .flight .role:focus-visible, .flight .btn:focus-visible,
-.flight .rail button:focus-visible, .flight .rail a:focus-visible, .flight summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.flight .role:focus-visible, .flight .tab:focus-visible, .flight .btn:focus-visible,
+.flight .rail button:focus-visible, .flight .rail a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Origin: one headline with a rotating word, one line, and a row of the main tech along the foot of the screen. */
+.flight .origin-h { font-size: clamp(34px, 4.6vw, 62px); line-height: 1.08; margin: 14px 0; }
+.flight .swap { display: inline-block; color: var(--accent); min-width: 6ch; }
+.flight .swap > span { display: inline-block; animation: swap-up .5s cubic-bezier(.2,.8,.2,1); }
+@keyframes swap-up { from { opacity: 0; translate: 0 .5em; } }
+.flight .origin-line { color: var(--muted); margin: 0; font-size: 18px; }
+.flight #origin .sec { position: relative; }
+.flight #origin .sec > .tech { position: absolute; left: 7%; right: 7%; bottom: 8%; max-width: none; display: flex; gap: 12px; list-style: none; margin: 0; padding: 0; }
+.flight .tile { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 14px 10px 12px; text-align: center; overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--fg) 4%, var(--bg)); transition: translate .2s, border-color .2s, background .2s; }
+.flight .tile:hover { translate: 0 -6px; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
+.flight .tile svg { width: 30px; height: 30px; display: block; margin: 0 auto 8px; color: var(--accent); }
+.flight .tile span { font-size: 13px; }
+
+/* Projects: one slide per step. The track slides sideways (clip, not hidden: focus in a later slide must not scroll the box). */
+.flight .car { overflow: clip; }
+.flight .track { display: flex; transition: translate .7s cubic-bezier(.65,0,.35,1); }
+.flight .slide { flex: 0 0 100%; box-sizing: border-box; padding: 6px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 4%; align-items: center; }
+.flight .slide .shot { position: relative; margin: 0; border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 10; }
+.flight .slide .shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale .6s; }
+.flight .slide .shot:hover img { scale: 1.06; }
+.flight .slide .shot .ph { width: 100%; height: 100%; display: grid; place-items: center; color: var(--muted); font-size: 13px;
+  background: repeating-linear-gradient(135deg, transparent 0 10px, var(--line) 10px 11px); }
+.flight .slide h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(26px, 3.4vw, 44px); line-height: 1.05; margin: 8px 0; }
+.flight .slide .short { color: var(--muted); margin: 0 0 12px; }
+.flight .slide .meta { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+.flight .chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.flight .chip { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 12px; }
+.flight .slide .btns { margin-top: 18px; }
+/* The forge Core's embers drift behind the text column: a soft plate under it keeps the text AA (the spec's vignette on the text side). */
+.flight .slide .txt { border-radius: 16px; background: color-mix(in srgb, var(--bg) 85%, transparent); box-shadow: 0 0 40px 24px color-mix(in srgb, var(--bg) 85%, transparent); }
+.flight .slide .txt > * { opacity: 0; translate: 0 14px; transition: opacity .5s, translate .5s; }
+.flight .slide.on .txt > * { opacity: 1; translate: 0 0; }
+.flight .slide.on .txt > :nth-child(2) { transition-delay: .08s } .flight .slide.on .txt > :nth-child(3) { transition-delay: .16s }
+.flight .slide.on .txt > :nth-child(4) { transition-delay: .24s } .flight .slide.on .txt > :nth-child(5) { transition-delay: .32s }
+.flight .slide.on .txt > :nth-child(6) { transition-delay: .4s }
+.flight .carnav { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.flight .bars { display: flex; }
+/* Each bar is a 44 px tall button; the 4 px line is its <i>. The current one fills with the hold within its step. */
+.flight .bars button { all: unset; box-sizing: border-box; cursor: pointer; width: 50px; height: 44px; padding: 0 3px; display: flex; align-items: center; }
+.flight .bars i { flex: 1; height: 4px; border-radius: 2px; position: relative; overflow: hidden; background: color-mix(in srgb, var(--muted) 45%, var(--bg)); }
+.flight .bars i::after { content: ""; position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+.flight .bars .done i::after { transform: scaleX(1); }
+.flight .bars .on i::after { transform: scaleX(clamp(0, calc(var(--h, 0) * var(--n) - var(--s)), 1)); }
+.flight .arrows { display: flex; gap: 8px; }
+.flight .arrows button { all: unset; box-sizing: border-box; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--line); background: var(--bg); color: var(--fg); transition: border-color .2s, color .2s; }
+.flight .arrows button:hover:not([aria-disabled="true"]) { border-color: var(--accent); color: var(--accent); }
+.flight .arrows button[aria-disabled="true"] { opacity: .4; cursor: default; }
+.flight .arrows svg { width: 18px; height: 18px; }
+.flight .bars button:focus-visible, .flight .arrows button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Experience: the kicker, tabs, outlined year and lit role on the left (the Core under them); role cards on a line on the right.
+   The step slides the card column (no inner scrollbar); dimmed cards are muted, not faded, so they keep AA. */
+.flight #experience .sec { display: grid; grid-template-columns: .9fr 1.1fr; grid-template-rows: auto 1fr; column-gap: 5%; align-content: stretch; overflow: clip; padding-top: 0; padding-bottom: 0; }
+.flight #experience .sec > .kicker { grid-column: 1; margin-top: 18vh; }
+.flight #experience .xp-l { grid-column: 1; }
+.flight .tabs { display: flex; gap: 8px; margin: 14px 0 18px; }
+.flight .tab { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; font-size: 12px;
+  border: 1px solid var(--line); border-radius: 999px; color: var(--muted); transition: background .2s, color .2s, border-color .2s; }
+.flight .tab:hover { border-color: var(--accent); color: var(--fg); }
+.flight .tab.on { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.flight .year { font-size: clamp(70px, 10vw, 140px); line-height: 1; margin: 0; color: transparent; -webkit-text-stroke: 1.5px var(--accent); }
+.flight .year span { display: inline-block; animation: swap-up .4s cubic-bezier(.2,.8,.2,1); }
+.flight .now { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+.flight .now .display { color: var(--fg); font-size: 22px; }
+.flight #experience .sec > .xp-r { grid-column: 2; grid-row: 1 / -1; position: relative; overflow: visible clip; border-left: 1px solid var(--line); pointer-events: none; }
+.flight .xp-r ol { list-style: none; margin: 0; padding: 0; transition: translate .6s cubic-bezier(.65,0,.35,1); }
+.flight .xp-r .role { all: unset; box-sizing: border-box; cursor: pointer; pointer-events: var(--pe, none); position: relative; display: block; width: calc(100% - 26px);
+  margin: 0 0 22px 26px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted);
+  background: color-mix(in srgb, var(--fg) 4%, var(--bg)); transition: translate .25s, border-color .25s, color .4s; }
+.flight .xp-r .role.on { color: var(--fg); border-color: color-mix(in srgb, var(--accent) 55%, var(--bg)); }
+.flight .xp-r .role:hover { translate: 6px 0; border-color: var(--accent); }
+.flight .xp-r .role::before { content: ''; position: absolute; left: -33px; top: 24px; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box;
+  background: var(--bg); border: 2px solid var(--line); transition: .25s; }
+.flight .xp-r .role.on::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent); }
+.flight .role > span { display: block; }
+.flight .role .d { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.flight .role.on .d { color: var(--accent); }
+.flight .role .r { font-size: 21px; margin: 4px 0 2px; }
+.flight .role .o { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+.flight .role .s { font-size: 14px; line-height: 1.45; }
+/* Honours: two screens in one grid cell. Step 1 slides the stats and flip cards up and the rest in (opacity, not visibility:
+   the step-0 cards stay focusable, and focusing one goes back to step 0). Clip, not hidden, so focus never scrolls the box. */
+.flight #honours { --card: color-mix(in srgb, var(--fg) 4%, var(--bg)); }
+.flight #honours h2.display { margin: 8px 0 14px; }
+/* Contact: text on the left; the Signature sits low in the right half, left of the Core and its "there's more of me" hint (which hangs under it). */
+.flight #contact h2.display { line-height: 1.05; }
+.flight #contact .contact-links { margin-top: 28px; }
+.flight #contact .signature { position: absolute; left: 62%; bottom: 8%; translate: -50% 0; margin: 0; pointer-events: none; }
+.flight #contact .signature svg { width: 110px; height: 110px; }
+.flight #honours .hon { display: grid; overflow: clip; position: relative; }
+.flight #honours .scr { grid-area: 1 / 1; transition: translate .7s cubic-bezier(.65,0,.35,1), opacity .5s; }
+.flight #honours .hon.at1 .scr:first-child { translate: 0 -100%; opacity: 0; pointer-events: none; }
+.flight #honours .hon:not(.at1) .scr:last-child { translate: 0 60px; opacity: 0; pointer-events: none; }
+.flight #honours .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 14px; }
+.flight #honours .stat { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; background: var(--card); }
+.flight #honours .stat b { display: block; font-weight: 400; font-size: clamp(28px, 3.4vw, 46px); line-height: 1; color: var(--accent); }
+.flight #honours .stat span { font-size: 12px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+.flight #honours .wins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.flight #honours .flip { all: unset; box-sizing: border-box; display: block; cursor: pointer; perspective: 900px; height: clamp(96px, 10vw, 124px); color: var(--fg); border-radius: 8px; }
+.flight #honours .flip.big { grid-column: span 2; height: clamp(110px, 12vw, 150px); }
+.flight #honours .flip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.flight #honours .flip .in { display: block; position: relative; height: 100%; transition: transform .6s cubic-bezier(.4,.2,.2,1); transform-style: preserve-3d; }
+@media (hover: hover) { .flight #honours .flip:hover .in { transform: rotateY(180deg); } }
+.flight #honours .flip:focus-visible .in, .flight #honours .flip.on .in { transform: rotateY(180deg); }
+.flight #honours .face { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; background: var(--card); }
+.flight #honours .flip.big .front { border-color: color-mix(in srgb, var(--accent) 45%, var(--bg));
+  background: linear-gradient(315deg, color-mix(in srgb, var(--accent) 16%, var(--card)), var(--card) 60%); } /* tint from the far corner: the accent label top-left stays AA */
+.flight #honours .back { transform: rotateY(180deg); background: color-mix(in srgb, var(--accent) 5%, var(--bg)); border-color: var(--accent); } /* 5%: the accent issuer on it stays AA in daylight */
+.flight #honours .face .t { font-size: 12px; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; }
+.flight #honours .face .h { margin-top: 4px; font-size: 18px; line-height: 1.2; }
+.flight #honours .flip.big .h { font-size: clamp(20px, 2.1vw, 28px); }
+.flight #honours .face .p { margin-top: 4px; font-size: 14px; line-height: 1.4; }
+.flight #honours .tl { max-width: 560px; }
+.flight #honours h3 { font-weight: 400; font-size: 26px; margin: 18px 0 10px; }
+.flight #honours .certs { columns: 2; column-gap: 40px; margin: 0; padding: 14px 20px 14px 38px; font-size: 14px; line-height: 1.45;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--card); list-style: square; }
+.flight #honours .certs li { break-inside: avoid; padding: 3px 0; }
+.flight #honours .certs li::marker { color: var(--accent); }
+/* Reduced motion: no slide, and the cards show the back text under the front instead of turning. */
+@media (prefers-reduced-motion: reduce) {
+  .flight #honours .scr { transition: none; }
+  .flight #honours .flip, .flight #honours .flip.big { height: auto; }
+  .flight #honours .flip .in, .flight #honours .flip:hover .in, .flight #honours .flip:focus-visible .in, .flight #honours .flip.on .in { transform: none; transition: none;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+  .flight #honours .face { position: static; backface-visibility: visible; -webkit-backface-visibility: visible; border: 0; background: none; padding-bottom: 0; }
+  .flight #honours .flip .back { position: static; transform: none; padding: 4px 16px 14px; }
+}
+/* Portrait: stats 2 x 2, cards in one column (flip on tap). The band scrolls, so the screen not shown leaves the flow. */
+@media (max-aspect-ratio: 4/5) {
+  .flight #honours .hon.at1 .scr:first-child, .flight #honours .hon:not(.at1) .scr:last-child { position: absolute; inset: 0 0 auto; }
+  .flight #honours .stats { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+  .flight #honours .stat { padding: 8px 12px; }
+  .flight #honours .wins { grid-template-columns: 1fr; gap: 8px; }
+  .flight #honours .flip, .flight #honours .flip.big { grid-column: auto; }
+  .flight #honours .face { padding: 10px 14px; }
+  .flight #honours .flip.big .h { font-size: 19px; }
+  .flight #honours .face .h { font-size: 16px; }
+  .flight #honours h3 { font-size: 22px; margin-top: 10px; }
+  .flight #honours .certs { columns: 1; padding: 10px 14px 10px 32px; }
+}
+/* Fixed height only for the flipping card: under reduced motion it grows to hold the back text below the front. */
+@media (max-aspect-ratio: 4/5) and (prefers-reduced-motion: no-preference) { .flight #honours .flip, .flight #honours .flip.big { height: 96px; } }
+@media (prefers-reduced-motion: reduce) {
+  .flight .swap > span, .flight .year span { animation: none; }
+  .flight .tile, .flight .track, .flight .slide .txt > *, .flight .slide .shot img, .flight .xp-r ol, .flight .xp-r .role { transition: none; }
+}
 
 /* Hero nav labels: the scene positions each one into its corner of the hero. */
 .flight .navlabels { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
@@ -162,35 +272,51 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
 .flight #cursor.press .cursor-frame > i { transform: rotate(45deg) scale(.8); }
 .flight #cursor.hover.press .cursor-frame > i { transform: rotate(0deg) scale(1.2); }
 @media (prefers-reduced-motion: reduce) { .flight .cursor-tip > i, .flight .cursor-frame > i { transition: none; } }
-/* Portrait: the panel is parked at 1:1 (PanelDriver) in the band between the Core's strip (top 15%, route PORTRAIT_BAND_TOP)
-   and the log + rail (120 px); whatever is taller scrolls inside it. Projects become compact rows (title + role): the inspect sheet holds the rest. */
+/* Portrait: a section fills the band between the Core's strip (top 15%, route PORTRAIT_BAND_TOP) and the log + rail (120 px);
+   whatever is taller scrolls inside it. */
 @media (max-aspect-ratio: 4/5) {
-  .flight .panel, .flight .panel.wide { width: calc(100vw - 32px); max-height: calc(85dvh - 120px); box-sizing: border-box; padding: 22px 20px; overflow-y: auto; overscroll-behavior: contain; }
-  /* Scroll hint: a sticky fade at the foot of the panel; it sits below the content once scrolled to the end. */
-  .flight .panel::after { content: ''; display: block; position: sticky; bottom: 0; height: 24px; pointer-events: none; background: linear-gradient(transparent, var(--bg)); }
-  .flight .cards { grid-template-columns: 1fr; gap: 8px; }
-  .flight button.card { padding: 10px 14px; min-height: 44px; }
-  .flight .card > .muted { display: none; }
-  .flight .card-title { font-size: 18px; line-height: 1.25; margin: 0 0 2px; }
-  .flight .card-role { margin-top: 0; font-size: 13px; }
-  .flight h1.display { font-size: 60px; margin: 10px 0 24px; }
+  .flight .panel { top: 15dvh; bottom: 120px; background: color-mix(in srgb, var(--bg) var(--plate), transparent); }
+  .flight .panel .sec { padding: 16px 20px 0; justify-content: flex-start; pointer-events: var(--pe, none); }
+  /* Scroll hint: a sticky fade at the foot of the section; it sits below the content once scrolled to the end. */
+  .flight .panel .sec::after { content: ''; display: block; flex: none; position: sticky; bottom: 0; height: 24px; pointer-events: none; background: linear-gradient(transparent, var(--bg)); }
   .flight h2.display { font-size: 38px; margin: 8px 0 14px; }
   .flight .lead { font-size: 20px; margin-top: 12px; }
-  .flight .chip { font-size: 13px; }
+  .flight #contact .signature { position: static; translate: none; margin: 28px 0 8px; }
   .flight .btns { gap: 8px; margin-top: 18px; }
   .flight .tl li { padding-bottom: 8px; }
+  .flight #origin .sec > .tech { position: static; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 24px; }
+  .flight .tile { padding: 10px 6px; }
+  .flight .tile svg { width: 24px; height: 24px; margin-bottom: 6px; }
+  .flight .tile span { font-size: 12px; }
+  /* Shot on top, text below; trimmed so a slide and its bars fit the band (an overflowing band holds the wheel until its end). */
+  .flight .slide { grid-template-columns: 1fr; gap: 10px; align-items: start; }
+  .flight .slide .shot { aspect-ratio: 16 / 7; }
+  .flight .slide h2 { font-size: 22px; margin: 4px 0 6px; }
+  .flight .slide .short { font-size: 15px; margin-bottom: 8px; }
+  .flight .slide .meta { margin-bottom: 8px; }
+  .flight .slide .btns { margin-top: 10px; }
+  .flight .carnav { margin-top: 0; }
+  /* Experience: one column, the year and lit role above the cards; the column slides, so no scroll hint. */
+  .flight #experience .sec { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; padding-top: 12px; }
+  .flight #experience .sec::after { display: none; }
+  .flight #experience .sec > .kicker { margin-top: 0; }
+  .flight #experience .sec > .xp-r { grid-column: 1; grid-row: 3; margin-top: 14px; }
+  .flight .tabs { margin: 8px 0 10px; }
+  .flight .year { font-size: 56px; }
+  /* The lit card sits right under it with the same role and org: dropping the line (up to 3 when wrapped) leaves room for the tallest card. */
+  .flight .now { display: none; }
+  .flight .xp-r .role { padding: 12px 16px; margin-bottom: 12px; }
+  .flight .role .r { font-size: 18px; }
   .flight .rail button span { display: none; }
   .flight .rail { right: 12px; }
 }
-/* Landscape: the skill chips are always shown; the collapsible summary is portrait-only. */
-@media not (max-aspect-ratio: 4/5) { .flight details.skills > summary { display: none; } }
 
 /* Text over the open world gets a soft plate of the sky colour: debris drifting behind must never eat the contrast (AA). */
 .flight #log, .flight #relics, .flight .rail { padding: 4px 10px; border-radius: 6px; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(6px); }
 .flight .rail { padding: 6px 10px; }
 .flight .navlabel { background: color-mix(in srgb, var(--bg) 95%, transparent); }
 /* Daylight: dark shards behind a pale plate darken it fast, so the plates are more solid. */
-[data-theme="light"] .flight .panel { background: color-mix(in srgb, var(--bg) 93%, transparent); }
+[data-theme="light"] .flight .panel { --plate: 97%; } /* accent kickers on light have little headroom (4.9:1): debris behind the 7% left them under AA */
 [data-theme="light"] .flight #log, [data-theme="light"] .flight #relics, [data-theme="light"] .flight .rail,
 [data-theme="light"] .flight .navlabel, [data-theme="light"] .flight .toast { background: var(--bg); }
 [data-theme="light"] .flight .navlabel.on, [data-theme="light"] .flight .navlabel:hover { background: var(--bg); }
@@ -201,7 +327,7 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
 /* The title is too large for a plate: a faint halo of sky keeps a shard drifting behind it off the letterforms. */
 .flight #hero [data-hero="title"] { text-shadow: 0 0 1px var(--bg), 0 0 6px var(--bg), 0 0 14px var(--bg), 0 0 28px color-mix(in srgb, var(--bg) 80%, transparent); }
 
-/* Portrait: the rail is one compact row along the bottom, the HUD log just above it (panels fit above both: PanelDriver). */
+/* Portrait: the rail is one compact row along the bottom, the HUD log just above it (sections end above both). */
 @media (max-aspect-ratio: 4/5) {
   .flight .rail { top: auto; bottom: 10px; right: 50%; transform: translateX(50%); flex-direction: row; align-items: center; gap: 0; padding: 0 2px; white-space: nowrap; }
   .flight .rail button, .flight .rail-link { justify-content: center; padding: 0 6px; }
@@ -212,8 +338,8 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
    more solid instead, so the text keeps AA without it. */
 @media (pointer: coarse) {
   .flight * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-  .flight .panel { background: color-mix(in srgb, var(--bg) 88%, transparent); }
-  [data-theme="light"] .flight .panel { background: color-mix(in srgb, var(--bg) 94%, transparent); }
+  .flight .panel { --plate: 88%; }
+  [data-theme="light"] .flight .panel { --plate: 97%; } /* never below the light default */
   .flight #log, .flight #relics, .flight .rail, .flight .navlabel, .flight #hero [data-hero="kicker"], .flight #hero [data-hero="hint"] { background: color-mix(in srgb, var(--bg) 92%, transparent); }
 }
 
@@ -228,7 +354,7 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
   font-family: var(--font-mono, ui-monospace, monospace); font-size: 13px; letter-spacing: .2em; color: var(--accent); opacity: 1; transition: opacity .4s; }
 .flight .loader[data-ready="true"] { opacity: 0; }
 
-/* Contact whisper: the scene places it under the Core (translate); it never covers panel text. */
+/* Contact whisper: the scene places it under the Core (translate); it never covers section text. */
 .flight .beyond-hint { all: unset; box-sizing: border-box; position: fixed; left: 0; top: 0; z-index: 25; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px;
   cursor: pointer; font-size: 12px; letter-spacing: .06em; color: var(--muted); white-space: nowrap; border-radius: 999px;
   background: color-mix(in srgb, var(--bg) 85%, transparent); border: 1px dashed var(--line); animation: beyond-whisper 1.6s ease both; }
@@ -236,6 +362,6 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
 .flight .beyond-hint:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @keyframes beyond-whisper { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .flight .beyond-hint { animation: none; } }
-/* Portrait: the Core sits in the strip above the panel, left of centre, so the whisper is pinned to the free top-right corner beside it (the HUD relics are top-left). */
+/* Portrait: the Core sits in the strip above the section, left of centre, so the whisper is pinned to the free top-right corner beside it (the HUD relics are top-left). */
 @media (max-aspect-ratio: 4/5) { .flight .beyond-hint { left: auto; right: 8px; top: 3px; } }
 .flight .beyond-hint.still { animation: none; }
