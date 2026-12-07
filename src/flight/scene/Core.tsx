@@ -88,10 +88,14 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     const still = reducedMotion()
     // Contact, layer not opened yet: a slow pulse invites a click.
     if (!still && stopNow() === LAST && !getBeyond().used) fx.pulse = Math.max(fx.pulse, 0.4 * (0.5 + 0.5 * Math.sin(t * 1.4)))
-    // Where the Core is on screen, for e2e (it clicks the Core); written only when it moves.
+    // Where the Core is on screen (e2e clicks it; the section scrims open around it); written only when it moves.
     hv.copy(corePos).project(state.camera)
     const el = state.gl.domElement, cx = String(Math.round((hv.x * 0.5 + 0.5) * state.size.width)), cy = String(Math.round((-hv.y * 0.5 + 0.5) * state.size.height))
-    if (el.dataset.cx !== cx || el.dataset.cy !== cy) { el.dataset.cx = cx; el.dataset.cy = cy }
+    if (el.dataset.cx !== cx || el.dataset.cy !== cy) {
+      el.dataset.cx = cx; el.dataset.cy = cy
+      const root = document.documentElement.style // the section scrims open a hole here (the canvas is fixed at 0,0)
+      root.setProperty('--core-x', `${cx}px`); root.setProperty('--core-y', `${cy}px`)
+    }
     const fa = FORM_OF[i], fb = FORM_OF[i + 1], m = still ? (raw < 0.5 ? 0 : 1) : smoother(raw)
     // XP bar: its cells sit empty (dark) and fill gold, left to right, as you scroll on from Experience; reduced motion shows it full.
     const xpOn = weightOf(fa, fb, m, 'xp') > 0.5, lit = litCells(still ? 1 : xpFill(scroll.m), XP_CELLS.length)

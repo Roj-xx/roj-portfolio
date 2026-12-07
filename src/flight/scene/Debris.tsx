@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
-import { makeFacet } from './sigil'
+import { makeBits } from './sigil'
 import { Color, Euler, MathUtils, Matrix4, Quaternion, Vector3, type InstancedMesh } from 'three'
 import type { WorldPalette } from '../palette'
 import { frameUp, pathAt, right, STOPS } from '../route'
@@ -11,10 +11,11 @@ const { damp } = MathUtils
 const smoother = (u: number) => u * u * u * (u * (u * 6 - 15) + 10)
 export const hover = { onPointerOver: () => { document.body.style.cursor = 'pointer' }, onPointerOut: () => { document.body.style.cursor = '' } }
 
-/** Shards scattered along the whole route; they streak with speed and part around a fine pointer. */
+/** Binary bits (0s and 1s) scattered along the whole route; they streak with speed and part around a fine pointer. */
 export default function Debris({ count, pal }: { count: number; pal: WorldPalette }) {
-  const mesh = useRef<InstancedMesh>(null)
-  const facet = useMemo(() => makeFacet().scale(5, 5, 5), [])
+  // Two instanced meshes, 0s and 1s: bit k lives in mesh k % 2 at index k >> 1.
+  const meshes = useRef<(InstancedMesh | null)[]>([])
+  const bits = useMemo(() => makeBits().map((g) => g.scale(5, 5, 5)), [])
   const fine = useMemo(() => matchMedia('(pointer: fine)').matches, [])
   const d = useMemo(() => {
     const base = new Float32Array(count * 3), rot = new Float32Array(count * 3), off = new Float32Array(count * 3), s = new Float32Array(count), hid = new Float32Array(count).fill(-99)
@@ -31,15 +32,15 @@ export default function Debris({ count, pal }: { count: number; pal: WorldPalett
   }, [count])
   const tmp = useMemo(() => ({ m: new Matrix4(), st: new Matrix4(), q: new Quaternion(), e: new Euler(), sc: new Vector3(1, 1, 1), hit: new Vector3(), dir: new Vector3(), zero: new Vector3(), dlt: new Vector3() }), [])
   useEffect(() => {
-    const m = mesh.current
-    if (!m) return
+    const ms = meshes.current
+    if (!ms[0] || !ms[1]) return
     const c = new Color()
-    for (let k = 0; k < count; k++) m.setColorAt(k, c.set(pal.debris[k % pal.debris.length]))
-    m.instanceColor!.needsUpdate = true
+    for (let k = 0; k < count; k++) ms[k % 2]!.setColorAt(k >> 1, c.set(pal.debris[k % pal.debris.length]))
+    ms.forEach((m) => { m!.instanceColor!.needsUpdate = true })
   }, [count, pal])
   useFrame((state, dt) => {
-    const m = mesh.current
-    if (!m) return
+    const ms = meshes.current
+    if (!ms[0] || !ms[1]) return
     const cam = state.camera, t = state.clock.elapsedTime, now = performance.now() / 1000, f = shared.fwd
     tmp.dir.set(state.pointer.x, state.pointer.y, 0.5).unproject(cam).sub(cam.position).normalize()
     tmp.hit.copy(cam.position).addScaledVector(tmp.dir, 6 / Math.max(tmp.dir.dot(f), 1e-3))
@@ -61,14 +62,18 @@ export default function Debris({ count, pal }: { count: number; pal: WorldPalett
       tmp.sc.setScalar(s[k] * grow + 1e-4)
       tmp.m.compose(tmp.zero, tmp.q, tmp.sc).premultiply(tmp.st)
       tmp.m.setPosition(base[j] + off[j], base[j + 1] + off[j + 1], base[j + 2] + off[j + 2])
-      m.setMatrixAt(k, tmp.m)
+      ms[k % 2]!.setMatrixAt(k >> 1, tmp.m)
     }
-    m.instanceMatrix.needsUpdate = true
+    ms.forEach((m) => { m!.instanceMatrix.needsUpdate = true })
   })
   return (
-    <instancedMesh ref={mesh} geometry={facet} args={[undefined, undefined, count]} frustumCulled={false} {...hover}
-      onClick={(e) => { e.stopPropagation(); if (e.instanceId == null) return; d.hid[e.instanceId] = performance.now() / 1000; spawnSparks(e.point) }}>
-      <meshStandardMaterial flatShading metalness={0.35} roughness={0.35} />
-    </instancedMesh>
+    <>
+      {bits.map((g, b) => (
+        <instancedMesh key={b} ref={(el) => { meshes.current[b] = el }} geometry={g} args={[undefined, undefined, (count + 1 - b) >> 1]} frustumCulled={false} {...hover}
+          onClick={(e) => { e.stopPropagation(); if (e.instanceId == null) return; d.hid[e.instanceId * 2 + b] = performance.now() / 1000; spawnSparks(e.point) }}>
+          <meshStandardMaterial flatShading metalness={0.35} roughness={0.35} />
+        </instancedMesh>
+      ))}
+    </>
   )
 }
