@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
-import { Color, DoubleSide, MathUtils, MeshPhysicalMaterial, Vector3, type Group, type Mesh, type MeshBasicMaterial, type PointLight, type Points, type PointsMaterial, type Sprite, type SpriteMaterial } from 'three'
+import { Color, DoubleSide, MathUtils, MeshPhysicalMaterial, Vector3, type Group, type Mesh, type MeshBasicMaterial, type PointLight, type Sprite, type SpriteMaterial } from 'three'
 import { getBeyond, openBeyond } from '../../beyond'
 import { FORM_OF, XP_CELLS, type FormId } from '../formLayouts'
 import { blendInto, litCells, newPose, poseAt, xpFill } from '../formMorph'
@@ -36,7 +36,7 @@ const SCATTER = 0.8
 /** Each part's place in the XP bar's fill order, or -1. */
 const CELL_RANK = Array.from({ length: 24 }, (_, k) => XP_CELLS.indexOf(k))
 
-/** The Core: the sigil's 24 parts, breaking apart and re-forming into each stop's form as you scroll; embers at the forge stop. */
+/** The Core: the sigil's 24 parts, breaking apart and re-forming into each stop's form as you scroll */
 export default function Core({ pal }: { pal: WorldPalette }) {
   const parts = useMemo(makeParts, [])
   // One material for all 24 parts: only the arrangement changes between chapters.
@@ -53,8 +53,6 @@ export default function Core({ pal }: { pal: WorldPalette }) {
   const light = useRef<PointLight>(null)
   const glow = useRef<Sprite>(null)
   const shock = useRef<Mesh>(null)
-  const embers = useRef<Points>(null)
-  const emberData = useMemo(() => ({ a: new Float32Array(48 * 3), ph: Array.from({ length: 48 }, () => [Math.random() * 6.28, 1.2 + Math.random() * 1.2, Math.random()]) }), [])
   const sway = useRef(0)
   const goldShock = useRef<Mesh>(null)
   const halo = useRef<Mesh>(null)
@@ -107,7 +105,9 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     if (form !== lastForm.current) { lastForm.current = form; fx.pulse = 1; spawnSparks(corePos, pal.glow, 0.8) }
     const hero = shared.hero
     // At the hero the hero sigil (HeroShards) stands in, so the Core grows in as the hero fades.
-    const size = SCALE * fit * (1 + fx.pulse * 0.22) * (1 + hero * 0.55) * (1 - hero * (1 - heroFit(portrait))) * (1 - hero)
+    // Origin's tome and Contact's envelope stand alone beside their text, so they grow toward the hero sigil's size.
+    const big = 1 + 0.4 * (weightOf(fa, fb, m, 'tome') + weightOf(fa, fb, m, 'envelope'))
+    const size = SCALE * big * fit * (1 + fx.pulse * 0.22) * (1 + hero * 0.55) * (1 - hero * (1 - heroFit(portrait))) * (1 - hero)
     b.scale.setScalar(size); b.visible = size > 0.001
     // Square to the screen (the camera's own turn, not a look at it: off-centre, a look-at keystones the forms and tips the anvil's face), then a bounded sway (never past 0.45 rad), so the sigil's letters never turn edge-on.
     sway.current += dt * (0.3 + shared.speed * 0.02)
@@ -143,24 +143,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     }
     ring(shock.current, fx.flash, 4.5)
     ring(goldShock.current, fx.gold, 5.5)
-    // Forge embers: sparks rising behind the anvil (never in front of it, so they don't cover it), swinging side to side.
     const rr = RR, uu = UU
-    const em = embers.current
-    if (em) {
-      const forge = weightOf(fa, fb, m, 'anvil')
-      em.visible = forge > 0.05
-      if (em.visible) {
-        emberData.ph.forEach((ph, k) => {
-          const life = (t * 0.35 + ph[2]) % 1, a = ph[0] + t * 0.8
-          const x = Math.cos(a) * ph[1] * fit, y = (life * 3.4 - 1.2) * fit, back = (0.9 + Math.abs(Math.sin(a)) * ph[1] * 0.6) * fit
-          emberData.a[k * 3] = corePos.x + rr.x * x + uu.x * y + shared.fwd.x * back
-          emberData.a[k * 3 + 1] = corePos.y + rr.y * x + uu.y * y + shared.fwd.y * back
-          emberData.a[k * 3 + 2] = corePos.z + rr.z * x + uu.z * y + shared.fwd.z * back
-        })
-        em.geometry.attributes.position.needsUpdate = true
-        ;(em.material as PointsMaterial).opacity = forge
-      }
-    }
     // Absorbed shards orbit the Core as gold satellites until all four merge in.
     satR.current = damp(satR.current, u.whole ? 0 : 1, 2.5, dt)
     sats.current.forEach((s, k) => {
@@ -188,10 +171,6 @@ export default function Core({ pal }: { pal: WorldPalette }) {
       <sprite ref={glow}>
         <spriteMaterial map={glowTexture} transparent depthWrite={false} blending={blending} fog={false} />
       </sprite>
-      <points ref={embers} frustumCulled={false} visible={false}>
-        <bufferGeometry><bufferAttribute attach="attributes-position" args={[emberData.a, 3]} /></bufferGeometry>
-        <pointsMaterial size={0.22} map={glowTexture} color={pal.forge.ember} transparent depthWrite={false} fog={false} blending={blending} />
-      </points>
       {[0, 1, 2, 3].map((k) => (
         <mesh key={k} ref={(el) => { sats.current[k] = el }} visible={false}>
           <primitive object={facet} attach="geometry" />

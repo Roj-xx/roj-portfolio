@@ -12,13 +12,13 @@ const CARDS = [...H.filter((h) => h.card === 'big'), ...H.filter((h) => h.card =
 const REST = H.filter((h) => !h.card && h.title !== CERTS)
 const CERT = H.find((h) => h.title === CERTS)!
 
+/** Three screens, one per step: the wins, the rest of the honours, the certifications. */
 export default function HonoursPanel() {
   const { stop, step } = useFlightUI()
   const here = stop === 4
   // While the section fades in or out, hold the end step it is arriving at or leaving from (as Projects does).
   const cur = here ? step : stop < 4 ? 0 : STEPS[3] - 1
   const [k, setK] = useState(1) // count-up progress, 0..1
-  const [flipped, setFlipped] = useState<number | null>(null)
   const sec = useRef<HTMLDivElement>(null)
   // Count up over 900 ms, ease-out, each time the section arrives.
   useLayoutEffect(() => {
@@ -43,11 +43,13 @@ export default function HonoursPanel() {
     prev.current = pos
   }, [stop, cur])
   const n = (v: number) => Math.round(v * k)
+  const scr = (i: number) => (i === cur ? 'scr on' : i < cur ? 'scr past' : 'scr')
+  const back = (i: number) => () => { if (getUI().step !== i) goToStep(4, i) }
   return (
     <Panel chapter={3} wide fit>
       <h2 className="display rv"><Underline>Honours</Underline></h2>
-      <div ref={sec} className={cur ? 'hon rv at1' : 'hon rv'}>
-        <div className="scr">
+      <div ref={sec} className="hon rv">
+        <div className={scr(0)}>
           <div className="stats">
             <p className="stat"><b className="display">{n(S.champs)}</b><span className="mono">Championships</span></p>
             <p className="stat"><b className="display">Top 12</b><span className="mono">PH Startup Week</span></p>
@@ -55,23 +57,29 @@ export default function HonoursPanel() {
             <p className="stat"><b className="display">{n(S.certs)}</b><span className="mono">Trainings &amp; certs</span></p>
           </div>
           <div className="wins">
-            {CARDS.map((h, i) => (
-              <button key={h.title} type="button" className={`flip${h.card === 'big' ? ' big' : ''}${flipped === i ? ' on' : ''}`}
-                onClick={() => setFlipped(flipped === i ? null : i)} onFocus={() => { if (getUI().step !== 0) goToStep(4, 0) }}>
-                <span className="in">
-                  <span className="face front"><span className="t mono">{h.label}</span><span className="h display">{h.title}</span></span>
-                  <span className="face back"><span className="t mono">{h.issuer}</span>{h.note && <span className="p">{h.note}</span>}</span>
-                </span>
-              </button>
+            {/* Hover or focus fades in the card's highlight; no flip. */}
+            {CARDS.map((h) => (
+              <div key={h.title} className={`win${h.card === 'big' ? ' big' : ''}`} tabIndex={0} onFocus={back(0)}>
+                <span className="t mono">{h.label}</span>
+                <span className="h display">{h.title}</span>
+                <span className="p">{h.note || h.issuer}</span>
+              </div>
             ))}
           </div>
         </div>
-        <div className="scr">
-          <ul className="tl">
+        <div className={scr(1)}>
+          <h3 className="display">Also recognised</h3>
+          <ul className="more">
             {REST.map((h) => (
-              <li key={h.title}><b>{h.title}</b> · {h.issuer}{h.year && <span className="muted mono"> {h.year}</span>}</li>
+              <li key={h.title} tabIndex={0} onFocus={back(1)}>
+                <b>{h.title}</b>
+                <span className="mono">{h.issuer}{h.year && ` · ${h.year}`}</span>
+                {h.note && <span className="p">{h.note}</span>}
+              </li>
             ))}
           </ul>
+        </div>
+        <div className={scr(2)}>
           <h3 className="display">{CERT.title}</h3>
           <ul className="certs">{CERT.note.split('; ').map((c) => <li key={c}>{c}</li>)}</ul>
         </div>

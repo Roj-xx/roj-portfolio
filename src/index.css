@@ -85,7 +85,14 @@ h3 {
 
 /* "Beyond the office" layer (flight and flat page): five panels in a row; the one you point at, tap or focus opens wide (beyond-v1 option A). */
 .beyond-layer { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px;
-  background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(6px); }
+  background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(6px); animation: beyond-fade .4s ease both; }
+/* Reveal: the backdrop fades in, the box rises and unfolds, then the panels slide in one after another. */
+.beyond { animation: beyond-rise .6s cubic-bezier(.2,.8,.2,1) both; }
+.beyond .pan { animation: beyond-pan .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(.2s + var(--k, 0) * .07s); }
+@keyframes beyond-fade { from { opacity: 0; } }
+@keyframes beyond-rise { from { opacity: 0; translate: 0 40px; scale: .96; } }
+@keyframes beyond-pan { from { opacity: 0; translate: 0 24px; } }
+@media (prefers-reduced-motion: reduce) { .beyond-layer, .beyond, .beyond .pan { animation: none; } }
 .beyond { width: min(1080px, 100%); max-height: 100%; display: flex; flex-direction: column; box-sizing: border-box;
   border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); }
 .beyond header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 22px 14px; }
@@ -137,13 +144,14 @@ h3 {
 /* Contact links (flight and flat page): email box with copy, then round icons with tooltips below. --ok is the copied green. */
 .contact-links { --ok: #2f5d3a; --ok-fg: #e6f5e9; --ok-line: #4f9a62; }
 [data-theme="light"] .contact-links { --ok: #2f6b3e; --ok-fg: #f2fbf4; --ok-line: #2f6b3e; }
-.contact-links .field { display: inline-flex; align-items: center; max-width: 100%; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--fg) 4%, var(--bg)); overflow: hidden; }
-.contact-links .addr { font: 16px var(--font-mono); padding: 12px 6px 12px 16px; user-select: all; overflow-wrap: anywhere; color: var(--fg); }
+.contact-links { display: inline-flex; flex-direction: column; max-width: 100%; } /* the email box and the icon row share one width, aligned both ends */
+.contact-links .field { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--fg) 4%, var(--bg)); overflow: hidden; }
+.contact-links .addr { flex: 1; font: 16px var(--font-mono); padding: 12px 6px 12px 16px; user-select: all; overflow-wrap: anywhere; color: var(--fg); }
 .contact-links .field button { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--accent); cursor: pointer; display: grid; place-items: center; border-radius: 8px; margin: 2px; transition: background .2s, color .2s; }
 .contact-links .field button svg { width: 18px; height: 18px; }
 .contact-links .field button:hover { background: var(--accent); color: var(--bg); }
 .contact-links .field button.ok { background: var(--ok); color: var(--ok-fg); }
-.contact-links .socials { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; }
+.contact-links .socials { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; margin-top: 22px; }
 .contact-links .soc { position: relative; box-sizing: border-box; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); background: none; padding: 0; cursor: pointer;
   display: grid; place-items: center; color: var(--accent); transition: border-color .2s, translate .2s, background .2s; }
 .contact-links .soc:hover, .contact-links .soc:focus-visible { border-color: var(--accent); translate: 0 -4px; background: color-mix(in srgb, var(--accent) 12%, transparent); }

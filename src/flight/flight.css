@@ -69,8 +69,7 @@
 .flight .role:focus-visible, .flight .tab:focus-visible, .flight .btn:focus-visible,
 .flight .rail button:focus-visible, .flight .rail a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* Origin: the name leads, up in the open top-left; the stack is a quiet line of tags, not buttons. */
-.flight #origin .sec { justify-content: flex-start; padding-top: clamp(64px, 13vh, 150px); }
+/* Origin: the name leads, centred down the left like Contact; the stack is a quiet line of tags, not buttons. */
 .flight .origin-name { font-size: clamp(44px, min(7vw, 11vh), 112px); line-height: .98; margin: 10px 0 14px; letter-spacing: -.01em; }
 .flight #origin.panel:not(.wide) .sec > .origin-name { max-width: 900px; }
 .flight .origin-name .hl { color: var(--accent); }
@@ -150,67 +149,68 @@
 .flight .role .r { font-size: 21px; margin: 4px 0 2px; }
 .flight .role .o { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
 .flight .role .s { font-size: 14px; line-height: 1.45; }
-/* Honours: two screens in one grid cell. Step 1 slides the stats and flip cards up and the rest in (opacity, not visibility:
-   the step-0 cards stay focusable, and focusing one goes back to step 0). Clip, not hidden, so focus never scrolls the box. */
+/* Honours: three screens in one grid cell, one per step (opacity, not visibility:
+   cards on other screens stay focusable, and focusing one goes back to its step). Clip, not hidden, so focus never scrolls the box. */
 .flight #honours { --card: color-mix(in srgb, var(--fg) 4%, var(--bg)); }
 .flight #honours h2.display { margin: 8px 0 14px; }
 /* Contact: text on the left; the Signature sits low in the right half, left of the Core and its "there's more of me" hint (which hangs under it). */
 .flight #contact h2.display { line-height: 1.05; }
+.flight #contact .cta { margin: 18px 0 0; font-family: var(--font-display); font-size: clamp(22px, 2.2vw, 30px); color: var(--accent); }
 .flight #contact .contact-links { margin-top: 28px; }
 .flight #honours .hon { display: grid; overflow: clip; position: relative; }
-.flight #honours .scr { grid-area: 1 / 1; transition: translate .7s cubic-bezier(.65,0,.35,1), opacity .5s; }
-.flight #honours .hon.at1 .scr:first-child { translate: 0 -100%; opacity: 0; pointer-events: none; }
-.flight #honours .hon:not(.at1) .scr:last-child { translate: 0 60px; opacity: 0; pointer-events: none; }
+/* Three screens stacked in one cell: the current one shows, past ones lift away, later ones wait below. */
+.flight #honours .scr { grid-area: 1 / 1; transition: translate .7s cubic-bezier(.65,0,.35,1), opacity .5s; translate: 0 60px; opacity: 0; pointer-events: none; }
+.flight #honours .scr.on { translate: none; opacity: 1; pointer-events: auto; }
+.flight #honours .scr.past { translate: 0 -100%; }
 .flight #honours .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 14px; padding-right: clamp(0px, 16vw, 240px); } /* the trophy rests top-right */
 .flight #honours .stat { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; background: var(--card); }
 .flight #honours .stat b { display: block; font-weight: 400; font-size: clamp(28px, 3.4vw, 46px); line-height: 1; color: var(--accent); }
 .flight #honours .stat span { font-size: 12px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
 .flight #honours .wins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-.flight #honours .flip { all: unset; box-sizing: border-box; display: block; cursor: pointer; perspective: 900px; height: clamp(96px, 10vw, 124px); color: var(--fg); border-radius: 8px; }
-.flight #honours .flip.big { grid-column: span 2; height: clamp(110px, 12vw, 150px); }
-.flight #honours .flip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.flight #honours .flip .in { display: block; position: relative; height: 100%; transition: transform .6s cubic-bezier(.4,.2,.2,1); transform-style: preserve-3d; }
-@media (hover: hover) { .flight #honours .flip:hover .in { transform: rotateY(180deg); } }
-.flight #honours .flip:focus-visible .in, .flight #honours .flip.on .in { transform: rotateY(180deg); }
-.flight #honours .face { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; overflow: hidden;
-  backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; background: var(--card); }
-.flight #honours .flip.big .front { border-color: color-mix(in srgb, var(--accent) 45%, var(--bg));
+/* A win card: hover or focus fades its highlight in under the title (no flip). */
+.flight #honours .win { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; height: clamp(112px, 11vw, 136px); padding: 12px 16px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg); overflow: hidden; transition: border-color .3s, background .3s; }
+.flight #honours .win.big { grid-column: span 2; height: clamp(110px, 12vw, 150px); border-color: color-mix(in srgb, var(--accent) 45%, var(--bg));
   background: linear-gradient(315deg, color-mix(in srgb, var(--accent) 16%, var(--card)), var(--card) 60%); } /* tint from the far corner: the accent label top-left stays AA */
-.flight #honours .back { transform: rotateY(180deg); background: color-mix(in srgb, var(--accent) 5%, var(--bg)); border-color: var(--accent); } /* 5%: the accent issuer on it stays AA in daylight */
-.flight #honours .face .t { font-size: 12px; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; }
-.flight #honours .face .h { margin-top: 4px; font-size: 18px; line-height: 1.2; }
-.flight #honours .flip.big .h { font-size: clamp(20px, 2.1vw, 28px); }
-.flight #honours .face .p { margin-top: 4px; font-size: 14px; line-height: 1.4; }
-.flight #honours .tl { max-width: 560px; }
-.flight #honours h3 { font-weight: 400; font-size: 26px; margin: 18px 0 10px; }
-.flight #honours .certs { columns: 2; column-gap: 40px; margin: 0; padding: 14px 20px 14px 38px; font-size: 14px; line-height: 1.45;
-  border: 1px solid var(--line); border-radius: 8px; background: var(--card); list-style: square; }
-.flight #honours .certs li { break-inside: avoid; padding: 3px 0; }
+.flight #honours .win:hover, .flight #honours .win:focus-visible { border-color: var(--accent); }
+.flight #honours .win:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.flight #honours .win .t { font-size: 12px; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; }
+.flight #honours .win .h { margin-top: 4px; font-size: 18px; line-height: 1.2; }
+.flight #honours .win.big .h { font-size: clamp(20px, 2.1vw, 28px); }
+.flight #honours .win .p { font-size: 14px; line-height: 1.4; color: var(--muted); max-height: 0; opacity: 0; transition: max-height .4s ease, opacity .4s ease, margin .4s ease; }
+.flight #honours .win:hover .p, .flight #honours .win:focus .p { max-height: 3em; opacity: 1; margin-top: 6px; }
+.flight #honours h3 { font-weight: 400; font-size: clamp(24px, 2.6vw, 34px); margin: 6px 0 22px; }
+/* Screen 2: the other honours, roomy cards in three columns. */
+.flight #honours .more { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.flight #honours .more li { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); transition: border-color .3s; }
+.flight #honours .more li:hover, .flight #honours .more li:focus-visible { border-color: var(--accent); }
+.flight #honours .more li:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.flight #honours .more b { font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 1.25; }
+.flight #honours .more .mono { font-size: 12px; letter-spacing: .06em; color: var(--muted); }
+.flight #honours .more .p { font-size: 14px; line-height: 1.45; }
+/* Screen 3: the certifications, two airy columns. */
+.flight #honours .certs { columns: 2; column-gap: 48px; margin: 0; padding: 22px 28px 22px 46px; font-size: 15px; line-height: 1.5;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--card); list-style: square; }
+.flight #honours .certs li { break-inside: avoid; padding: 5px 0; }
 .flight #honours .certs li::marker { color: var(--accent); }
-/* Reduced motion: no slide, and the cards show the back text under the front instead of turning. */
 @media (prefers-reduced-motion: reduce) {
   .flight #honours .scr { transition: none; }
-  .flight #honours .flip, .flight #honours .flip.big { height: auto; }
-  .flight #honours .flip .in, .flight #honours .flip:hover .in, .flight #honours .flip:focus-visible .in, .flight #honours .flip.on .in { transform: none; transition: none;
-    border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
-  .flight #honours .face { position: static; backface-visibility: visible; -webkit-backface-visibility: visible; border: 0; background: none; padding-bottom: 0; }
-  .flight #honours .flip .back { position: static; transform: none; padding: 4px 16px 14px; }
+  .flight #honours .win .p { transition: none; }
 }
-/* Portrait: stats 2 x 2, cards in one column (flip on tap). The band scrolls, so the screen not shown leaves the flow. */
+/* Portrait: stats 2 x 2, one column of cards. The band scrolls, so the screens not shown leave the flow. */
 @media (max-aspect-ratio: 4/5) {
-  .flight #honours .hon.at1 .scr:first-child, .flight #honours .hon:not(.at1) .scr:last-child { position: absolute; inset: 0 0 auto; }
+  .flight #honours .scr:not(.on) { position: absolute; inset: 0 0 auto; }
   .flight #honours .stats { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; padding-right: 0; }
   .flight #honours .stat { padding: 8px 12px; }
-  .flight #honours .wins { grid-template-columns: 1fr; gap: 8px; }
-  .flight #honours .flip, .flight #honours .flip.big { grid-column: auto; }
-  .flight #honours .face { padding: 10px 14px; }
-  .flight #honours .flip.big .h { font-size: 19px; }
-  .flight #honours .face .h { font-size: 16px; }
-  .flight #honours h3 { font-size: 22px; margin-top: 10px; }
+  .flight #honours .wins, .flight #honours .more { grid-template-columns: 1fr; gap: 8px; }
+  .flight #honours .win, .flight #honours .win.big { grid-column: auto; height: auto; min-height: 84px; padding: 10px 14px; }
+  .flight #honours .win .p { max-height: none; opacity: 1; margin-top: 4px; } /* no hover on touch: the highlight shows */
+  .flight #honours .win.big .h { font-size: 19px; }
+  .flight #honours .win .h { font-size: 16px; }
+  .flight #honours .more li { padding: 14px 16px; }
+  .flight #honours h3 { font-size: 22px; margin: 10px 0 12px; }
   .flight #honours .certs { columns: 1; padding: 10px 14px 10px 32px; }
 }
-/* Fixed height only for the flipping card: under reduced motion it grows to hold the back text below the front. */
-@media (max-aspect-ratio: 4/5) and (prefers-reduced-motion: no-preference) { .flight #honours .flip, .flight #honours .flip.big { height: 96px; } }
 @media (prefers-reduced-motion: reduce) {
   .flight .swap > span, .flight .year span { animation: none; }
   .flight .tile, .flight .track, .flight .slide .txt > *, .flight .slide .shot img, .flight .xp-r ol, .flight .xp-r .role { transition: none; }
@@ -224,6 +224,8 @@
 .flight .rail button i { width: 8px; height: 8px; border: 1px solid var(--muted); transform: rotate(45deg); transition: all .3s; }
 .flight .rail button[aria-current="true"] { color: var(--fg); }
 .flight .rail button { color: var(--fg); } /* no plate behind the rail: muted is too faint over the shards */
+/* No panel, but each label sits in a soft feathered glow (no edge) so it stays readable over any shard. */
+.flight .rail button span, .flight .rail-link { background: radial-gradient(closest-side, var(--bg) 55%, color-mix(in srgb, var(--bg) 0%, transparent)); padding: 6px 12px; margin: -6px -12px; }
 .flight .rail button[aria-current="true"] i { background: var(--accent); border-color: var(--accent); }
 .flight .rail-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; }
 .flight .rail-link:hover { color: var(--fg); }

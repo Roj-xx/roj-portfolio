@@ -17,13 +17,19 @@ const portrait = () => matchMedia('(max-aspect-ratio: 4/5)').matches
 const spotify = (url: string) => new URL(url).hostname === 'open.spotify.com'
 // Photos dropped into src/assets/beyond/<category>/ are picked up at build time, in file-name order.
 const PHOTOS = import.meta.glob('../assets/beyond/*/*.{jpg,jpeg,png,webp,avif}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
-const photosOf = (id: string) => Object.keys(PHOTOS).filter((p) => p.includes(`/beyond/${id}/`)).sort().map((p) => PHOTOS[p])
+// Each panel opens on its chosen photo; the rest follow in file-name order.
+const FIRST: Record<string, string> = { volunteering: 'sv5', music: 'mcr', games: 'dota2', sports: 'pickle1', stories: 'got' }
+const photosOf = (id: string) => {
+  const all = Object.keys(PHOTOS).filter((p) => p.includes(`/beyond/${id}/`)).sort()
+  const first = all.findIndex((p) => p.split('/').pop()!.replace(/\.\w+$/, '') === FIRST[id])
+  return (first > 0 ? [...all.slice(first), ...all.slice(0, first)] : all).map((p) => PHOTOS[p])
+}
 
 /** The open panel's photos cross-fade every 2.5 s (reduced motion: the first one stays). */
 function Slides({ urls, on }: { urls: string[]; on: boolean }) {
   const [k, setK] = useState(0)
   useEffect(() => {
-    if (!on || urls.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!on || urls.length < 2 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     const id = setInterval(() => setK((i) => (i + 1) % urls.length), 2500)
     return () => clearInterval(id)
   }, [on, urls.length])
@@ -73,7 +79,7 @@ function Dialog() {
             // The photos tell it; only links (a bare URL item) stay as text.
             const links = items.filter((t) => t.startsWith('https://'))
             return (
-              <section key={id} className={i === open ? 'pan on' : 'pan'} onMouseEnter={() => { if (!portrait()) setOpen(i) }}>
+              <section key={id} className={i === open ? 'pan on' : 'pan'} style={{ '--k': i } as React.CSSProperties} onMouseEnter={() => { if (!portrait()) setOpen(i) }}>
                 <Slides urls={photosOf(id)} on={i === open} />
                 <h3>
                   <button type="button" aria-expanded={i === open} aria-controls={links.length ? `beyond-${id}` : undefined} onClick={() => setOpen(i)} onFocus={() => setOpen(i)}>

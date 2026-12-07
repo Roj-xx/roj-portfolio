@@ -10,7 +10,7 @@ import { getUI, panelEls, scroll, setUI } from './store'
 export const LAST = CHAPTERS.length
 const roles = (k: 'work' | 'lead') => content.experience.filter((e) => e.kind === k).length
 /** Steps held at each chapter stop. Experience steps through every work role, then every leadership role. */
-export const STEPS: number[] = [1, content.projects.length, roles('work') + roles('lead'), 2, 1]
+export const STEPS: number[] = [1, content.projects.length, roles('work') + roles('lead'), 3, 1]
 export const SEGS = buildSegments(STEPS)
 let lenis: Lenis | null = null
 /** A stop flight's destination progress until it lands or the user scrolls; a resize keeps it. */

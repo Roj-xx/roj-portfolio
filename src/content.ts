@@ -32,7 +32,7 @@ export type Content = {
   beyond: Record<'volunteering' | 'music' | 'games' | 'sports' | 'stories', BeyondCategory>
   story: { name: string; log: string }[]
   relics: [string, string, string, string]
-  contact: { blurb: string; email: string; github: string; linkedin: string; resume: string; phone: string; facebook: string; discord: string }
+  contact: { blurb: string; cta: string; email: string; github: string; linkedin: string; resume: string; phone: string; facebook: string; discord: string }
 }
 
 const honour = (title: string, issuer: string, year = '', note = '', card?: Honour['card'], label?: string): Honour => ({ title, issuer, year, note, card, label })
@@ -240,17 +240,17 @@ export const content: Content = {
     },
   ],
   honours: [
-    honour('Top 12 Finalist, Philippine Startup Week', 'National Flash Pitching for SIW 2027 Indonesia', '', 'Out of 75+ startups.', 'small', 'Finalist'),
-    honour('Startup Exhibitor, Team VELLA', 'Philippine Startup Week, Quezon City', '2026', '', 'small', 'Exhibitor · 2026'),
-    honour('Champion, HANDA MIMAROPA Resilience Innovation Challenge', 'DOST, RSTW 2026', '2026', '', 'big', 'Champion · 2026'),
-    honour('Champion, Provincial Pitching Competition', 'DOST', '', '', 'big', 'Champion'),
-    honour('Champion, Hackathon', 'Marinduque Innovation Fest', '2026', '', 'big', 'Champion · 2026'),
-    honour('Champion, Level Up 3.0 E-Sports Game Development Challenge', 'Regional Qualifiers', '', '', 'big', 'Champion'),
-    honour('2nd Runner-Up, Base Hackathon', 'Game Development', '', '', 'small', '2nd Runner-up'),
+    honour('Top 12 Finalist, Philippine Startup Week', 'National Flash Pitching for SIW 2027 Indonesia', '', 'Out of 75+ startups, for the SIW 2027 Indonesia flash pitch.', 'small', 'Finalist'),
+    honour('Startup Exhibitor, Team VELLA', 'Philippine Startup Week, Quezon City', '2026', 'Showed VELLA at Philippine Startup Week in Quezon City.', 'small', 'Exhibitor · 2026'),
+    honour('Champion, HANDA MIMAROPA Resilience Innovation Challenge', 'DOST, RSTW 2026', '2026', 'First place at DOST Regional Science and Technology Week 2026.', 'big', 'Champion · 2026'),
+    honour('Champion, Provincial Pitching Competition', 'DOST', '', 'Won the DOST provincial pitching round.', 'big', 'Champion'),
+    honour('Champion, Hackathon', 'Marinduque Innovation Fest', '2026', 'Top team at the Marinduque Innovation Fest 2026 hackathon.', 'big', 'Champion · 2026'),
+    honour('Champion, Level Up 3.0 E-Sports Game Development Challenge', 'Regional Qualifiers', '', 'Won the regional qualifiers, then exhibited at the national finals.', 'big', 'Champion'),
+    honour('2nd Runner-Up, Base Hackathon', 'Game Development', '', 'Third place in the game development track.', 'small', '2nd Runner-up'),
     honour('National Exhibitor, Level Up 3.0 E-Sports Game Development Challenge', 'National finals'),
     honour('2nd Runner-Up, eGames Sport Development Challenge', 'Marinduque Innovation Fest', '2026'),
     honour('Student Speaker, MarSU SDG Fridays 2026', 'Team VELLA, with HCMUT Vietnam', '2026', 'Innovating Beyond Borders: global partnerships for industry, innovation and infrastructure.'),
-    honour("Dean's Lister", 'Marinduque State University', '', '', 'small', 'Academic'),
+    honour("Dean's Lister", 'Marinduque State University', '', 'Academic honour at Marinduque State University.', 'small', 'Academic'),
     honour('Outstanding Student Volunteer', 'Marinduque State College', '2022'),
     honour('Top 3, National Board of Review for Eagle Scouts', 'BSP, Marinduque Council', '2019'),
     honour('Eagle Scout Awardee', 'Boy Scouts of the Philippines'),
@@ -286,7 +286,8 @@ export const content: Content = {
   ],
   relics: ['Grit', 'Craft', 'Trust', 'Resolve'],
   contact: {
-    blurb: 'Looking for a software development or project management internship.',
+    blurb: "Currently open to software development and project management internship opportunities.",
+    cta: "Let's connect.",
     email: 'roj.laguna@gmail.com',
     github: 'https://github.com/Roj-xx',
     linkedin: 'https://www.linkedin.com/in/rojlaguna/',
