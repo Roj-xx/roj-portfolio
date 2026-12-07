@@ -29,7 +29,11 @@ export function setScrollLocked(locked: boolean) {
 export function initScroll(): () => void {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) lenis = new Lenis({ autoRaf: true })
   const sync = (immediate: boolean) => scrollTo(chapterFromHash(location.hash) ?? 'origin', immediate)
-  if (chapterFromHash(location.hash)) sync(true)
+  if (chapterFromHash(location.hash)) {
+    sync(true)
+    // Web fonts can rewrap the text above the chapter after this first jump: land again once they are in.
+    document.fonts?.ready.then(() => { if (chapterFromHash(location.hash)) sync(true) })
+  }
   const onPop = () => sync(false)
   addEventListener('popstate', onPop)
   return () => {
