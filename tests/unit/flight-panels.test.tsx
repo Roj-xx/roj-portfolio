@@ -1,5 +1,5 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Rail from '../../src/flight/Rail'
 import OriginPanel from '../../src/flight/panels/OriginPanel'
 import ProjectsPanel from '../../src/flight/panels/ProjectsPanel'
@@ -91,6 +91,16 @@ describe('flight panels', () => {
     expect(panelEls[2]!.style.visibility).toBe('visible')
     expect(panelEls[2]!.style.getPropertyValue('--pe')).toBe('none') // under half shown: no clicks yet
     expect(panelEls[0]!.style.visibility).toBe('hidden')
+  })
+
+  it('reduced motion: the section still fades, its reveal is complete at once', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    render(<Harness />)
+    scroll.vis = [0, 0, 0.3, 0, 0]
+    applySections()
+    expect(panelEls[2]!.style.getPropertyValue('--v')).toBe('0.3')
+    expect(panelEls[2]!.style.getPropertyValue('--rv')).toBe('1')
+    vi.unstubAllGlobals()
   })
 
   it('no skill filter; a role button toggles its detail', () => {

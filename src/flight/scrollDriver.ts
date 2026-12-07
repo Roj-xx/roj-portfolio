@@ -2,6 +2,7 @@ import Lenis from 'lenis'
 import { getBeyond } from '../beyond'
 import { CHAPTERS, chapterForKey } from '../chapters'
 import { content } from '../content'
+import { reducedMotion } from './reveal'
 import { buildSegments, holdStart, mapScroll, sectionVis, stepY } from './scrollMap'
 import { getUI, panelEls, scroll, setUI } from './store'
 
@@ -26,15 +27,15 @@ export const initialStopFromHash = (hash: string): number | null => {
   return i < 0 ? null : i + 1
 }
 
-/** Write the mapped scroll onto each section: --h (hold progress, current stop only), --v and --rv (visibility), --pe (clickable from half shown), and hidden at 0. */
+/** Write the mapped scroll onto each section: --h (hold progress, current stop only), --v (visibility), --rv (its reveal: complete at once under reduced motion), --pe (clickable from half shown), and hidden at 0. */
 export function applySections() {
-  const { m, vis } = scroll
+  const { m, vis } = scroll, still = reducedMotion()
   panelEls.forEach((el, ch) => {
     if (!el) return
     const v = vis[ch]
     el.style.setProperty('--h', String(ch + 1 === m.stop ? m.h : 0))
     el.style.setProperty('--v', String(v))
-    el.style.setProperty('--rv', String(v))
+    el.style.setProperty('--rv', still ? '1' : String(v))
     el.style.setProperty('--pe', v >= 0.5 ? 'auto' : 'none')
     el.style.visibility = v > 0 ? 'visible' : 'hidden'
   })
