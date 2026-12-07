@@ -67,9 +67,9 @@ describe('flight panels', () => {
     expect(order.length).toBeGreaterThan(railCount)
   })
 
-  it('Origin heading is the rotating line with the kicker', () => {
+  it('Origin heading is the name, with the kicker', () => {
     render(<Harness />)
-    expect(screen.getAllByRole('heading', { level: 2, hidden: true })[0]).toHaveTextContent(/^I build/)
+    expect(screen.getAllByRole('heading', { level: 2, hidden: true })[0]).toHaveTextContent('Genroj Louise Laguna')
     expect(screen.getByText('I · The Spark · Origin')).toBeInTheDocument()
   })
 

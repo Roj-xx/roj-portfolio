@@ -6,14 +6,16 @@ import Panel from './Panel'
 
 const TABS = [['work', 'Work'], ['lead', 'Leadership']] as const
 const list = (k: 'work' | 'lead') => content.experience.filter((e) => e.kind === k)
+const W = list('work').length
 
 export default function ExperiencePanel() {
   const { stop, step } = useFlightUI()
-  const [tab, setTab] = useState<'work' | 'lead'>('work')
-  const roles = list(tab)
   // While the section fades in or out, hold the end step it is arriving at or leaving from (as Projects does).
   const cur = stop === 3 ? step : stop < 3 ? 0 : STEPS[2] - 1
-  const lit = Math.min(cur, roles.length - 1), l = roles[lit], year = l.dates.match(/\d{4}/)?.[0]
+  // One scroll through every work role, then every leadership role: the tab follows the step.
+  const tab = cur < W ? 'work' : 'lead', base = tab === 'work' ? 0 : W
+  const roles = list(tab)
+  const lit = Math.min(cur - base, roles.length - 1), l = roles[lit], year = l.dates.match(/\d{4}/)?.[0]
   const col = useRef<HTMLOListElement>(null)
   const [y, setY] = useState(0)
   const [w, resized] = useReducer((n: number) => n + 1, 0)
@@ -35,12 +37,12 @@ export default function ExperiencePanel() {
         <h2 className="sr-only">Experience</h2>
         <div className="tabs">
           {TABS.map(([k, name]) => (
-            <button key={k} type="button" className={tab === k ? 'tab mono on' : 'tab mono'} aria-pressed={tab === k} onClick={() => setTab(k)}>
+            <button key={k} type="button" className={tab === k ? 'tab mono on' : 'tab mono'} aria-pressed={tab === k} onClick={() => { if (k !== tab) goToStep(3, k === 'work' ? 0 : W) }}>
               {name} ({list(k).length})
             </button>
           ))}
         </div>
-        {/* Outlined numerals: the lit card's dates carry the same year for assistive tech. */}
+        {/* Big year: the lit card's dates carry the same year for assistive tech. */}
         <p className="year display" aria-hidden="true"><span key={`${tab}${year}`}>{year}</span></p>
         <p className="now"><span className="display">{l.role}</span> · {l.org}</p>
       </div>
@@ -48,8 +50,8 @@ export default function ExperiencePanel() {
         <ol ref={col} style={{ translate: `0 ${y}px` }}>
           {roles.map((e, i) => (
             <li key={`${tab}${i}`}>
-              <button type="button" className={i === lit ? 'role on' : 'role'} onClick={() => { if (i !== lit) goToStep(3, i) }}
-                onFocus={() => { if (Math.min(getUI().step, roles.length - 1) !== i) goToStep(3, i) }}>
+              <button type="button" className={i === lit ? 'role on' : 'role'} onClick={() => { if (i !== lit) goToStep(3, base + i) }}
+                onFocus={() => { if (getUI().step !== base + i) goToStep(3, base + i) }}>
                 <span className="d mono">{e.dates}</span>
                 <span className="r display">{e.role}</span>
                 <span className="o">{e.org}</span>

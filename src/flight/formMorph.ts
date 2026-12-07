@@ -3,10 +3,10 @@ import { FORM_OF, LAYOUTS, type FormId, type PartPose } from './formLayouts'
 import type { Mapped } from './scrollMap'
 
 const XP_STOP = FORM_OF.indexOf('xp')
-/** The XP bar's filled fraction: empty before and while flying in to Experience, filling with its hold, full from the flight on to Honours. */
+/** The XP bar's filled fraction: empty before and while flying in to Experience, filling with its hold (full on the last card), full from the flight on to Honours. */
 export const xpFill = (m: Mapped) => {
   const s = m.seg.stop // by segment, not c: the flight out starts at exactly c = XP_STOP and must stay full
-  return s < XP_STOP ? 0 : s > XP_STOP ? 1 : m.seg.kind === 'hold' ? m.h : 0
+  return s < XP_STOP ? 0 : s > XP_STOP ? 1 : m.seg.kind === 'hold' ? Math.min(1, (m.h * m.seg.steps) / Math.max(1, m.seg.steps - 1)) : 0 // full as the last card lights
 }
 /** Lit (gold) cell count of an n-cell bar at fill f: none at 0, all at 1. */
 export const litCells = (f: number, n: number) => Math.round(f * n)

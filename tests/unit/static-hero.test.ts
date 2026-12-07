@@ -11,7 +11,7 @@ describe('static first-paint hero in index.html', () => {
   it('matches HeroCopy so the pre-JS paint cannot go stale', () => {
     expect(text('kicker')).toBe(HERO_TEXT.kicker)
     expect(text('title')).toBe(HERO_TEXT.title)
-    expect(text('hint')).toBe(HERO_TEXT.hint)
+    expect(html).not.toMatch(/data-hero="hint"/) // the how-to-start line lives in LOG 00
   })
   it('keeps the name off the first screen', () => {
     expect(html).not.toMatch(/data-hero="(h1|name)"/)

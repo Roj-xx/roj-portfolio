@@ -134,15 +134,6 @@ test('Resume keeps its real href and download', async ({ page }) => {
   await expect(resume).toHaveAttribute('download', '')
 })
 
-test('hero: nav labels are aria-hidden once the hero fades', async ({ page }) => {
-  test.setTimeout(60000)
-  await page.goto('/#origin')
-  await ready(page)
-  await expect
-    .poll(() => page.locator('.flight .navlabel').evaluateAll((els) => els.every((e) => e.getAttribute('aria-hidden') === 'true' && (e as HTMLElement).tabIndex === -1)), { timeout: 15000 })
-    .toBe(true)
-})
-
 test('shards: the dev hook fills all four diamonds and the Core becomes whole', async ({ page }) => {
   test.setTimeout(90000)
   await page.goto('/#origin')

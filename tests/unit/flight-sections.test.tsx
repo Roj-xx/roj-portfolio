@@ -29,13 +29,13 @@ afterEach(() => {
 })
 
 describe('flight sections', () => {
-  it('Origin shows the six tech tiles and the line', () => {
+  it('Origin leads with the name and shows the line and six stack tags', () => {
     const { container } = render(<OriginPanel />)
-    const tiles = [...container.querySelectorAll('.tile')]
+    const tiles = [...container.querySelectorAll('.tech li')]
     expect(tiles.map((t) => t.textContent)).toEqual(['React', 'TypeScript', 'Node.js', 'Flutter', 'Firebase', 'Unity'])
     expect(tiles.every((t) => t.tagName !== 'BUTTON' && t.querySelector('svg'))).toBe(true)
     expect(screen.getByText(content.origin.line)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, hidden: true })).toHaveTextContent(/^I build/)
+    expect(screen.getByRole('heading', { level: 2, hidden: true })).toHaveTextContent('Genroj Louise Laguna')
   })
 
   it('Projects shows the slide for the current step', () => {
@@ -110,25 +110,30 @@ describe('flight sections', () => {
     expect(goToStep).toHaveBeenCalledWith(3, 1)
   })
 
-  it('Leadership tab clamps nothing and shows 6 cards; Work clamps step 5 to the last', () => {
+  const W = content.experience.filter((e) => e.kind === 'work').length
+  it('the tab follows the step: every work role, then every leadership role', () => {
     render(<ExperiencePanel />)
-    act(() => setUI({ stop: 3, step: 5 }))
-    expect(roleCards()[3]).toHaveClass('on')
-    fireEvent.click(tab('Leadership (6)'))
+    act(() => setUI({ stop: 3, step: W - 1 }))
+    expect(tab(`Work (${W})`)).toHaveAttribute('aria-pressed', 'true')
+    expect(roleCards()[W - 1]).toHaveClass('on')
+    act(() => setUI({ step: W }))
     expect(tab('Leadership (6)')).toHaveAttribute('aria-pressed', 'true')
-    const c = roleCards()
-    expect(c).toHaveLength(6)
-    expect(c[5]).toHaveClass('on')
-    expect(c.filter((el) => el.classList.contains('on'))).toHaveLength(1)
+    expect(roleCards()).toHaveLength(6)
+    expect(roleCards()[0]).toHaveClass('on')
+    act(() => setUI({ step: W + 5 }))
+    expect(roleCards()[5]).toHaveClass('on')
+    expect(roleCards().filter((el) => el.classList.contains('on'))).toHaveLength(1)
+    fireEvent.click(tab(`Work (${W})`))
+    expect(goToStep).toHaveBeenLastCalledWith(3, 0)
   })
 
   it('clicking the lit role card does not scroll (no rewind); another card does', () => {
     render(<ExperiencePanel />)
-    act(() => setUI({ stop: 3, step: 5 })) // Work clamps step 5 to card 3
-    fireEvent.click(roleCards()[3])
-    expect(goToStep).not.toHaveBeenCalled()
+    act(() => setUI({ stop: 3, step: W + 1 }))
     fireEvent.click(roleCards()[1])
-    expect(goToStep).toHaveBeenLastCalledWith(3, 1)
+    expect(goToStep).not.toHaveBeenCalled()
+    fireEvent.click(roleCards()[3])
+    expect(goToStep).toHaveBeenLastCalledWith(3, W + 3)
   })
 })
 
@@ -168,7 +173,7 @@ describe('honours', () => {
     render(<HonoursPanel />)
     act(() => setUI({ stop: 4, step: 1 }))
     const rest = content.honours.filter((h) => !h.card && h.title !== CERTS).map((h) => h.title)
-    expect(rest).toHaveLength(3)
+    expect(rest).toHaveLength(6)
     rest.forEach((t) => expect(screen.getByText(t)).toBeInTheDocument())
     expect(screen.getByRole('heading', { level: 3, hidden: true })).toHaveTextContent(CERTS)
     expect(document.querySelectorAll('#honours .certs li')).toHaveLength(14)

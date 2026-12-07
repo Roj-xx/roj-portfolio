@@ -14,7 +14,7 @@ export default function ProjectsPanel() {
   // ui.step belongs to the current stop: while Projects fades in or out, hold the end slide it is leaving from or arriving at.
   const cur = stop === 2 ? step : stop < 2 ? 0 : len - 1
   return (
-    <Panel chapter={1} wide>
+    <Panel chapter={1} wide fit>
       <div className="car">
         <div className="track" style={{ translate: `${-cur * 100}% 0` }}>
           {P.map((p, n) => (

@@ -8,7 +8,7 @@ import type { WorldPalette } from '../palette'
 import { reducedMotion } from '../reveal'
 import { coreFit, coreSpot, heroFit, LAST, portraitCore } from '../route'
 import { goToStop } from '../scrollDriver'
-import { beyondHint, fx, getUI, relicArrived, scroll } from '../store'
+import { fx, getUI, relicArrived, scroll } from '../store'
 import { makeFacet } from './sigil'
 import { hover } from './Debris'
 import { blendOf, glowTexture, spawnSparks } from './Effects'
@@ -65,14 +65,6 @@ export default function Core({ pal }: { pal: WorldPalette }) {
   const tgt = useMemo(() => new Vector3(), [])
   // Per-stop Core spots never change: build them once instead of every frame.
   const spots = useMemo(() => ({ land: Array.from({ length: LAST + 1 }, (_, k) => coreSpot(k, false)), hero: coreSpot(0, true) }), [])
-  // The whisper's width, read once per element (and again after a resize), not every frame.
-  const hintFor = useRef<HTMLElement | null>(null)
-  const hintW = useRef(0)
-  useEffect(() => {
-    const reset = () => { hintFor.current = null }
-    addEventListener('resize', reset)
-    return () => removeEventListener('resize', reset)
-  }, [])
   useFrame((state, dt) => {
     const u = getUI(), t = state.clock.elapsedTime
     const portrait = state.size.width / state.size.height < 0.8
@@ -96,20 +88,12 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     corePos.copy(b.position)
     // Forms: every part travels from this stop's layout to the next one's, flying apart mid-way. Scroll-driven, so it scrubs both ways; reduced motion swaps at the midpoint with no travel.
     const still = reducedMotion()
-    // Contact, layer not opened yet: a slow pulse invites a click (reduced motion: the whisper line alone).
+    // Contact, layer not opened yet: a slow pulse invites a click.
     if (!still && stopNow() === LAST && !getBeyond().used) fx.pulse = Math.max(fx.pulse, 0.4 * (0.5 + 0.5 * Math.sin(t * 1.4)))
-    // The whisper line sits just under the Core, centred on it.
-    const hint = beyondHint.el
-    if (hint) {
-      if (hintFor.current !== hint) { hintFor.current = hint; hintW.current = hint.offsetWidth }
-      const { width, height } = state.size
-      hv.copy(corePos).project(state.camera)
-      const x = (hv.x * 0.5 + 0.5) * width, y = (-hv.y * 0.5 + 0.5) * height
-      hv.copy(corePos).addScaledVector(UU, 2.1).project(state.camera)
-      const r = Math.abs((-hv.y * 0.5 + 0.5) * height - y)
-      hint.dataset.cx = String(Math.round(x)); hint.dataset.cy = String(Math.round(y)) // where the Core is on screen (e2e clicks it)
-      hint.style.transform = portrait ? '' : `translate(${Math.round(x - hintW.current / 2)}px, ${Math.round(y + r + 10)}px)` // portrait: pinned by CSS
-    }
+    // Where the Core is on screen, for e2e (it clicks the Core); written only when it moves.
+    hv.copy(corePos).project(state.camera)
+    const el = state.gl.domElement, cx = String(Math.round((hv.x * 0.5 + 0.5) * state.size.width)), cy = String(Math.round((-hv.y * 0.5 + 0.5) * state.size.height))
+    if (el.dataset.cx !== cx || el.dataset.cy !== cy) { el.dataset.cx = cx; el.dataset.cy = cy }
     const fa = FORM_OF[i], fb = FORM_OF[i + 1], m = still ? (raw < 0.5 ? 0 : 1) : smoother(raw)
     // XP bar: its cells sit empty (dark) and fill gold, left to right, as you scroll on from Experience; reduced motion shows it full.
     const xpOn = weightOf(fa, fb, m, 'xp') > 0.5, lit = litCells(still ? 1 : xpFill(scroll.m), XP_CELLS.length)
@@ -193,7 +177,7 @@ export default function Core({ pal }: { pal: WorldPalette }) {
     const stop = stopNow()
     fx.pulse = 1
     if (stop === 0) { fx.flash = 0.7; spawnSparks(corePos, pal.glow, 1.4); goToStop(1) }
-    else { spawnSparks(corePos, pal.glow, 0.7); if (stop === LAST) openBeyond() }
+    else { spawnSparks(corePos, pal.glow, 0.7); if (stop === LAST) openBeyond(); else goToStop(stop + 1) } // each click moves on, so the last one finds the layer
   }
   const blending = blendOf(pal)
   return (

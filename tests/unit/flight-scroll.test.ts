@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getUI, panelEls, resetFlightUI, scroll, setUI } from '../../src/flight/store'
-import { SEGS, goToStep, goToStop, initFlightScroll, initialStopFromHash, onFlightKey, syncStop } from '../../src/flight/scrollDriver'
+import { SEGS, STEPS, goToStep, goToStop, initFlightScroll, initialStopFromHash, onFlightKey, syncStop } from '../../src/flight/scrollDriver'
 import { holdStart, mapScroll, sectionVis, stepY } from '../../src/flight/scrollMap'
 
 const key = (k: string, o: Partial<KeyboardEvent> = {}, target: EventTarget | null = document.body) =>
@@ -116,7 +116,7 @@ describe('goToStep', () => {
     const spy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     goToStep(3, 99)
     const y = spy.mock.calls[0][1] as number
-    expect(mapScroll(SEGS, y / MAX)).toMatchObject({ stop: 3, step: 5 })
+    expect(mapScroll(SEGS, y / MAX)).toMatchObject({ stop: 3, step: STEPS[2] - 1 })
     goToStep(3, -2)
     expect(mapScroll(SEGS, (spy.mock.calls[1][1] as number) / MAX)).toMatchObject({ stop: 3, step: 0 })
   })

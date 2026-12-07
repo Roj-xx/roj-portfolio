@@ -1,6 +1,6 @@
 // Scroll → camera map: a fly segment between stops, then a hold that pins the camera while the page steps.
 // Pure on purpose: no three.js, so it stays in the entry chunk.
-export const FLY = 1.6, STEP = 0.9, SETTLE = 0.5 // screens
+export const FLY = 1, STEP = 0.55, SETTLE = 0.3 // screens
 
 export type Seg = { kind: 'fly' | 'hold'; stop: number; from: number; len: number; steps: number } // fly: stop = destination; from/len in screens
 export type Mapped = { c: number; stop: number; h: number; step: number; seg: Seg; u: number } // u = 0..1 within seg

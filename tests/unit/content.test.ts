@@ -63,7 +63,7 @@ describe('story', () => {
 
 describe('full-page section content', () => {
   it('computes honour stats from content', () => {
-    expect(honourStats(content.honours)).toEqual({ champs: 4, awards: 11, certs: 14 })
+    expect(honourStats(content.honours)).toEqual({ champs: 4, awards: 14, certs: 14 })
   })
   it('has 4 work and 6 lead roles', () => {
     expect(content.experience.filter((e) => e.kind === 'work')).toHaveLength(4)

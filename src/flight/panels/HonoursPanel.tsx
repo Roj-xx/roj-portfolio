@@ -44,7 +44,7 @@ export default function HonoursPanel() {
   }, [stop, cur])
   const n = (v: number) => Math.round(v * k)
   return (
-    <Panel chapter={3} wide>
+    <Panel chapter={3} wide fit>
       <h2 className="display rv"><Underline>Honours</Underline></h2>
       <div ref={sec} className={cur ? 'hon rv at1' : 'hon rv'}>
         <div className="scr">

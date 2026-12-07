@@ -9,7 +9,10 @@ describe('xpFill', () => {
     for (const y of [0, holdStart(segs, 2), stepY(segs, 3, 0) * 0.99]) expect(xpFill(mapScroll(segs, y))).toBe(0)
     const m = mapScroll(segs, stepY(segs, 3, 2.5))
     expect(m.seg.kind).toBe('hold'); expect(m.c).toBe(3)
-    expect(xpFill(m)).toBe(m.h); expect(m.h).toBeGreaterThan(0.3)
+    expect(xpFill(m)).toBeCloseTo(Math.min(1, (m.h * m.seg.steps) / (m.seg.steps - 1))); expect(m.h).toBeGreaterThan(0.2)
+    // Full as the last card lights, not at the end of the hold.
+    const last = mapScroll(segs, stepY(segs, 3, m.seg.steps - 1) + 0.0005)
+    expect(xpFill(last)).toBe(1); expect(last.h).toBeLessThan(1)
     for (const y of [holdStart(segs, 4) - 0.001, holdStart(segs, 4), 1]) expect(xpFill(mapScroll(segs, y))).toBe(1)
   })
   it('stays full at the very start of the flight on to Honours', () => {

@@ -15,9 +15,6 @@ export default function HeroCopy() {
         <p data-hero="title" className="hero-rise pointer-events-auto mt-2.5 w-fit font-display text-[clamp(34px,min(6vw,8vh),76px)] leading-none">
           {HERO_TEXT.title}
         </p>
-        <p data-hero="hint" className="hero-fade hero-fade-2 pointer-events-auto mt-3.5 w-fit font-mono text-sm tracking-wide text-[var(--muted)]">
-          {HERO_TEXT.hint}
-        </p>
       </div>
     </section>
   )

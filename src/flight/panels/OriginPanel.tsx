@@ -18,14 +18,16 @@ export default function OriginPanel() {
   }, [stop])
   const word = reducedMotion() ? words[0] : words[w]
   return (
-    <Panel chapter={0}>
-      <h2 className="display origin-h rv">
+    <Panel chapter={0} fit>
+      {/* The name leads; "Roj" is lit inside "Genroj". */}
+      <h2 className="display origin-name rv">Gen<span className="hl">roj</span> Louise Laguna</h2>
+      <p className="origin-line rv">{line}</p>
+      <p className="origin-h rv">
         I build <span className="swap" aria-live="off" aria-hidden="true"><span key={word}>{word}</span></span>
         <span className="sr-only">{said}</span>
-      </h2>
-      <p className="origin-line rv">{line}</p>
-      <ul className="tech rv">
-        {tech.map((t) => <li key={t} className="tile"><TechIcon name={t} /><span className="mono">{t.replace(' Firestore', '')}</span></li>)}
+      </p>
+      <ul className="tech rv" aria-label="Main stack">
+        {tech.map((t) => <li key={t}><TechIcon name={t} /><span className="mono">{t.replace(' Firestore', '')}</span></li>)}
       </ul>
     </Panel>
   )

@@ -8,10 +8,8 @@ import HeroCopy from './HeroCopy'
 import Hud from './Hud'
 import Loader from './Loader'
 import InspectSheet from './InspectSheet'
-import NavLabels from './NavLabels'
 import Rail from './Rail'
 import Wipe from './Wipe'
-import BeyondHint from './BeyondHint'
 import BeyondLayer from '../components/BeyondLayer'
 import ContactPanel from './panels/ContactPanel'
 import ExperiencePanel from './panels/ExperiencePanel'
@@ -91,8 +89,6 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
         <header className="herowrap" data-off={stop !== 0} inert={stop !== 0}>
           <HeroCopy />
         </header>
-        <NavLabels />
-        <BeyondHint />
         <Rail />
         <main id="panels">
           {/* The page's one h1: in main (axe: content inside a landmark), outside the hero header (inert once the flight leaves it). The flat page's h1 is in chapters/Origin. */}

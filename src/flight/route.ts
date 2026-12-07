@@ -68,12 +68,3 @@ export function routePoints(n: number): Vector3[] {
 /** How many of the `n` route points are inked at path parameter c: 0 at the hero, n at the last stop. */
 export const inkDraw = (c: number, n: number) => Math.round(clamp(c / LAST) * n)
 
-/** Screen sign of nav marker k: [x, y], y > 0 is up. Order: top-left, top-right, bottom-right, bottom-left, then one below the sigil.
- *  On a narrow screen the top pair sits lower (clear of the hero hint) and the bottom one drops (clear of the two bottom corners). */
-export const navCorner = (k: number, aspect = 1.6): [number, number] => {
-  const narrow = aspect < 0.8
-  return k === 4 ? [0, narrow ? -1.4 : -1] : [k === 0 || k === 3 ? -1 : 1, k < 2 ? (narrow ? 0.8 : 1) : -1]
-}
-
-/** World half-extent [x, y] of the nav-marker corners: x shrinks with a narrow aspect so the markers keep clear of the screen edge. */
-export const navSpan = (aspect: number): [number, number] => [Math.min(5.4, 8.5 * aspect), 3.3]

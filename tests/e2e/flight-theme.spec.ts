@@ -42,7 +42,7 @@ async function pause(page: Page) {
   }
 }
 
-const UI = '.panel, .hud, .toast, .rail, .navlabel, #hero [data-hero]'
+const UI = '.panel, .hud, .toast, .rail, #hero [data-hero]'
 const check = async (page: Page, label: string, scope = UI, atLeast = 3) => {
   // Freeze the world (rAF + clocks) so the corner labels sit still between reading their boxes and the screenshot.
   await pause(page)
@@ -70,19 +70,8 @@ for (const theme of ['dark', 'light'] as const) {
       await check(page, `${theme} stop ${k}`)
       if (k === 0) {
         // The large title has only a faint halo: it must still clear 3:1 against the real backdrop.
-        const title = (await check(page, `${theme} hero title`, '#hero [data-hero=title]', 1)).find((w) => w.text.startsWith('Touch'))
+        const title = (await check(page, `${theme} hero title`, '#hero [data-hero=title]', 1)).find((w) => w.text.startsWith('A story'))
         expect(title?.need).toBe(3)
-        // All five nav labels are focusable, so all five clear AA in their hero corners.
-        await check(page, `${theme} nav labels`, '.navlabel', 10)
-        // A focused nav label also clears 4.5:1 in its corner.
-        for (const n of [0, 1, 2, 3, 4]) {
-          const label = page.locator('.flight .navlabel').nth(n)
-          await label.focus()
-          await expect.poll(() => label.evaluate((e) => Number((e as HTMLElement).style.opacity)), { timeout: 3000 }).toBeGreaterThan(0.99)
-          const runs = await check(page, `${theme} focused nav label ${n}`, '.navlabel:focus', 2)
-          expect(runs.every((w) => w.need === 4.5)).toBe(true)
-        }
-        await page.locator('.flight .navlabel').nth(0).blur()
       }
       const { violations } = await new AxeBuilder({ page }).analyze()
       expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`), `${theme} stop ${k}`).toEqual([])
@@ -137,7 +126,7 @@ for (const [width, height] of [[390, 844], [360, 640]] as const) {
         expect(b.width, 'target width').toBeGreaterThanOrEqual(44)
         expect(b.height, 'target height').toBeGreaterThanOrEqual(44)
       }
-      const others = [...await boxes(page, '.flight .navlabel'), ...await boxes(page, '.flight .panel'), ...(k === 0 ? await boxes(page, '.flight #hero [data-hero]') : [])]
+      const others = [...await boxes(page, '.flight .panel'), ...(k === 0 ? await boxes(page, '.flight #hero [data-hero]') : [])]
       expect(others.length).toBeGreaterThan(0)
       for (const o of others) expect(hit(row, o), `stop ${k}: rail row overlaps ${o.id}`).toBe(false)
       const [log] = await boxes(page, '.flight #log')

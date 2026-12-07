@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { Vector3 } from 'three'
-import { navCorner, navSpan } from '../../src/flight/route'
 import { inkGate, segIndices, taperedTube } from '../../src/flight/scene/InkRoute'
 
 describe('ink tube', () => {
@@ -27,16 +26,3 @@ describe('ink gate', () => {
   })
 })
 
-describe('nav corners', () => {
-  it('puts the four markers in four distinct screen corners and the fifth below the sigil', () => {
-    expect(new Set([0, 1, 2, 3, 4].map((k) => navCorner(k).join())).size).toBe(5)
-    expect(navCorner(4)).toEqual([0, -1]); expect(navCorner(4, 0.46)[1]).toBeLessThan(-1)
-    expect(navCorner(0)).toEqual([-1, 1]); expect(navCorner(2)).toEqual([1, -1]) // screen placement is checked in flight.spec
-  })
-})
-
-describe('nav span', () => {
-  it('shrinks with a narrow aspect and keeps the landscape value', () => {
-    expect(navSpan(1.6)[0]).toBe(5.4); expect(navSpan(0.46)[0]).toBeLessThan(navSpan(0.6)[0]); expect(navSpan(0.46)[0]).toBeLessThan(5.4)
-  })
-})

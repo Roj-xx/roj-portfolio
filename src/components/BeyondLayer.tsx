@@ -15,6 +15,21 @@ export default function BeyondLayer() {
 // In the portrait stack, opening a panel moves the others under the pointer, so hover would cascade; tap and focus still open.
 const portrait = () => matchMedia('(max-aspect-ratio: 4/5)').matches
 const spotify = (url: string) => new URL(url).hostname === 'open.spotify.com'
+// Photos dropped into src/assets/beyond/<category>/ are picked up at build time, in file-name order.
+const PHOTOS = import.meta.glob('../assets/beyond/*/*.{jpg,jpeg,png,webp,avif}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const photosOf = (id: string) => Object.keys(PHOTOS).filter((p) => p.includes(`/beyond/${id}/`)).sort().map((p) => PHOTOS[p])
+
+/** The open panel's photos cross-fade every 2.5 s (reduced motion: the first one stays). */
+function Slides({ urls, on }: { urls: string[]; on: boolean }) {
+  const [k, setK] = useState(0)
+  useEffect(() => {
+    if (!on || urls.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const id = setInterval(() => setK((i) => (i + 1) % urls.length), 2500)
+    return () => clearInterval(id)
+  }, [on, urls.length])
+  if (!urls.length) return null
+  return <div className="slides" aria-hidden="true">{urls.map((u, i) => <img key={u} src={u} alt="" loading="lazy" className={i === k ? 'on' : ''} />)}</div>
+}
 
 function Dialog() {
   const box = useRef<HTMLDivElement>(null)
@@ -55,21 +70,24 @@ function Dialog() {
         <div className="acc">
           {CATEGORIES.map((id, i) => {
             const { heading, items } = content.beyond[id]
+            // The photos tell it; only links (a bare URL item) stay as text.
+            const links = items.filter((t) => t.startsWith('https://'))
             return (
               <section key={id} className={i === open ? 'pan on' : 'pan'} onMouseEnter={() => { if (!portrait()) setOpen(i) }}>
+                <Slides urls={photosOf(id)} on={i === open} />
                 <h3>
-                  <button type="button" aria-expanded={i === open} aria-controls={`beyond-${id}`} onClick={() => setOpen(i)} onFocus={() => setOpen(i)}>
+                  <button type="button" aria-expanded={i === open} aria-controls={links.length ? `beyond-${id}` : undefined} onClick={() => setOpen(i)} onFocus={() => setOpen(i)}>
                     <BeyondIcon id={id} />
                     <span className="name">{heading}</span>
-                    <span className="n mono">{items.length} things</span>
                   </button>
                 </h3>
-                <ul id={`beyond-${id}`} hidden={i !== open}>
-                  {items.map((t, k) => (
-                    // An item that is a bare URL renders as a pill link labelled with its site.
-                    <li key={k}>{t.startsWith('https://') ? <a href={t} target="_blank" rel="noreferrer" className="pill mono">{spotify(t) && <SocialIcon id="spotify" />}{spotify(t) ? 'My Spotify' : new URL(t).hostname} ↗</a> : t}</li>
-                  ))}
-                </ul>
+                {links.length > 0 && (
+                  <ul id={`beyond-${id}`} hidden={i !== open}>
+                    {links.map((t) => (
+                      <li key={t}><a href={t} target="_blank" rel="noreferrer" className="pill mono">{spotify(t) && <SocialIcon id="spotify" />}{spotify(t) ? 'My Spotify' : new URL(t).hostname} ↗</a></li>
+                    ))}
+                  </ul>
+                )}
               </section>
             )
           })}

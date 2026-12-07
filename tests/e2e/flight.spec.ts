@@ -124,37 +124,19 @@ test('losing the WebGL context switches to the flat page at the same chapter', a
 })
 
 test.describe('hero navigation', () => {
-  test('five nav labels are buttons of at least 44x44; Tab reaches all five and Enter flies to stop 1', async ({ page }) => {
+  test('the Core moves on one stop per click', async ({ page }) => {
     test.setTimeout(90000)
-    await page.goto('/')
+    await page.goto('/#origin')
     await ready(page)
-    const labels = page.locator('.flight .navlabel')
-    await expect(labels).toHaveCount(5)
-    // At the hero every label stays keyboard-reachable and in the accessibility tree; each stays in its corner.
-    await expect.poll(() => labels.evaluateAll((els) => els.every((e) => e.tagName === 'BUTTON' && (e as HTMLElement).tabIndex === 0 && !e.hasAttribute('aria-hidden'))), { timeout: 15000 }).toBe(true)
-    for (const el of await labels.all()) {
-      const box = (await el.boundingBox())!
-      expect(Math.round(box.width)).toBeGreaterThanOrEqual(44) // float noise from the per-frame transform (43.99997)
-      expect(Math.round(box.height)).toBeGreaterThanOrEqual(44)
+    const canvas = page.locator('.flight canvas')
+    for (const next of ['#projects', '#experience']) {
+      const box = (await canvas.boundingBox())!
+      await expect.poll(async () => {
+        const [cx, cy] = await canvas.evaluate((el) => [Number((el as HTMLElement).dataset.cx), Number((el as HTMLElement).dataset.cy)])
+        await page.mouse.click(box.x + cx, box.y + cy)
+        return page.evaluate(() => location.hash)
+      }, { timeout: 30000, intervals: [1500] }).toBe(next)
     }
-    // Tab through the page: each label gets focus, and a focused label is drawn in full.
-    const reached = new Set<string>()
-    for (let n = 0; n < 24 && reached.size < 5; n++) {
-      await page.keyboard.press('Tab')
-      const t = await page.evaluate(() => (document.activeElement?.classList.contains('navlabel') ? document.activeElement.textContent!.trim() : null))
-      if (!t) continue
-      reached.add(t)
-      await expect.poll(() => page.evaluate(() => Number((document.activeElement as HTMLElement).style.opacity)), { timeout: 3000 }).toBeGreaterThan(0.99)
-    }
-    expect([...reached].sort()).toEqual(['I Origin', 'II Projects', 'III Experience', 'IV Honours', 'V Contact'].sort())
-    const origin = labels.filter({ hasText: 'I Origin' })
-    await origin.focus()
-    await expect(origin).toBeFocused()
-    await page.keyboard.press('Enter')
-    await expect.poll(() => page.evaluate(() => location.hash), { timeout: 15000 }).toBe('#origin')
-    await expect(page.locator('.flight .rail button[aria-current="true"]')).toContainText('Origin', { timeout: 15000 })
-  await expect.poll(() => page.evaluate(() => document.activeElement?.id), { timeout: 15000, message: 'the arrived panel takes focus' }).toBe('origin') // the label faded out under focus; focus moved on, never left on a hidden element
-    expect(await labels.evaluateAll((els) => els.some((e) => e === document.activeElement))).toBe(false)
   })
 
   test('clicking the Core at the hero flies to stop 1', async ({ page }) => {
@@ -196,26 +178,4 @@ test('before the scene is ready: a silhouette Core and a skip link that lands fo
   await expect.poll(() => page.evaluate(() => document.activeElement?.id), { timeout: 15000, message: 'the arrived panel takes focus' }).toBe('origin')
 })
 
-for (const [width, height] of [[1440, 900], [1280, 720], [390, 844], [360, 740]] as const) {
-  test(`hero nav labels stay on screen and clear of the sigil at ${width}×${height}`, async ({ page }) => {
-    test.setTimeout(60000)
-    await page.setViewportSize({ width, height })
-    await page.goto('/')
-    await ready(page)
-    const labels = page.locator('.flight .navlabel')
-    await expect.poll(() => labels.evaluateAll((els) => els.every((e) => Number((e as HTMLElement).style.opacity) > 0.99)), { timeout: 15000 }).toBe(true)
-    await page.waitForTimeout(1500) // let the corner drift cover its range
-    const boxes = await labels.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom } }))
-    const hero = await page.locator('#hero [data-hero]').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom } }))
-    // The sigil sits at the screen centre; ~0.2 of the short side is a slightly generous half-extent.
-    const hx = Math.min(width, height) * 0.2, cx = width / 2, cy = height / 2
-    // No label overlaps another, or the hero title, kicker and hint.
-    const hit = (a: typeof boxes[0], c: typeof boxes[0]) => a.l < c.r && c.l < a.r && a.t < c.b && c.t < a.b
-    boxes.forEach((a, i) => { boxes.slice(i + 1).forEach((c) => expect(hit(a, c)).toBe(false)); hero.forEach((h) => expect(hit(a, h)).toBe(false)) })
-    for (const b of boxes) {
-      expect(b.l).toBeGreaterThanOrEqual(0); expect(b.t).toBeGreaterThanOrEqual(0)
-      expect(b.r).toBeLessThanOrEqual(width); expect(b.b).toBeLessThanOrEqual(height)
-      expect(b.r < cx - hx || b.l > cx + hx || b.b < cy - hx || b.t > cy + hx).toBe(true)
-    }
-  })
-}
+

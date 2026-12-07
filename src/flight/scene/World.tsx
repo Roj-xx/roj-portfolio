@@ -7,7 +7,7 @@ import { pathAt } from '../route'
 /** Pure scene data: gate rings along the route and a shell of copper motes. */
 export function worldItems(lite = false): { gates: { p: number[]; q: number[] }[]; motes: Float32Array } {
   const p = new Vector3(), f = new Vector3(0, 0, -1)
-  const gates = [0.55, 1.45, 1.8, 2.3, 2.65, 3.35, 3.7].map((c) => {
+  const gates = [1.45, 1.8, 2.3, 2.65, 3.35, 3.7].map((c) => {
     pathAt(c, p, f)
     const q = new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), f)
     return { p: p.toArray(), q: q.toArray() as number[] }

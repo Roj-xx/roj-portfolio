@@ -9,7 +9,7 @@ const at = (screens: number) => mapScroll(segs, screens / T)
 
 it('orders fly and hold segments and sums their lengths', () => {
   expect(segs.map(s => s.kind + s.stop)).toEqual(['fly1', 'hold1', 'fly2', 'hold2', 'fly3', 'hold3', 'fly4', 'hold4', 'fly5', 'hold5'])
-  expect(T).toBeCloseTo(5 * 1.6 + 5 * 0.5 + (1 + 5 + 6 + 2 + 1) * 0.9)
+  expect(T).toBeCloseTo(5 * 1 + 5 * 0.3 + (1 + 5 + 6 + 2 + 1) * 0.55)
 })
 
 it('c is exactly the stop throughout a hold', () => {

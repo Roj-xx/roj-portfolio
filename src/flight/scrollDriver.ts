@@ -9,8 +9,8 @@ import { getUI, panelEls, scroll, setUI } from './store'
 // Mirrors route.ts LAST (stop 0 plus one per chapter); kept local so this DOM layer never pulls three.js into the entry chunk. A unit test pins it to STOPS.
 export const LAST = CHAPTERS.length
 const roles = (k: 'work' | 'lead') => content.experience.filter((e) => e.kind === k).length
-/** Steps held at each chapter stop. Experience steps through its longer column, work or lead. */
-export const STEPS: number[] = [1, content.projects.length, Math.max(roles('work'), roles('lead')), 2, 1]
+/** Steps held at each chapter stop. Experience steps through every work role, then every leadership role. */
+export const STEPS: number[] = [1, content.projects.length, roles('work') + roles('lead'), 2, 1]
 export const SEGS = buildSegments(STEPS)
 let lenis: Lenis | null = null
 /** A stop flight's destination progress until it lands or the user scrolls; a resize keeps it. */
@@ -66,7 +66,7 @@ function focusArrived() {
   const a = document.activeElement
   const el = panelEls[k - 1]
   const own = a?.closest('.panel') // focus inside another panel is about to go inert: hand it over too
-  if (a && a !== document.body && !a.matches('.navlabel, .rail button, .skip') && (!own || own === el)) { arrive = null; return }
+  if (a && a !== document.body && !a.matches('.rail button, .skip') && (!own || own === el)) { arrive = null; return }
   if (!el) { arrive = null; return }
   el.focus({ preventScroll: true })
   if (document.activeElement === el) arrive = null
