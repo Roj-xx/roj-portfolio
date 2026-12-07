@@ -27,9 +27,11 @@ export default function HeroCopy() {
 export function RailPlaceholder() {
   return (
     <nav aria-label="Chapters" className="fixed right-3 top-0 z-50 flex h-16 items-center font-mono text-xs sm:right-8">
-      <a href={content.contact.resume} className="inline-flex min-h-11 items-center rounded px-2 text-[var(--muted)]">
-        Resume
-      </a>
+      {content.contact.resume && (
+        <a href={content.contact.resume} className="inline-flex min-h-11 items-center rounded px-2 text-[var(--muted)]">
+          Resume
+        </a>
+      )}
     </nav>
   )
 }

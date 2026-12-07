@@ -42,15 +42,14 @@
     <meta property="og:title" content="Roj · Genroj Louise Laguna" />
     <meta property="og:description" content="Web apps, games and tools, shipped. Four chapters on what I build and how." />
     <meta property="og:type" content="website" />
-    <!-- TODO: og:image needs the absolute site URL (https://<domain>/og.png) once the Vercel domain is known. -->
-    <meta property="og:image" content="/og.png" />
+    <link rel="canonical" href="https://rojlaguna.vercel.app/" />
+    <meta property="og:url" content="https://rojlaguna.vercel.app/" />
+    <meta property="og:image" content="https://rojlaguna.vercel.app/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"><!-- Static first paint: React replaces this with identical hero markup. -->
-      <nav aria-label="Chapters" class="fixed right-3 top-0 z-50 flex h-16 items-center font-mono text-xs sm:right-8">
-        <a href="/resume.pdf" class="inline-flex min-h-11 items-center rounded px-2 text-[var(--muted)]">Resume</a>
-      </nav>
+      <nav aria-label="Chapters" class="fixed right-3 top-0 z-50 flex h-16 items-center font-mono text-xs sm:right-8"></nav>
       <main><section id="hero" class="px-6 sm:px-16 lg:px-24">
         <div class="pointer-events-none flex min-h-[100svh] flex-col items-center pt-[9vh] text-center">
           <p data-hero="kicker" class="hero-fade pointer-events-auto w-fit font-mono text-xs uppercase tracking-widest text-[var(--accent)]">One stroke</p>

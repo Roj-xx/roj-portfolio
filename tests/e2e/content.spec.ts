@@ -20,7 +20,7 @@ test('contact links', async ({ page }) => {
   await expect(contact.locator(`a[href="mailto:${c.email}"]`)).toHaveCount(1)
   await expect(contact.locator(`a[href="${c.github}"]`)).toHaveCount(1)
   await expect(contact.locator(`a[href="${c.linkedin}"]`)).toHaveCount(1)
-  await expect(contact.locator('a[href="/resume.pdf"][download]')).toHaveCount(1)
+  await expect(contact.locator('a[download]')).toHaveCount(c.resume ? 1 : 0)
 })
 
 test('origin shows about, how I build and skills', async ({ page }) => {

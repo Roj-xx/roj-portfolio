@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { content } from '../../src/content'
 
 // Project `flight`: WebGL on (SwiftShader in headless), so timeouts are generous and we poll, never sleep.
 const ready = (page: Page) => expect(page.locator('[data-flight="ready"]')).toHaveCount(1, { timeout: 15000 })
@@ -125,10 +126,11 @@ test('at stop 3 a role expands its detail, and the panel stays inside a 390×844
 })
 
 test('Resume keeps its real href and download', async ({ page }) => {
+  test.skip(!content.contact.resume, 'no public resume yet')
   await page.goto('/#contact')
   await ready(page)
   const resume = page.locator('.flight #contact a', { hasText: 'Resume' })
-  await expect(resume).toHaveAttribute('href', '/resume.pdf')
+  await expect(resume).toHaveAttribute('href', content.contact.resume)
   await expect(resume).toHaveAttribute('download', '')
 })
 

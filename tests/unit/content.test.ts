@@ -13,7 +13,7 @@ describe('findPlaceholders', () => {
 
 describe('findMissingFiles', () => {
   it('reports the resume when missing', () => {
-    expect(findMissingFiles(content, (p) => p !== '/resume.pdf')).toEqual(['/resume.pdf'])
+    expect(findMissingFiles({ ...content, contact: { ...content.contact, resume: '/resume.pdf' } }, (p) => p !== '/resume.pdf')).toEqual(['/resume.pdf'])
   })
   it('reports nothing when everything exists', () => {
     expect(findMissingFiles(content, () => true)).toEqual([])
@@ -49,13 +49,6 @@ describe('findUnknownStack', () => {
   })
   it('accepts case-insensitive matches', () => {
     expect(findUnknownStack(withStack(['react']))).toEqual([])
-  })
-})
-
-describe('honours', () => {
-  it('has 3 TBD placeholder entries', () => {
-    expect(content.honours).toHaveLength(3)
-    content.honours.forEach((h) => Object.values(h).forEach((v) => expect(v.startsWith('TBD')).toBe(true)))
   })
 })
 

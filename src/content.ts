@@ -30,21 +30,16 @@ export type Content = {
   contact: { blurb: string; email: string; github: string; linkedin: string; resume: string }
 }
 
-const placeholderProject = (n: number): Project => ({
-  id: `project-${n}`,
-  name: `TBD project ${n} name`,
-  oneLiner: 'TBD one-line description',
-  role: 'TBD role',
-  teamSize: 1,
-  stack: ['TBD stack'],
+// Fields the CV doesn't cover stay TBD (or teamSize 0) so `npm run build` refuses to ship them.
+const project = (p: Omit<Project, 'teamSize' | 'timeline'> & Partial<Pick<Project, 'teamSize' | 'timeline'>>): Project => ({
+  teamSize: 0,
   timeline: 'TBD timeline',
-  owned: 'TBD what I owned',
-  outcome: 'TBD outcome',
-  links: {},
-  images: [],
+  ...p,
 })
 
-// Draft copy for Roj to edit. Anything starting with TBD blocks build:prod.
+const honour = (title: string, issuer: string, year = '', note = ''): Honour => ({ title, issuer, year, note })
+
+// Copy from Roj's CV. Anything containing TBD blocks `npm run build`.
 export const content: Content = {
   name: 'Roj',
   fullName: 'Genroj Louise Laguna',
@@ -54,16 +49,182 @@ export const content: Content = {
   howIBuild:
     'I build with AI assistance, and I know my programming fundamentals. I can explain every line that ships, and I check what the AI writes before it goes in.',
   skills: [
-    { group: 'TBD group', items: ['TBD skill'] },
+    {
+      group: 'Software Development',
+      items: ['Backend Development', 'API Integration', 'Cross-Platform Development', 'Responsive Web Development', 'Application & Game Development'],
+    },
+    { group: 'Tech', items: ['Unity', 'C#', 'HTML', 'CSS', 'JavaScript', 'Progressive Web App'] },
+    {
+      group: 'Systems Analysis & Design',
+      items: ['Requirements Analysis', 'Process & Workflow Analysis', 'Technical Documentation', 'System Design', 'Problem Analysis'],
+    },
+    {
+      group: 'Project Management',
+      items: ['Project & Event Planning', 'Task Delegation', 'Team Coordination', 'Resource Management', 'Risk Assessment', 'Stakeholder Engagement'],
+    },
+    {
+      group: 'Professional',
+      items: ['Leadership', 'Communication', 'Critical Thinking', 'Problem-Solving', 'Teamwork', 'Adaptability', 'Time Management', 'Decision-Making'],
+    },
   ],
-  projects: [1, 2, 3, 4, 5].map(placeholderProject),
-  experience: [{ role: 'TBD role', org: 'TBD organisation', dates: 'TBD dates', summary: 'TBD summary' }],
-  honours: [1, 2, 3].map((n) => ({ title: `TBD honour ${n} title`, issuer: 'TBD issuer', year: 'TBD year', note: 'TBD note' })),
-  // Category names are structure; every item is a placeholder until Roj supplies details.
+  projects: [
+    project({
+      id: 'vella',
+      name: 'VELLA: Virtual Enhanced Lifeline for Lifeblood Accessibility',
+      oneLiner:
+        'A digital blood donation platform that streamlines donor coordination and improves blood accessibility for healthcare institutions and communities.',
+      role: 'Lead Programmer & Backend Developer',
+      stack: ['TBD stack'],
+      owned: 'Lead programming and the backend.',
+      outcome: 'Beta, live',
+      links: { demo: 'https://vella-savinglives.com' },
+      images: ['/projects/vella.jpg'],
+    }),
+    project({
+      id: 'myth-mayhem',
+      name: 'Myth Mayhem: Philippine Mythology Card Battler',
+      oneLiner: 'A cross-platform 1v1 strategic card game inspired by Philippine mythology.',
+      role: 'Lead Game Developer',
+      stack: ['Unity', 'C#'],
+      owned: 'Turn-based combat, card mechanics, AI opponents, deck building and multiplayer.',
+      outcome: 'Game development competition entry',
+      links: { demo: 'https://mythmayhem.vercel.app' },
+      images: ['/projects/myth-mayhem.jpg'],
+    }),
+    project({
+      id: 'kalinga',
+      name: 'KALINGA: Privacy-Matched STI Testing Navigation and Appointment System',
+      oneLiner:
+        'A mobile-first web app connecting young people with verified STI information, privacy-matched healthcare facilities and confidential appointment requests.',
+      role: 'Co-Developer',
+      stack: ['Progressive Web App'],
+      owned: 'Co-developed the mobile-first Progressive Web App.',
+      outcome: 'Hackathon entry',
+      links: { demo: 'https://kalinga-pwa.vercel.app' },
+      images: ['/projects/kalinga.jpg'],
+    }),
+    project({
+      id: 'agap',
+      name: 'AGAP: Automated Grid for Alert Preparedness',
+      oneLiner: 'An offline-first disaster communication system for connectivity-independent emergency response.',
+      role: 'CTO & Programmer',
+      stack: ['TBD stack'],
+      owned: 'Application architecture, local data management, emergency messaging, and the planned LoRa-based mesh network.',
+      outcome: 'Disaster resilience innovation competition entry, in development',
+      links: {},
+      images: [],
+    }),
+    project({
+      id: 'joprol',
+      name: 'JOPROL Tapsilogan Website',
+      oneLiner: 'A commissioned static business website, built and deployed on my own.',
+      role: 'Full-Stack Developer',
+      teamSize: 1,
+      stack: ['HTML', 'CSS', 'JavaScript'],
+      owned: 'Requirements gathering, responsive web development, content organization and hosting configuration.',
+      outcome: 'Commissioned, live',
+      links: { demo: 'https://joprol-tapsilogan.vercel.app' },
+      images: ['/projects/joprol.jpg'],
+    }),
+  ],
+  experience: [
+    {
+      role: 'Freelance Generalist',
+      org: 'Self Employed',
+      dates: '2024 – Present',
+      summary:
+        'Website development, document preparation, event production assistance, voice-over recording and digital media support for individual clients and organizations.',
+    },
+    {
+      role: 'Remote Sales Representative',
+      org: 'Remote Enterprise',
+      dates: '2023 – 2024',
+      summary: 'Managed customer inquiries, presented products, handled online sales communications and coordinated client follow-ups using Notion and Discord.',
+    },
+    {
+      role: 'Student Assistant',
+      org: 'Marinduque State University, College of Business and Accountancy',
+      dates: '2022 – 2023',
+      summary: 'Document processing, records management, data encoding, report preparation, student assistance and inter-office coordination.',
+    },
+    {
+      role: 'Logistics Assistant',
+      org: 'Enterprise Operations',
+      dates: '2022 – 2023',
+      summary: 'Coordinated material deliveries with truck drivers and clients, monitored logistics, and assisted with delivery scheduling and order fulfillment.',
+    },
+    {
+      role: 'Technical Leadership',
+      org: 'Software Development Projects',
+      dates: '2023 – Present',
+      summary:
+        'Lead Programmer, Backend Developer and Technical Lead across multiple software projects: system architecture, technical decisions, task delegation and implementation.',
+    },
+    {
+      role: 'Auxiliary Chancellor',
+      org: 'Alpha Phi Omega, Pi Gamma Chapter (Marinduque State University)',
+      dates: '2026 – Present',
+      summary: 'Supports chapter leadership and operations, including member coordination, activity planning and chapter initiatives.',
+    },
+    {
+      role: 'Commissioner',
+      org: 'Marinduque State University, Commission on Student Elections',
+      dates: 'September 2026',
+      summary:
+        "Worked with the university's ICT Unit on election system functionality, testing and technical issues, and helped plan university-wide student elections.",
+    },
+    {
+      role: 'President',
+      org: 'Marinduque State University Student Volunteers',
+      dates: '2023 – 2026',
+      summary: 'Led operations, coordinated volunteer activities, managed members and committees, and organized initiatives with university stakeholders.',
+    },
+    {
+      role: 'Section Chair for Collegiate Fraternity',
+      org: 'Alpha Phi Omega Philippines Inc., Section 1, Marinduque',
+      dates: '2022 – 2024',
+      summary: 'Coordinated collegiate chapter activities and initiatives with chapters and alumni associations across the section.',
+    },
+    {
+      role: 'Council Scout Representative',
+      org: 'Boy Scouts of the Philippines, Marinduque Council',
+      dates: '2019 – 2020',
+      summary:
+        'Represented fellow scouts at council level, led donation initiatives, and took part in regional and national scouting events and youth forums.',
+    },
+  ],
+  honours: [
+    honour('Top 12 Finalist, Philippine Startup Week', 'National Flash Pitching for SIW 2027 Indonesia', '', 'Out of 75+ startups.'),
+    honour('Startup Exhibitor, Team VELLA', 'Philippine Startup Week, Quezon City', '2026'),
+    honour('Champion, HANDA MIMAROPA Resilience Innovation Challenge', 'DOST, RSTW 2026', '2026'),
+    honour('Champion, Provincial Pitching Competition', 'DOST'),
+    honour('Champion, Hackathon', 'Marinduque Innovation Fest', '2026'),
+    honour('Champion, Level Up 3.0 E-Sports Game Development Challenge', 'Regional Qualifiers'),
+    honour('2nd Runner-Up, Base Hackathon', 'Game Development'),
+    honour("Dean's Lister", 'Marinduque State University'),
+    honour('Outstanding Student Volunteer', 'Marinduque State College', '2022'),
+    honour('Top 3, National Board of Review for Eagle Scouts', 'BSP, Marinduque Council', '2019'),
+    honour('Eagle Scout Awardee', 'Boy Scouts of the Philippines'),
+    honour(
+      'Trainings & certifications',
+      '14 programmes',
+      '2023 – 2026',
+      "Google IT Support Professional Certificate (Coursera); Introduction to Cybersecurity and Operating Systems Basics (Cisco); Introduction to Java and Java Intermediate (SoloLearn); Team1 Philippines University Connect (Avalanche); Base Hackathon (Base Philippines); Blockchain and AI for Web3 and Blockchain Innovation Seminar (Cryptita Plays); Online Global Cultural Exchange (ASEAN); ASEAN Digital Literacy Programme and PNPKI data security (DICT); OGPinas National Advocacy Campaign (DBM); 1st MSC Student Leader's Summit.",
+    ),
+  ],
+  // Music, sports and stories still wait on Roj.
   beyond: {
-    volunteering: { heading: 'Volunteering', items: ['TBD volunteering story'] },
+    volunteering: {
+      heading: 'Volunteering',
+      items: [
+        'President of Marinduque State University Student Volunteers, 2023 to 2026.',
+        'Outstanding Student Volunteer 2022, Marinduque State College.',
+        'Eagle Scout, and Council Scout Representative for the Marinduque Council.',
+        'Alpha Phi Omega: Section Chair, now Auxiliary Chancellor of the Pi Gamma Chapter.',
+      ],
+    },
     music: { heading: 'Music', items: ['TBD music'] },
-    games: { heading: 'Games', items: ['TBD games'] },
+    games: { heading: 'Games', items: ['Dota 2 and Roblox with friends.', 'Souls-likes and story RPGs.'] },
     sports: { heading: 'Sports', items: ['TBD sports'] },
     stories: { heading: 'Stories', items: ['TBD movies, genres and medieval favourites'] },
   },
@@ -78,9 +239,9 @@ export const content: Content = {
   relics: ['Grit', 'Craft', 'Trust', 'Resolve'],
   contact: {
     blurb: 'Looking for a software development or project management internship.',
-    email: 'TBD email',
+    email: 'roj.laguna@gmail.com',
     github: 'TBD github url',
     linkedin: 'TBD linkedin url',
-    resume: '/resume.pdf',
+    resume: '', // no public PDF yet; empty hides every Resume link
   },
 }

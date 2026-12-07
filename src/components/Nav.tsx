@@ -43,9 +43,11 @@ export default function Nav() {
         <li aria-hidden className="hidden text-[var(--line)] sm:block">1–5</li>
       </ul>
       <div className="flex items-center gap-1 sm:gap-3">
-        <a href={content.contact.resume} className={`hidden min-h-11 items-center rounded px-2 text-[var(--muted)] sm:inline-flex hover:text-[var(--fg)] ${focus}`}>
-          Resume
-        </a>
+        {content.contact.resume && (
+          <a href={content.contact.resume} className={`hidden min-h-11 items-center rounded px-2 text-[var(--muted)] sm:inline-flex hover:text-[var(--fg)] ${focus}`}>
+            Resume
+          </a>
+        )}
         <ThemeToggle />
       </div>
     </nav>

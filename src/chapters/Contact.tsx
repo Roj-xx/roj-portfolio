@@ -14,7 +14,7 @@ export default function Contact() {
         <li><a className={link} href={`mailto:${c.email}`}>{c.email}</a></li>
         <li><a className={link} href={c.github}>GitHub</a></li>
         <li><a className={link} href={c.linkedin}>LinkedIn</a></li>
-        <li><a className={link} href={c.resume} download>Download resume</a></li>
+        {c.resume && <li><a className={link} href={c.resume} download>Download resume</a></li>}
       </ul>
     </>
   )

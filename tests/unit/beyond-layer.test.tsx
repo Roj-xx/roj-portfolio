@@ -2,8 +2,6 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { closeBeyond, openBeyond, resetBeyond } from '../../src/beyond'
 import BeyondLayer from '../../src/components/BeyondLayer'
-import { content } from '../../src/content'
-import { findPlaceholders } from '../../src/content.check'
 
 beforeEach(() => { resetBeyond(); sessionStorage.clear() })
 afterEach(() => { cleanup(); document.body.style.overflow = '' })
@@ -69,9 +67,5 @@ describe('BeyondLayer', () => {
     act(() => openBeyond())
     act(() => closeBeyond())
     expect(document.body).toHaveFocus()
-  })
-
-  it('every item is a TBD placeholder the build gate catches', () => {
-    expect(findPlaceholders(content.beyond).length).toBe(5)
   })
 })

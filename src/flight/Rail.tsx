@@ -14,7 +14,7 @@ export default function Rail() {
           <i />
         </button>
       ))}
-      <a className="rail-link" href={content.contact.resume} download>Resume</a>
+      {content.contact.resume && <a className="rail-link" href={content.contact.resume} download>Resume</a>}
       <ThemeToggle />
     </nav>
   )

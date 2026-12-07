@@ -17,6 +17,6 @@ describe('static first-paint hero in index.html', () => {
     expect(html).not.toMatch(/data-hero="(h1|name)"/)
   })
   it('links the same resume as the React rail', () => {
-    expect(html.match(/<a href="([^"]*)"[^>]*>Resume</)?.[1]).toBe(content.contact.resume)
+    expect(html.match(/<a href="([^"]*)"[^>]*>Resume</)?.[1] ?? '').toBe(content.contact.resume)
   })
 })

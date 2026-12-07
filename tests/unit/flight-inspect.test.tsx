@@ -75,13 +75,14 @@ describe('flight inspect', () => {
 
   it('shows a placeholder without images and the images when present', () => {
     const p = content.projects[0], before = p.images
-    render(<Harness />)
-    act(() => setUI({ stop: 2 }))
-    fireEvent.click(card(0))
-    expect(screen.getByText('Screenshot')).toBeInTheDocument()
-    act(() => setUI({ inspect: null }))
-    p.images = ['/a.png']
+    p.images = []
     try {
+      render(<Harness />)
+      act(() => setUI({ stop: 2 }))
+      fireEvent.click(card(0))
+      expect(screen.getByText('Screenshot')).toBeInTheDocument()
+      act(() => setUI({ inspect: null }))
+      p.images = ['/a.png']
       act(() => setUI({ inspect: 0 }))
       expect(screen.getByRole('img')).toHaveAttribute('src', '/a.png')
     } finally { p.images = before }

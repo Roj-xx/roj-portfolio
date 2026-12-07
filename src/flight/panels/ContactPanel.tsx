@@ -12,7 +12,7 @@ export default function ContactPanel() {
       <p className="lead rv">{c.blurb}</p>
       <div className="btns rv">
         {/* The Core flashes as the download starts; never delayed or prevented. */}
-        <a className="btn primary" href={c.resume} download onClick={() => { fx.flash = 1; fx.pulse = 1 }}>Resume</a>
+        {c.resume && <a className="btn primary" href={c.resume} download onClick={() => { fx.flash = 1; fx.pulse = 1 }}>Resume</a>}
         <a className="btn" href={`mailto:${c.email}`}>Email</a>
         <a className="btn" href={c.github} target="_blank" rel="noreferrer">GitHub</a>
         <a className="btn" href={c.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>

@@ -9,9 +9,9 @@ export function findPlaceholders(value: unknown, path = ''): string[] {
   return []
 }
 
-/** contact.resume plus every project image path that `exists` rejects. */
+/** contact.resume (when set) plus every project image path that `exists` rejects. */
 export function findMissingFiles(c: Content, exists: (publicPath: string) => boolean): string[] {
-  return [c.contact.resume, ...c.projects.flatMap((p) => p.images)].filter((p) => !exists(p))
+  return [c.contact.resume, ...c.projects.flatMap((p) => p.images)].filter((p) => p && !exists(p))
 }
 
 /** `projects.N.stack.M` paths whose value is not listed in any skills[].items (case-insensitive). */

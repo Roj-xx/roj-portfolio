@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { content } from '../../src/content'
 
 const current = (page: import('@playwright/test').Page) =>
   page.locator('nav [aria-current="true"]')
@@ -37,7 +38,7 @@ test('nav has Projects and Resume links', async ({ page }) => {
   await page.goto('/')
   await page.locator('html.lenis').waitFor({ state: 'attached' })
   await expect(page.getByRole('link', { name: /Projects/ })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Resume', exact: true })).toHaveAttribute('href', '/resume.pdf')
+  if (content.contact.resume) await expect(page.getByRole('link', { name: 'Resume', exact: true })).toHaveAttribute('href', content.contact.resume)
 })
 
 test('nav link click navigates, marks current, moves focus into the chapter', async ({ page }) => {
