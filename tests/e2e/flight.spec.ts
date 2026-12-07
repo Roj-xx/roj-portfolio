@@ -43,6 +43,7 @@ test('scene reports ready and key 2 flies to Projects', async ({ page }) => {
 })
 
 test('deep link /#experience starts at stop 3, also after a reload', async ({ page }) => {
+  test.setTimeout(60000) // two loads, two scene-ready waits
   await page.goto('/#experience')
   for (const pass of ['load', 'reload']) {
     if (pass === 'reload') await page.reload()
