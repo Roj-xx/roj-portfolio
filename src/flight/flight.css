@@ -337,7 +337,8 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
   .flight #experience .sec > .xp-r { grid-column: 1; grid-row: 3; margin-top: 14px; }
   .flight .tabs { margin: 8px 0 10px; }
   .flight .year { font-size: 56px; }
-  .flight .now .display { font-size: 18px; }
+  /* The lit card sits right under it with the same role and org: dropping the line (up to 3 when wrapped) leaves room for the tallest card. */
+  .flight .now { display: none; }
   .flight .xp-r .role { padding: 12px 16px; margin-bottom: 12px; }
   .flight .role .r { font-size: 18px; }
   .flight .rail button span { display: none; }

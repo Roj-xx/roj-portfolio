@@ -32,6 +32,7 @@ export default function ExperiencePanel() {
   return (
     <Panel chapter={2} wide>
       <div className="xp-l rv">
+        <h2 className="sr-only">Experience</h2>
         <div className="tabs">
           {TABS.map(([k, name]) => (
             <button key={k} type="button" className={tab === k ? 'tab mono on' : 'tab mono'} aria-pressed={tab === k} onClick={() => setTab(k)}>
