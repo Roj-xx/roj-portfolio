@@ -18,20 +18,25 @@ let arrive: number | null = null
 
 const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight)
 const progress = () => scrollY / maxScroll()
-const yFor = (stop: number) => holdStart(SEGS, stop) * maxScroll()
+// +1 px past a hold's start (not the hero's top): the browser floors the pixel, which would land in the fly at just under full visibility.
+const yFor = (stop: number) => holdStart(SEGS, stop) * maxScroll() + (stop > 0 ? 1 : 0)
 
 export const initialStopFromHash = (hash: string): number | null => {
   const i = CHAPTERS.findIndex((c) => c.id === hash.replace(/^#/, ''))
   return i < 0 ? null : i + 1
 }
 
-/** Write the mapped scroll's section vars: --h (hold progress) on the current stop's section, --v (visibility) on each. */
+/** Write the mapped scroll onto each section: --h (hold progress, current stop only), --v and --rv (visibility), --pe (clickable from half shown), and hidden at 0. */
 export function applySections() {
   const { m, vis } = scroll
   panelEls.forEach((el, ch) => {
     if (!el) return
+    const v = vis[ch]
     el.style.setProperty('--h', String(ch + 1 === m.stop ? m.h : 0))
-    el.style.setProperty('--v', String(vis[ch]))
+    el.style.setProperty('--v', String(v))
+    el.style.setProperty('--rv', String(v))
+    el.style.setProperty('--pe', v >= 0.5 ? 'auto' : 'none')
+    el.style.visibility = v > 0 ? 'visible' : 'hidden'
   })
 }
 
@@ -58,7 +63,7 @@ function focusArrived() {
   if (k == null || getUI().stop !== k) return
   const a = document.activeElement
   const el = panelEls[k - 1]
-  const own = a?.closest('.panel') // focus inside another panel (a chip or used-in link) is about to go inert: hand it over too
+  const own = a?.closest('.panel') // focus inside another panel is about to go inert: hand it over too
   if (a && a !== document.body && !a.matches('.navlabel, .rail button, .skip') && (!own || own === el)) { arrive = null; return }
   if (!el) { arrive = null; return }
   el.focus({ preventScroll: true })
@@ -67,7 +72,7 @@ function focusArrived() {
 }
 
 export function goToStop(k: number) {
-  if (getUI().inspect != null || getBeyond().open) return // docked: rail, nav labels and the Core must not fly the camera away
+  if (getUI().inspect != null || getBeyond().open) return // a sheet or layer is open: rail, nav labels and the Core must not fly the camera away
   arrive = k > 0 ? k : null
   if (lenis) {
     goal = holdStart(SEGS, k)
@@ -78,6 +83,7 @@ export function goToStop(k: number) {
 
 /** Scroll to step `step` of chapter stop `stop` (1-5), clamped to that stop's steps. */
 export function goToStep(stop: number, step: number) {
+  if (stop < 1) return // the hero has no steps
   // +1 px: stepY is the exact edge with the previous step, and float error or the browser's pixel rounding would land just short of it.
   const y = stepY(SEGS, stop, Math.min(STEPS[stop - 1] - 1, Math.max(0, step))) * maxScroll() + 1
   if (lenis) lenis.scrollTo(y, { duration: 0.6 })
@@ -107,7 +113,7 @@ export function initFlightScroll(): () => void {
   const hashStop = initialStopFromHash(location.hash)
   // Before Lenis exists: it reads its starting position from the page.
   if (hashStop != null) scrollTo(0, yFor(hashStop))
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) lenis = new Lenis({ autoRaf: true, lerp: 0.08, wheelMultiplier: 0.85, allowNestedScroll: true }) // a portrait panel taller than its band scrolls itself
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) lenis = new Lenis({ autoRaf: true, lerp: 0.08, wheelMultiplier: 0.85, allowNestedScroll: true }) // a portrait section taller than its band scrolls itself
   let last = progress()
   let max = maxScroll()
   let size = [innerWidth, innerHeight]

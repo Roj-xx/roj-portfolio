@@ -3,7 +3,7 @@ import { content } from '../content'
 import { closeInspect } from './dock'
 import { useFlightUI } from './store'
 
-/** The full project sheet; it opens over the scene once the camera has docked at the card. No history entry. */
+/** The full project sheet; it opens over the scene, the camera parked at Projects. No history entry. */
 export default function InspectSheet() {
   const { inspect } = useFlightUI()
   const sheet = useRef<HTMLDivElement>(null)

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getUI, panelEls, resetFlightUI, scroll, setUI } from '../../src/flight/store'
 import { SEGS, goToStep, goToStop, initFlightScroll, initialStopFromHash, onFlightKey, syncStop } from '../../src/flight/scrollDriver'
-import { holdStart, mapScroll, stepY } from '../../src/flight/scrollMap'
+import { holdStart, mapScroll, sectionVis, stepY } from '../../src/flight/scrollMap'
 
 const key = (k: string, o: Partial<KeyboardEvent> = {}, target: EventTarget | null = document.body) =>
   ({ key: k, ctrlKey: false, metaKey: false, altKey: false, target, ...o }) as unknown as KeyboardEvent
@@ -17,6 +17,7 @@ beforeEach(() => {
   vi.restoreAllMocks()
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   resetFlightUI()
+  panelEls.length = 0
   history.replaceState(null, '', '/')
 })
 
@@ -85,7 +86,7 @@ describe('initial hash', () => {
     history.replaceState(null, '', '/#projects')
     const spy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     const stop = initFlightScroll()
-    expect(spy).toHaveBeenCalledWith(0, holdStart(SEGS, 2) * MAX)
+    expect(spy).toHaveBeenCalledWith(0, holdStart(SEGS, 2) * MAX + 1)
     stop()
   })
 })
@@ -95,7 +96,17 @@ describe('goToStop', () => {
     page()
     const spy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     goToStop(2)
-    expect(spy).toHaveBeenCalledWith(0, holdStart(SEGS, 2) * MAX)
+    expect(spy).toHaveBeenCalledWith(0, holdStart(SEGS, 2) * MAX + 1)
+  })
+  it('every stop parks its section fully shown, even after the browser floors the pixel', () => {
+    page()
+    const spy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    for (let k = 1; k <= 5; k++) {
+      goToStop(k)
+      const m = mapScroll(SEGS, Math.floor(spy.mock.calls.at(-1)![1] as number) / MAX)
+      expect(m).toMatchObject({ stop: k, step: 0 })
+      expect(sectionVis(m, k - 1)).toBe(1)
+    }
   })
 })
 
@@ -108,6 +119,12 @@ describe('goToStep', () => {
     expect(mapScroll(SEGS, y / MAX)).toMatchObject({ stop: 3, step: 5 })
     goToStep(3, -2)
     expect(mapScroll(SEGS, (spy.mock.calls[1][1] as number) / MAX)).toMatchObject({ stop: 3, step: 0 })
+  })
+  it('ignores the hero (stop 0), which has no steps', () => {
+    page()
+    const spy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    expect(() => goToStep(0, 1)).not.toThrow()
+    expect(spy).not.toHaveBeenCalled()
   })
   it('every step lands on itself, even after the browser floors the pixel', () => {
     page()
@@ -139,7 +156,6 @@ describe('scroll', () => {
     expect(els[0].style.getPropertyValue('--h')).toBe('0')
     expect(els[0].style.getPropertyValue('--v')).toBe('0')
     stop()
-    panelEls.length = 0
   })
 })
 

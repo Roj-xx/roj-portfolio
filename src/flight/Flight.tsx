@@ -18,7 +18,6 @@ import ExperiencePanel from './panels/ExperiencePanel'
 import HonoursPanel from './panels/HonoursPanel'
 import OriginPanel from './panels/OriginPanel'
 import ProjectsPanel from './panels/ProjectsPanel'
-import { dock } from './dock'
 import { goToStop, initFlightScroll, lockScroll, SEGS } from './scrollDriver'
 import { totalScreens } from './scrollMap'
 import { getUI, panelEls, setUI, useFlightUI } from './store'
@@ -60,7 +59,6 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
     const stopScroll = initFlightScroll()
     return () => {
       // A fallback to flat mid-inspect must not leave the flat page scroll-locked.
-      dock.on = false
       setUI({ inspect: null })
       lockScroll(false)
       stopScroll()

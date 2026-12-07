@@ -6,11 +6,10 @@ import type { Theme } from '../../theme'
 import { mixPalette, palette } from '../palette'
 import Core from './Core'
 import Debris from './Debris'
-import { Comet, Sparks } from './Effects'
+import { Sparks } from './Effects'
 import Hero3D from './Hero3D'
 import HeroShards from './HeroShards'
 import InkRoute from './InkRoute'
-import PanelDriver from './PanelDriver'
 import Relics from './Relics'
 import Rig from './Rig'
 import World from './World'
@@ -52,7 +51,6 @@ function Themed({ theme, lite }: { theme: Theme; lite: boolean }) {
       <World pal={pal} lite={lite} />
       <Debris count={lite ? 60 : 210} pal={pal} />
       <Sparks pal={pal} />
-      <Comet pal={pal} />
       <Core pal={pal} />
       <HeroShards pal={pal} />
       <Hero3D belt={lite ? 45 : 80} pal={pal} />
@@ -97,7 +95,6 @@ export default function FlightScene({ tier, theme, onReady, onLost }: FlightScen
     >
       <Rig />
       <Themed theme={theme} lite={lite} />
-      <PanelDriver />
       <FirstFrame onReady={onReady} />
     </Canvas>
   )

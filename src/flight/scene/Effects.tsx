@@ -1,13 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
-import { AdditiveBlending, CanvasTexture, MathUtils, NormalBlending, Vector3, type BufferGeometry, type Mesh, type NormalOrGLBufferAttributes, type Points, type PointsMaterial } from 'three'
+import { AdditiveBlending, CanvasTexture, NormalBlending, Vector3, type BufferGeometry, type NormalOrGLBufferAttributes, type Points, type PointsMaterial } from 'three'
 import type { WorldPalette } from '../palette'
-import { CAM_GAP, pathAt } from '../route'
-import { fx } from '../store'
-
-const clamp = (v: number) => MathUtils.clamp(v, 0, 1)
-const smoother = (u: number) => u * u * u * (u * (u * 6 - 15) + 10)
-const UP = new Vector3(0, 1, 0)
 
 export const blendOf = (p: WorldPalette) => (p.additive ? AdditiveBlending : NormalBlending)
 
@@ -69,32 +63,3 @@ export function Sparks({ pal }: { pal: WorldPalette }) {
   )
 }
 
-// ---- Comet: a light that shoots from a clicked skill down the route toward the Forge ----
-export function Comet({ pal }: { pal: WorldPalette }) {
-  const heads = useRef<(Mesh | null)[]>([])
-  const hist = useMemo(() => Array.from({ length: 10 }, () => new Vector3()), [])
-  const p = useMemo(() => new Vector3(), []), f = useMemo(() => new Vector3(0, 0, -1), [])
-  useFrame((_, dt) => {
-    const on = fx.comet >= 0
-    heads.current.forEach((h) => { if (h) h.visible = on })
-    if (!on) return
-    fx.comet += dt / 1.6
-    pathAt(1 + smoother(clamp(fx.comet)) * 1.05, p, f)
-    p.addScaledVector(f, CAM_GAP).addScaledVector(UP, -1.2 + Math.sin(fx.comet * Math.PI) * 1.5)
-    if (fx.comet < 0.02) hist.forEach((h) => h.copy(p))
-    for (let k = hist.length - 1; k > 0; k--) hist[k].lerp(hist[k - 1], 0.55)
-    hist[0].copy(p)
-    heads.current.forEach((h, k) => { if (h) { h.position.copy(hist[k]); h.scale.setScalar((1 - k / hist.length) * (1 - clamp((fx.comet - 0.85) / 0.15))) } })
-    if (fx.comet > 1) fx.comet = -1
-  })
-  return (
-    <>
-      {hist.map((_, k) => (
-        <mesh key={k} ref={(el) => { heads.current[k] = el }} visible={false}>
-          <sphereGeometry args={[0.14, 10, 10]} />
-          <meshBasicMaterial color={k === 0 ? pal.comet.head : pal.comet.trail} transparent opacity={1 - k / 10} fog={false} />
-        </mesh>
-      ))}
-    </>
-  )
-}

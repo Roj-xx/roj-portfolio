@@ -6,7 +6,8 @@ import ProjectsPanel from '../../src/flight/panels/ProjectsPanel'
 import ExperiencePanel from '../../src/flight/panels/ExperiencePanel'
 import HonoursPanel from '../../src/flight/panels/HonoursPanel'
 import ContactPanel from '../../src/flight/panels/ContactPanel'
-import { panelEls, resetFlightUI, setUI } from '../../src/flight/store'
+import { applySections } from '../../src/flight/scrollDriver'
+import { panelEls, resetFlightUI, scroll, setUI } from '../../src/flight/store'
 
 const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])'
 // jsdom ignores `inert`, so Tab order = focusable elements outside any [inert] subtree.
@@ -79,11 +80,22 @@ describe('flight panels', () => {
     expect(screen.getByRole('button', { name: 'Experience' })).toBe(cur[0])
   })
 
-  it('skill chip and role buttons toggle store state', () => {
+  it('a section is shown with the scroll driver visibility', () => {
     render(<Harness />)
-    const chip = screen.getAllByRole('button', { hidden: true }).find((b) => b.hasAttribute('aria-pressed'))!
-    act(() => chip.click())
-    expect(chip).toHaveAttribute('aria-pressed', 'true')
+    scroll.vis = [0, 1, 0.3, 0, 0]
+    applySections()
+    expect(panelEls[1]!.style.visibility).toBe('visible')
+    expect(panelEls[1]!.style.getPropertyValue('--v')).toBe('1')
+    expect(panelEls[1]!.style.getPropertyValue('--rv')).toBe('1')
+    expect(panelEls[1]!.style.getPropertyValue('--pe')).toBe('auto')
+    expect(panelEls[2]!.style.visibility).toBe('visible')
+    expect(panelEls[2]!.style.getPropertyValue('--pe')).toBe('none') // under half shown: no clicks yet
+    expect(panelEls[0]!.style.visibility).toBe('hidden')
+  })
+
+  it('no skill filter; a role button toggles its detail', () => {
+    render(<Harness />)
+    expect(screen.queryAllByRole('button', { hidden: true }).some((b) => b.hasAttribute('aria-pressed'))).toBe(false)
     const role = screen.getAllByRole('button', { hidden: true }).find((b) => b.hasAttribute('aria-expanded'))!
     act(() => role.click())
     expect(role).toHaveAttribute('aria-expanded', 'true')

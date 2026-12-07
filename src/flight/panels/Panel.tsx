@@ -3,7 +3,7 @@ import { CHAPTERS } from '../../chapters'
 import { content } from '../../content'
 import { panelEls, useFlightUI } from '../store'
 
-/** A world-space panel. The scene's projector positions and shows it; until then it stays hidden. */
+/** A full-page chapter section over the world. The scroll driver fades and shows it (--v); until then it stays hidden. */
 export default function Panel({ chapter, wide, children }: { chapter: number; wide?: boolean; children: ReactNode }) {
   const { stop } = useFlightUI()
   const c = CHAPTERS[chapter]
@@ -19,8 +19,10 @@ export default function Panel({ chapter, wide, children }: { chapter: number; wi
       inert={!active}
       aria-hidden={!active}
     >
-      <p id={`${c.id}-kicker`} className="kicker mono rv">{c.numeral} · {content.story[chapter + 1].name} · {c.title}</p>
-      {children}
+      <div className="sec">
+        <p id={`${c.id}-kicker`} className="kicker mono rv">{c.numeral} · {content.story[chapter + 1].name} · {c.title}</p>
+        {children}
+      </div>
     </section>
   )
 }

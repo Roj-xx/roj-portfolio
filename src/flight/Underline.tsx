@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** A word with a hand-drawn stroke that draws itself as the panel's --rv (set by PanelDriver) rises. */
+/** A word with a hand-drawn stroke that draws itself as the panel's --rv (set by the scroll driver) rises. */
 export default function Underline({ children }: { children: ReactNode }) {
   return (
     <span className="underline-wrap">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Vector3 } from 'three'
-import { CAM_GAP, LAST, PORTRAIT_CORE, STOPS, coreFit, coreSpot, heroFit, inkDraw, local, panelSpot, pathAt, routePoints } from '../../src/flight/route'
+import { CAM_GAP, LAST, PORTRAIT_CORE, STOPS, coreFit, coreSpot, heroFit, inkDraw, local, pathAt, routePoints } from '../../src/flight/route'
 
 describe('route', () => {
   it('path passes through every stop facing its heading', () => {
@@ -18,7 +18,6 @@ describe('route', () => {
   })
   it('portrait is a parameter', () => {
     expect(heroFit(true)).toBe(0.42); expect(heroFit(false)).toBe(1)
-    expect(panelSpot(0, true).distanceTo(panelSpot(0, false))).toBeGreaterThan(0)
     expect(coreSpot(2, true).distanceTo(coreSpot(2, false))).toBeGreaterThan(0)
     expect(coreSpot(0, true).distanceTo(coreSpot(0, false))).toBe(0)
   })

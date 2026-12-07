@@ -23,13 +23,11 @@ export type WorldPalette = {
   forge: { edge: string; ember: string }
   /** Hero belt debris. */
   belt: string
-  /** Nav markers and role shards. */
+  /** Nav markers. */
   nav: { color: string; emissive: string }
-  shard: { color: string; emissive: string }
   /** Directional light colour and ambient intensity. */
   sun: string
   ambient: number
-  comet: { head: string; trail: string }
   /** Route line and signature colour: the copper accent. */
   ink: string
 }
@@ -51,10 +49,8 @@ const DARK: WorldPalette = {
   forge: { edge: '#fff1cf', ember: '#ffb56b' },
   belt: '#a8896a',
   nav: { color: '#f6eedf', emissive: '#d9772b' },
-  shard: { color: '#e4d2b6', emissive: '#7a3a12' },
   sun: '#fff0dc',
   ambient: 0.35,
-  comet: { head: '#fff6e8', trail: '#e8a468' },
   ink: '#d9772b', // route line and signature: copper in both worlds
 }
 
@@ -76,10 +72,8 @@ const LIGHT: WorldPalette = {
   forge: { edge: '#7a3f0c', ember: '#b4561a' },
   belt: '#6e5a48',
   nav: { color: '#2a1f17', emissive: '#b4561a' },
-  shard: { color: '#3a2c20', emissive: '#7a3a12' },
   sun: '#fff4e2',
   ambient: 0.9,
-  comet: { head: '#2a1f17', trail: '#b4561a' },
   ink: '#b4561a',
 }
 

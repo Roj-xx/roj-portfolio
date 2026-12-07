@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { content } from '../../src/content'
 import Flight from '../../src/flight/Flight'
-import { dock } from '../../src/flight/dock'
+import { closeInspect, openInspect } from '../../src/flight/dock'
 import InspectSheet from '../../src/flight/InspectSheet'
 import ProjectsPanel from '../../src/flight/panels/ProjectsPanel'
 import { onFlightKey } from '../../src/flight/scrollDriver'
@@ -103,10 +103,20 @@ describe('flight inspect', () => {
     expect(card(0)).toHaveFocus()
     fireEvent.click(card(0))
     expect(document.body.style.overflow).toBe('hidden')
-    dock.on = true // jsdom has no projector, so pretend the camera docked
     unmount()
     expect(document.body.style.overflow).toBe('')
     expect(getUI().inspect).toBeNull()
-    expect(dock.on).toBe(false)
+  })
+
+  it('openInspect at stop 2 sets inspect and locks scroll; closeInspect focuses the card', () => {
+    render(<Harness />)
+    act(() => setUI({ stop: 2 }))
+    act(() => openInspect(3))
+    expect(getUI().inspect).toBe(3)
+    expect(document.body.style.overflow).toBe('hidden')
+    act(() => closeInspect())
+    expect(getUI().inspect).toBeNull()
+    expect(document.body.style.overflow).toBe('')
+    expect(card(3)).toHaveFocus()
   })
 })
