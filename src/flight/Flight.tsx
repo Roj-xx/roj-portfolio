@@ -38,7 +38,7 @@ class Fallback extends Component<{ onError(): void; children: ReactNode }, { fai
   render = () => (this.state.failed ? null : this.props.children)
 }
 
-export type FlightProps = { tier: QualityTier; onReady: () => void; onFail: () => void; onStart?: () => void }
+export type FlightProps = { tier: QualityTier; onReady?: () => void; onFail: () => void; onStart?: () => void }
 
 export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) {
   const { stop, inspect } = useFlightUI()
@@ -54,7 +54,7 @@ export default function Flight({ tier, onReady, onFail, onStart }: FlightProps) 
     t = setTimeout(go, 3000) // a stalled subresource must not hold the world back
     return () => { clearTimeout(t); window.removeEventListener('load', go) }
   }, [onStart])
-  const sceneReady = useCallback(() => { setReady(true); onReady() }, [onReady])
+  const sceneReady = useCallback(() => { setReady(true); onReady?.() }, [onReady])
   useEffect(() => {
     const stopScroll = initFlightScroll()
     return () => {

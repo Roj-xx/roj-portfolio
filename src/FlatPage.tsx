@@ -9,7 +9,6 @@ import Honours from './chapters/Honours'
 import Contact from './chapters/Contact'
 import CoreStage from './core/CoreStage'
 import HeroCopy from './flight/HeroCopy'
-import { useQualityTier } from './quality'
 import BeyondLayer from './components/BeyondLayer'
 
 const bodies: Record<ChapterId, ReactNode> = {
@@ -21,7 +20,6 @@ const bodies: Record<ChapterId, ReactNode> = {
 }
 
 export default function FlatPage() {
-  const tier = useQualityTier()
   useEffect(() => {
     const stop = initScroll()
     const onKey = (e: KeyboardEvent) => {
@@ -59,21 +57,6 @@ export default function FlatPage() {
           </section>
         ))}
       </main>
-      {tier === 'static' && (
-        <button
-          type="button"
-          onClick={() => {
-            try { sessionStorage.setItem('flight', '1') } catch { /* storage blocked */ }
-            const u = new URL(location.href)
-            u.searchParams.delete('mode')
-            history.replaceState(null, '', u)
-            location.reload()
-          }}
-          className="fixed bottom-3 left-3 z-50 min-h-11 rounded-full border border-[var(--line)] bg-[var(--bg)] px-4 font-mono text-xs text-[var(--muted)] hover:text-[var(--fg)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
-        >
-          Try the 3D version
-        </button>
-      )}
     </>
   )
 }

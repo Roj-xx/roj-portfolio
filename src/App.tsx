@@ -6,7 +6,7 @@ import Flight from './flight/Flight'
 import { useFlightMode } from './flight/mode'
 
 export default function App() {
-  const { mode, tier, ready, fail, start } = useFlightMode()
+  const { mode, tier, fail } = useFlightMode()
   // Typing "roj" opens the "Beyond the office" layer in both modes (not while another dialog is open).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -15,5 +15,5 @@ export default function App() {
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
   }, [])
-  return mode === 'flight' ? <Flight tier={tier} onReady={ready} onFail={fail} onStart={start} /> : <FlatPage />
+  return mode === 'flight' ? <Flight tier={tier} onFail={fail} /> : <FlatPage />
 }
