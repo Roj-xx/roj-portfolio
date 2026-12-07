@@ -56,10 +56,10 @@ describe('flight panels', () => {
 
   it('Tab order is the rail, then the active panel only', () => {
     const { container } = render(<Harness />)
-    act(() => setUI({ stop: 1 }))
+    act(() => setUI({ stop: 2 })) // Origin has no controls; Projects does
     const order = tabOrder(container)
     const rail = container.querySelector('nav')!
-    const active = container.querySelectorAll('main > section')[0]
+    const active = container.querySelectorAll('main > section')[1]
     const railCount = tabOrder(rail).length
     expect(railCount).toBeGreaterThanOrEqual(6) // 5 chapters + resume + theme
     expect(order.slice(0, railCount).every((el) => rail.contains(el))).toBe(true)
@@ -67,9 +67,9 @@ describe('flight panels', () => {
     expect(order.length).toBeGreaterThan(railCount)
   })
 
-  it('Origin h1 is Roj with the kicker', () => {
+  it('Origin heading is the rotating line with the kicker', () => {
     render(<Harness />)
-    expect(screen.getByRole('heading', { level: 1, hidden: true })).toHaveTextContent('Roj')
+    expect(screen.getAllByRole('heading', { level: 2, hidden: true })[0]).toHaveTextContent(/^I build/)
     expect(screen.getByText('I · The Spark · Origin')).toBeInTheDocument()
   })
 

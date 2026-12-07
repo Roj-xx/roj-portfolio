@@ -1,21 +1,55 @@
+import type { CSSProperties } from 'react'
 import { content } from '../../content'
 import { openInspect } from '../dock'
+import { goToStep } from '../scrollDriver'
+import { ArrowIcon } from '../sections/icons'
+import { getUI, useFlightUI } from '../store'
 import Panel from './Panel'
-import Underline from '../Underline'
+
+const P = content.projects, len = P.length
+const two = (n: number) => String(n).padStart(2, '0')
 
 export default function ProjectsPanel() {
+  const { stop, step } = useFlightUI()
+  // ui.step belongs to the current stop: while Projects fades in or out, hold the end slide it is leaving from or arriving at.
+  const cur = stop === 2 ? step : stop < 2 ? 0 : len - 1
   return (
     <Panel chapter={1} wide>
-      <h2 className="display rv"><Underline>Projects</Underline></h2>
-      <div className="cards rv">
-        {content.projects.map((p, n) => (
-          <button key={p.id} type="button" className="card" data-card={n} data-tilt aria-haspopup="dialog" onClick={() => openInspect(n)}>
-            <span className="card-title">{p.name}</span>
-            <span className="muted">{p.oneLiner}</span>
-            {/* Stack and the rest live in the inspect sheet: the card stays short enough to read at laptop height. */}
-            <span className="card-role mono">{p.role}</span>
-          </button>
-        ))}
+      <div className="car">
+        <div className="track" style={{ translate: `${-cur * 100}% 0` }}>
+          {P.map((p, n) => (
+            <article key={p.id} className={n === cur ? 'slide on' : 'slide'} aria-hidden={n !== cur}
+              onFocus={() => { if (getUI().step !== n) goToStep(2, n) }}>
+              <div className="shot">
+                {p.images[0] ? <img src={p.images[0]} alt={`${p.name} screenshot`} loading="lazy" /> : <div className="ph mono">no site yet</div>}
+              </div>
+              <div className="txt">
+                <p className="kicker mono">{two(n + 1)} / {two(len)} · {p.status}</p>
+                <h3>{p.name}</h3>
+                <p className="short">{p.short}</p>
+                <p className="meta mono">{p.role} · {p.teamSize === 1 ? 'solo' : `team of ${p.teamSize}`} · {p.timeline}</p>
+                <ul className="chips">{p.stack.map((s) => <li key={s} className="chip mono">{s}</li>)}</ul>
+                <div className="btns">
+                  {p.links.demo && <a className="btn primary" href={p.links.demo} target="_blank" rel="noreferrer">Visit site ↗</a>}
+                  <button type="button" className={p.links.demo ? 'btn' : 'btn primary'} data-card={n} aria-haspopup="dialog" onClick={() => openInspect(n)}>Details</button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+      <div className="carnav">
+        <div className="bars" style={{ '--n': len } as CSSProperties}>
+          {P.map((p, n) => (
+            <button key={p.id} type="button" aria-label={`Project ${n + 1}: ${p.name}`} aria-current={n === cur || undefined}
+              className={n < cur ? 'done' : n === cur ? 'on' : undefined} style={n === cur ? { '--s': n } as CSSProperties : undefined}
+              onClick={() => goToStep(2, n)}><i /></button>
+          ))}
+        </div>
+        <div className="arrows">
+          <button type="button" aria-label="Previous project" disabled={cur === 0} onClick={() => goToStep(2, cur - 1)}><ArrowIcon dir="left" /></button>
+          <button type="button" aria-label="Next project" disabled={cur === len - 1} onClick={() => goToStep(2, cur + 1)}><ArrowIcon dir="right" /></button>
+        </div>
       </div>
     </Panel>
   )

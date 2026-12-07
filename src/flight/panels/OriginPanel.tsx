@@ -1,20 +1,31 @@
+import { useEffect, useState } from 'react'
 import { content } from '../../content'
+import { reducedMotion } from '../reveal'
+import { TechIcon } from '../sections/icons'
+import { useFlightUI } from '../store'
 import Panel from './Panel'
-import Underline from '../Underline'
+
+const { words, line, tech } = content.origin
+const said = `${words.slice(0, -1).map((w) => w.replace(/\.$/, '')).join(', ')} and ${words[words.length - 1]}`
 
 export default function OriginPanel() {
+  const { stop } = useFlightUI()
+  const [w, setW] = useState(0)
+  useEffect(() => {
+    if (stop !== 1 || reducedMotion()) return
+    const id = setInterval(() => setW((i) => (i + 1) % words.length), 2000)
+    return () => clearInterval(id)
+  }, [stop])
+  const word = reducedMotion() ? words[0] : words[w]
   return (
     <Panel chapter={0}>
-      <h1 className="display rv"><Underline>{content.name}</Underline></h1>
-      <p className="muted mono rv">{content.fullName}</p>
-      <p className="lead rv">{content.headline}</p>
-      <p className="rv">{content.about}</p>
-      <details className="rv">
-        <summary className="mono">How I build</summary>
-        <p>{content.howIBuild}</p>
-      </details>
-      <ul className="skills mono rv">
-        {content.skills.map((g) => <li key={g.group}><span className="muted">{g.group}</span> {g.items.join(' · ')}</li>)}
+      <h2 className="display origin-h rv">
+        I build <span className="swap" aria-live="off" aria-hidden="true"><span key={word}>{word}</span></span>
+        <span className="sr-only">{said}</span>
+      </h2>
+      <p className="origin-line rv">{line}</p>
+      <ul className="tech rv">
+        {tech.map((t) => <li key={t} className="tile"><TechIcon name={t} /><span className="mono">{t}</span></li>)}
       </ul>
     </Panel>
   )

@@ -107,6 +107,60 @@
 .flight .card:focus-visible, .flight .role:focus-visible, .flight .btn:focus-visible,
 .flight .rail button:focus-visible, .flight .rail a:focus-visible, .flight summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
+/* Origin: one headline with a rotating word, one line, and a row of the main tech along the foot of the screen. */
+.flight .origin-h { font-size: clamp(34px, 4.6vw, 62px); line-height: 1.08; margin: 14px 0; }
+.flight .swap { display: inline-block; color: var(--accent); min-width: 6ch; }
+.flight .swap > span { display: inline-block; animation: swap-up .5s cubic-bezier(.2,.8,.2,1); }
+@keyframes swap-up { from { opacity: 0; translate: 0 .5em; } }
+.flight .origin-line { color: var(--muted); margin: 0; font-size: 18px; }
+.flight #origin .sec { position: relative; }
+.flight #origin .sec > .tech { position: absolute; left: 7%; right: 7%; bottom: 8%; max-width: none; display: flex; gap: 12px; list-style: none; margin: 0; padding: 0; }
+.flight .tile { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 14px 10px 12px; text-align: center; overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--fg) 4%, var(--bg)); transition: translate .2s, border-color .2s, background .2s; }
+.flight .tile:hover { translate: 0 -6px; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
+.flight .tile svg { width: 30px; height: 30px; display: block; margin: 0 auto 8px; color: var(--accent); }
+.flight .tile span { font-size: 13px; }
+
+/* Projects: one slide per step. The track slides sideways (clip, not hidden: focus in a later slide must not scroll the box). */
+.flight .car { overflow: clip; }
+.flight .track { display: flex; transition: translate .7s cubic-bezier(.65,0,.35,1); }
+.flight .slide { flex: 0 0 100%; box-sizing: border-box; padding: 6px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 4%; align-items: center; }
+.flight .slide .shot { position: relative; margin: 0; border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 10; }
+.flight .slide .shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale .6s; }
+.flight .slide .shot:hover img { scale: 1.06; }
+.flight .slide .shot .ph { width: 100%; height: 100%; display: grid; place-items: center; color: var(--muted); font-size: 13px;
+  background: repeating-linear-gradient(135deg, transparent 0 10px, var(--line) 10px 11px); }
+.flight .slide h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(26px, 3.4vw, 44px); line-height: 1.05; margin: 8px 0; }
+.flight .slide .short { color: var(--muted); margin: 0 0 12px; }
+.flight .slide .meta { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+.flight .chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.flight .chip { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 12px; }
+.flight .slide .btns { margin-top: 18px; }
+.flight .slide .txt > * { opacity: 0; translate: 0 14px; transition: opacity .5s, translate .5s; }
+.flight .slide.on .txt > * { opacity: 1; translate: 0 0; }
+.flight .slide.on .txt > :nth-child(2) { transition-delay: .08s } .flight .slide.on .txt > :nth-child(3) { transition-delay: .16s }
+.flight .slide.on .txt > :nth-child(4) { transition-delay: .24s } .flight .slide.on .txt > :nth-child(5) { transition-delay: .32s }
+.flight .slide.on .txt > :nth-child(6) { transition-delay: .4s }
+.flight .carnav { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.flight .bars { display: flex; }
+/* Each bar is a 44 px tall button; the 4 px line is its <i>. The current one fills with the hold within its step. */
+.flight .bars button { all: unset; box-sizing: border-box; cursor: pointer; width: 50px; height: 44px; padding: 0 3px; display: flex; align-items: center; }
+.flight .bars i { flex: 1; height: 4px; border-radius: 2px; position: relative; overflow: hidden; background: color-mix(in srgb, var(--muted) 45%, var(--bg)); }
+.flight .bars i::after { content: ""; position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+.flight .bars .done i::after { transform: scaleX(1); }
+.flight .bars .on i::after { transform: scaleX(clamp(0, calc(var(--h, 0) * var(--n) - var(--s)), 1)); }
+.flight .arrows { display: flex; gap: 8px; }
+.flight .arrows button { all: unset; box-sizing: border-box; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--line); background: var(--bg); color: var(--fg); transition: border-color .2s, color .2s; }
+.flight .arrows button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.flight .arrows button:disabled { opacity: .4; cursor: default; }
+.flight .arrows svg { width: 18px; height: 18px; }
+.flight .bars button:focus-visible, .flight .arrows button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .flight .swap > span { animation: none; }
+  .flight .tile, .flight .track, .flight .slide .txt > *, .flight .slide .shot img { transition: none; }
+}
+
 /* Hero nav labels: the scene positions each one into its corner of the hero. */
 .flight .navlabels { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
 .flight .navlabel { all: unset; box-sizing: border-box; position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; padding: 0 14px;
@@ -170,6 +224,18 @@ html.cursor-on .flight #cursor.shown { opacity: 1; }
   .flight .lead { font-size: 20px; margin-top: 12px; }
   .flight .btns { gap: 8px; margin-top: 18px; }
   .flight .tl li { padding-bottom: 8px; }
+  .flight #origin .sec > .tech { position: static; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 24px; }
+  .flight .tile { padding: 10px 6px; }
+  .flight .tile svg { width: 24px; height: 24px; margin-bottom: 6px; }
+  .flight .tile span { font-size: 12px; }
+  /* Shot on top, text below; trimmed so a slide and its bars fit the band (an overflowing band holds the wheel until its end). */
+  .flight .slide { grid-template-columns: 1fr; gap: 10px; align-items: start; }
+  .flight .slide .shot { aspect-ratio: 16 / 7; }
+  .flight .slide h3 { font-size: 22px; margin: 4px 0 6px; }
+  .flight .slide .short { font-size: 15px; margin-bottom: 8px; }
+  .flight .slide .meta { margin-bottom: 8px; }
+  .flight .slide .btns { margin-top: 10px; }
+  .flight .carnav { margin-top: 0; }
   .flight .rail button span { display: none; }
   .flight .rail { right: 12px; }
 }
